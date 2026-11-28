@@ -1,8 +1,8 @@
 import * as THREE from './assets/three.module.js';
 import {shuffled} from './learning.js';
-import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=77a';
+import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=78a';
 export const WANT_ITEMS=['cookies','bread','rice','ice cream','juice','milk'];
-export const wantQuestion=word=>`Do you want ${word}?`;
+export const wantQuestion=word=>`Do you want the ${word}?`;
 export function wantOptions(word,random=Math.random){if(!WANT_ITEMS.includes(word))throw Error('Unknown food');return shuffled([word,...shuffled(WANT_ITEMS.filter(w=>w!==word),random).slice(0,3)],random);}
 export function createWantRound(random=Math.random){const slots=shuffled([{x:2.7,y:.14,z:-4.6,location:'fridge'},{x:2.7,y:1.08,z:-4.6,location:'fridge'},{x:2.7,y:2.03,z:-4.6,location:'fridge'},{x:-5,y:1.15,z:.2,location:'table'},{x:-3.6,y:1.15,z:.2,location:'table'},{x:-2.2,y:1.15,z:.2,location:'table'}],random);return WANT_ITEMS.map((word,i)=>({word,...slots[i]}));}
 export const wantAnswer=word=>word==='milk'?'Yes, please!':'No, thank you.';

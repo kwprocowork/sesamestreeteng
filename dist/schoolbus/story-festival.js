@@ -1,15 +1,15 @@
-import {SceneTour} from './scene-tour.js?v=77a';
-import {animateActivityActor} from '../native-neighbours.js?v=77a';
-import {tickLivingFacilities} from './living-facilities.js?v=77a';
-import {createActivityDistrict} from './activity-district.js?v=77a';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=77a';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=77a';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=77a';
-import {createSchoolActor} from './actor.js?v=77a';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=77a';
-import {homeModel} from '../home-models.js?v=77a';
-import {poseToy} from '../toy-play.js?v=77a';
-import {ActivityCamera} from './activity-camera.js?v=77a';
+import {SceneTour} from './scene-tour.js?v=78a';
+import {animateActivityActor} from '../native-neighbours.js?v=78a';
+import {tickLivingFacilities} from './living-facilities.js?v=78a';
+import {createActivityDistrict} from './activity-district.js?v=78a';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=78a';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=78a';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=78a';
+import {createSchoolActor} from './actor.js?v=78a';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=78a';
+import {homeModel} from '../home-models.js?v=78a';
+import {poseToy} from '../toy-play.js?v=78a';
+import {ActivityCamera} from './activity-camera.js?v=78a';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.time=0;this.reaction=null;this.originals=[];}
  start(id,toy='toy-blocks'){

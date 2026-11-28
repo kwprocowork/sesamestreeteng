@@ -1,5 +1,5 @@
 // Adapted from the v223 traffic-park bench/tree/lamp and ballet-school planter builders.
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=77a';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=78a';
 export function parkKit(P){
  const box=(w,h,d,x,y,z,c,p=P)=>{const m=new THREE.Mesh(B(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;};
  const orb=(r,x,y,z,c,p=P)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;};
@@ -8,5 +8,6 @@ export function parkKit(P){
  const planter=(x,z,s=1)=>{box(.5*s,.5*s,.5*s,x,.25*s,z,0xf1ece4);for(let i=0;i<5;i++){const m=orb(.28*s,x+Math.cos(i*1.3)*.15*s,(.7+i*.12)*s,z+Math.sin(i*1.3)*.15*s,[0x87b96c,0x9bcb81,0x7eae74][i%3]);m.scale.set(1,1.3,1);}};
  const lamp=(x,z)=>{box(.12,4.5,.12,x,2.25,z,0x87a9af);const m=orb(.35,x,4.6,z,0xffe8b1);m.scale.y=.6;};
  const paving=(color=0xe5dfcb)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#bfc3b5';g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=['#c7c6b7','#babdaf','#d2d1c0'][(x*2+y)%3];g.fillRect(x*32+1,y*32+1,30,30);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(15,16);const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,86),M(new THREE.Color(color).lerp(new THREE.Color(0xaab69d),.55),{map:t,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.22,-25);floor.receiveShadow=true;P.add(floor);return floor;};
- return {box,orb,tree,bench,planter,lamp,paving};
+ const lawn=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#4f8f3a';g.fillRect(0,0,256,256);for(let i=0;i<900;i++){g.fillStyle=['#5ea044','#447f33','#6aab4c'][i%3];g.fillRect((i*53)%256,(i*97)%256,2,4);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(81.4,81.4);t.anisotropy=4;const floor=new THREE.Mesh(new THREE.PlaneGeometry(700,700),M(0xffffff,{map:t,roughness:1}));floor.name='Schoolbus textured lawn';floor.rotation.x=-Math.PI/2;floor.position.set(0,-.3,-25);floor.receiveShadow=true;P.add(floor);return floor;};
+ return {box,orb,tree,bench,planter,lamp,paving,lawn};
 }

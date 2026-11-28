@@ -1,9 +1,9 @@
-import {sculptAdultParent} from './adult-parent-features.js?v=77a';
+import {sculptAdultParent} from './adult-parent-features.js?v=78a';
 import * as THREE from './assets/three.module.js';
-import {ActivityCamera} from './schoolbus/activity-camera.js?v=77a';
-import {schoolBox} from './schoolbus/core.js?v=77a';
-import {detailTexture} from './graphics.js?v=77a';
-import {findWorldRoute} from './town-navigation.js?v=77a';
+import {ActivityCamera} from './schoolbus/activity-camera.js?v=78a';
+import {schoolBox} from './schoolbus/core.js?v=78a';
+import {detailTexture} from './graphics.js?v=78a';
+import {findWorldRoute} from './town-navigation.js?v=78a';
 export const FAMILY_CHATS={
  mama:[{model:'Hello, Mama! How are you?',reply:'Hello, my little one! I am happy to see you. How are you feeling today?'},{model:'Mama, what are you doing?',reply:'I am looking after our lovely home. Would you like to play with me?'},{model:'Mama, may I have some milk, please?',reply:'Yes, of course. You can choose milk from our fridge. Remember to say thank you!'},{model:'Mama, I like this toy.',reply:'What a lovely toy! Tell me what it can do.'},{model:'Mama, can we read a book?',reply:'Yes! Let us look at a story together. What can you see in the pictures?'}],
  papa:[{model:'Hello, Papa! How are you?',reply:'Hello, my little one! I am glad to see you. Tell me about your day.'},{model:'Papa, what are you doing?',reply:'I am taking a little walk around our home. Shall we play together?'},{model:'Papa, look at my toy!',reply:'That looks fun! What colour is it? Show me how you play with it.'},{model:'Papa, can you help me, please?',reply:'Of course I can help. We can try together. What would you like to do?'},{model:'Papa, I am ready for an adventure.',reply:'Wonderful! Enjoy your adventure, and tell us about it when you come home.'}]

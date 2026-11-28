@@ -1,12 +1,12 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=77a';
-import {poseToy} from './toy-play.js?v=77a';
+import {homeModel} from './home-models.js?v=78a';
+import {poseToy} from './toy-play.js?v=78a';
 export const CHAPTER_INTROS={
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Four little surprises need a home.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
  phonics:{title:'Sound Safari Park',lines:['Our park friends are playing with sounds!','Listen for a starting sound, then explore and find its word.'],toy:'toy-duck',kind:'sound'},
  body:{title:'Boogie Bandstand',lines:['The band is ready, but our dance needs your help!','Find the body parts, use your voice, and make a happy beat.'],toy:'toy-drum',kind:'dance'},
- wants:{title:'Little Playhouse',lines:['Baby is wondering what to eat.','Open the fridge, choose three foods to try, then help with milk.'],toy:'toy-duck',kind:'food'},
+ wants:{title:'Little Playhouse',lines:['Baby is wondering what to eat.','Choose two food pictures to try, then help Baby with milk.'],toy:'toy-duck',kind:'food'},
  cat:{title:'Cat’s Hideaway',lines:['Cat has a very sneaky hiding place!','Look under, on and behind things. Can you find our playful friend?'],toy:'toy-duck',kind:'cat'},
  comparison:{title:'Abby’s Toy Theatre',lines:['The toy actors are waiting behind the curtain!','Start their show, discover how they move, and choose your favourite.'],toy:'toy-train',kind:'theatre'},
  'mac-c9e229cf29d0c0d0':{title:'Rabbit’s Farm',lines:['Little Rabbit has a very big gift for Grandma!','Grow it, carry it safely, and meet one surprise animal on the way.'],toy:'toy-bus',kind:'carrot'},

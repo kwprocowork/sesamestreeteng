@@ -1,15 +1,19 @@
-import {retitleVenue} from './venue-labels.js?v=77a';
-import {SchoolTHREE as THREE} from './core.js?v=77a';
-import {parkKit} from './park-kit.js?v=77a';
-import {createVenue as school} from './venue-ballet.js?v=77a';
-import {createVenue as fair} from './venue-amusement.js?v=77a';
-import {createVenue as traffic} from './venue-traffic.js?v=77a';
-import {buildTownFacade} from '../town-architecture.js?v=77a';
-import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=77a';
-import {addLivingFacilities} from './living-facilities.js?v=77a';
+import {retitleVenue} from './venue-labels.js?v=78a';
+import {SchoolTHREE as THREE} from './core.js?v=78a';
+import {parkKit} from './park-kit.js?v=78a';
+import {createVenue as school} from './venue-ballet.js?v=78a';
+import {createVenue as fair} from './venue-amusement.js?v=78a';
+import {createVenue as traffic} from './venue-traffic.js?v=78a';
+import {buildTownFacade} from '../town-architecture.js?v=78a';
+import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=78a';
+import {addLivingFacilities} from './living-facilities.js?v=78a';
 const library={};
 export function createActivityDistrict(parent,id,kit,{title}={}){
- const profile={...(DISTRICTS[id]||DEFAULT_DISTRICT)};if(title)profile.title=title;const root=new THREE.Group();root.name=profile.title;parent.add(root);const grass=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({color:0xb8d69c,roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.set(0,-.3,-25);grass.receiveShadow=true;root.add(grass);const k=parkKit(root),floor=k.paving(profile.tint),data={floor,seats:[],spinners:[],tourFeatures:[]};
+ const profile={...(DISTRICTS[id]||DEFAULT_DISTRICT)};if(title)profile.title=title;const root=new THREE.Group();root.name=profile.title;parent.add(root);const k=parkKit(root),grass=k.lawn(),floor=k.paving(profile.tint),data={floor,grass,seats:[],spinners:[],tourFeatures:[]};
+ const apron=floor.clone();apron.geometry=new THREE.PlaneGeometry(116,124);apron.material=floor.material.clone();apron.material.map=floor.material.map.clone();apron.material.map.repeat.set(21.75,23.1);apron.position.set(0,-.24,-25);apron.name='Continuous neighbour courtyard';root.add(apron);data.apron=apron;
+ for(const x of [-51,51])for(const z of [-68,-44,-20,4,28]){k.planter(x,z,2);k.tree(x+Math.sign(x)*7,z,1.7);}
+ // Source facade builders create a coherent edge to the campus rather than an unexplained colour void.
+ for(const [i,x]of [-39,0,39].entries()){const edge=new THREE.Group();root.add(edge);buildTownFacade({id:'precinct-edge-'+i,name:profile.title,x,z:-84,width:18,depth:10,color:profile.accent,style:i%2?'rowhouse':'school'},edge,kit.cube);}
  const details=addLivingFacilities(root,kit,{accent:profile.accent});data.living=details.motions;
  // Each chapter gets its own connected, open courtyard with a clear central learning plaza.
  for(const x of [-48,48])for(const z of [-68,-48,-28,-8,12,32])k.tree(x,z,1.45);for(const x of [-26,26])for(const z of [-46,-26,-6,15])k.tree(x,z,1.2+(z%3)*.05);
