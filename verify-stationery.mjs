@@ -43,7 +43,7 @@ for(let i=0;i<front.length;i++){
 const camera=new THREE.PerspectiveCamera(43,1,.1,100);
 const look=new THREE.Vector3(),pointer=new THREE.Vector3();
 const goal=townDestinations({[STATIONERY.id]:STATIONERY}).find(place=>place.id===STATIONERY.id);
-assert.equal(goal.name,STATIONERY.title);
+assert.equal(goal.name,'Stationery Studio');
 assert.equal(goal.district,'Storybook Village');
 const uniqueWords=new Set(STATIONERY.beats.map(beat=>beat.word));
 assert.deepEqual([...uniqueWords],['book','bag','pencil','crayon']);

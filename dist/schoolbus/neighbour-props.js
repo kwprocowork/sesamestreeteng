@@ -1,6 +1,6 @@
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=76a';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=77a';
 // Functional book, brush, bottle and parcel props use the same rounded Schoolbus construction kit.
-export function giveNeighbourJob(e,job){if(e.job===job&&e.jobProp)return;e.jobProp?.removeFromParent();e.jobStation?.removeFromParent();e.job=job;const g=e.jobProp=new THREE.Group();g.name=job+' activity prop';(e.kb?.bones[6]||e.armR||e.g).add(g);const box=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);g.add(m);return m;};
+export function giveNeighbourJob(e,job){if(e.job===job&&e.jobProp)return;e.jobProp?.removeFromParent();e.jobStation?.removeFromParent();e.job=job;const g=e.jobProp=new THREE.Group();g.name=job+' activity prop';(e.kb?.bones[6]||e.handR||e.armR||e.g).add(g);const box=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);g.add(m);return m;};
  if(job==='read'){box(.48,.06,.34,0,-.04,.1,0x81b9c8);box(.42,.035,.29,0,0,.1,0xfff4df);box(.02,.02,.29,0,.025,.1,0xe3bd78);}
  else if(job==='water'){box(.18,.26,.18,0,-.05,.05,0xa9d7bd);schoolRod(new THREE.Vector3(.06,.06,.05),new THREE.Vector3(.25,.16,.12),.035,schoolMaterial(0x88bcb4),g);}
  else if(job==='paint'){schoolRod(new THREE.Vector3(0,-.2,0),new THREE.Vector3(0,.2,0),.025,schoolMaterial(0xf1cb82),g);box(.09,.12,.04,0,.24,0,0xdb9fbe);}

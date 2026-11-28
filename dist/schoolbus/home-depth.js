@@ -1,5 +1,5 @@
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=76a';
-import {detailTexture} from '../graphics.js?v=76a';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=77a';
+import {detailTexture} from '../graphics.js?v=77a';
 // V223's rounded B geometry, grained wood and layered mouldings; all placement stays V69.
 export function addHomeDepth(town,kit,routines){const house=town.house,root=new THREE.Group();root.name='Schoolbus-style house craftsmanship';root.userData.homeDepth=true;house.add(root);const owned=[];
  const wood=new THREE.MeshStandardMaterial({color:0xddbf91,roughness:.71,bumpMap:detailTexture('wood'),bumpScale:.028}),cream=new THREE.MeshStandardMaterial({color:0xfff2d6,roughness:.72}),sage=new THREE.MeshStandardMaterial({color:0xa6c6be,roughness:.8});owned.push(wood,cream,sage);

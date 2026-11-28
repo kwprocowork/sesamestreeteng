@@ -1,11 +1,11 @@
 // Exact Schoolbus v223 ballet scene builders, isolated from its game state/private media.
-import {SchoolTHREE as THREE} from './core.js?v=76a';
+import {SchoolTHREE as THREE} from './core.js?v=77a';
 export function createVenue(parent){let floor=null;const S=parent,G={},girl={body:new THREE.Group()},GY=new THREE.Group();parent.add(GY);
 const $=id=>document.getElementById(id),TAU=Math.PI*2,lp=(a,b,u)=>a+(b-a)*u,V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let seed=11;
 const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
-const satTx=(w,h,fn,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h,c);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rx)t.repeat.set(rx,ry||rx);t.anisotropy=4;return t};
+const satTx=(w,h,fn,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),labels=[],original=ctx.fillText.bind(ctx);ctx.fillText=(text,...args)=>{labels.push(String(text));return original(text,...args);};fn(ctx,w,h,c);ctx.fillText=original;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rx)t.repeat.set(rx,ry||rx);t.anisotropy=4;t.userData.sourceSignLabels=labels;return t};
 function satPl(P,w,h,x,y,z,ry,m,rx){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.y=ry||0;if(rx)o.rotation.x=rx;if(!floor&&rx< -1.4&&w>5&&h>5){floor=o;o.userData.dyn=1;}P.add(o);return o}
 function satBx(P,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;P.add(o);return o}
 const SY={liftL:[],gL:[],cL:null,cls:[],big:[],staff:[],par:[],tea:null,mama:null,rooms:[-4.1,-.9]};

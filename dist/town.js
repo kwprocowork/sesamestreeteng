@@ -1,11 +1,12 @@
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=76a';
-import {placedHouseBlocks} from './home-goods.js?v=76a';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=77a';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=77a';
+import {placedHouseBlocks} from './home-goods.js?v=77a';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=76a';
-export {ROOM} from './town-house.js?v=76a';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=76a';
-import {findWorldRoute} from './town-navigation.js?v=76a';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=77a';
+export {ROOM} from './town-house.js?v=77a';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=77a';
+import {findWorldRoute} from './town-navigation.js?v=77a';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-110,110];
@@ -53,7 +54,7 @@ export function townDestinations(lessons) {
   const extras = Object.keys(lessons).filter(id=>id.startsWith('mac-') && !fixed.some(place=>place.id===id));
   return [HOME,...fixed.filter(place=>place.action||lessons[place.id]),...extras.map((id,index)=>{
     const x = [-88,-55,-25,25,55,88][index%6], z = -180 - 36*Math.floor(index/6);
-    return {id,name:lessons[id].title,icon:'📚',swatch:'#e6b6f8',x,z,lane:z+16,doorZ:z+5.25,
+    return {id,name:CHAPTER_INTROS[id]?.title||lessons[id].title,icon:'📚',swatch:'#e6b6f8',x,z,lane:z+16,doorZ:z+5.25,
       color:0xaf7ac6,style:'rowhouse',district:'Storybook Village',width:11,depth:9.4};
   })];
 }
