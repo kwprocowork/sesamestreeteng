@@ -1,17 +1,17 @@
-import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=81f';
-import {PORTRAITS} from '../family-gallery.js?v=81f';
-import {createGalleryPerson} from '../gallery-people.js?v=81f';
-import {createSchoolBicycle} from './bicycle.js?v=81f';
-import {PhonicsWorld} from '../phonics-world.js?v=81f';
-import {buildTownFacade} from '../town-architecture.js?v=81f';
-import {campusBed} from './interior-furniture.js?v=81f';
+import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=82b';
+import {PORTRAITS} from '../family-gallery.js?v=82b';
+import {createGalleryPerson} from '../gallery-people.js?v=82b';
+import {createSchoolBicycle} from './bicycle.js?v=82b';
+import {PhonicsWorld} from '../phonics-world.js?v=82b';
+import {buildTownFacade} from '../town-architecture.js?v=82b';
+import {campusBed} from './interior-furniture.js?v=82b';
 // Invented supporting environments; factual story props and routes remain intact.
 // Architecture uses the inspected v223 bevel/material kit, ballet floor treatment,
 // source park furnishings and the existing Sesame furniture/toy meshes.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=81f';
-import {parkKit} from './park-kit.js?v=81f';
-import {homeModel} from '../home-models.js?v=81f';
-import {createSchoolPlaymat} from './playmat.js?v=81f';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=82b';
+import {parkKit} from './park-kit.js?v=82b';
+import {homeModel} from '../home-models.js?v=82b';
+import {createSchoolPlaymat} from './playmat.js?v=82b';
 export const PLACE_LINES={welcome:'Make yourself at home! Explore the things around you. When you are ready, walk to your story friend.',guide:'Would you like to help? We can play together and practise our sentence.',ready:'Our adventure is ready. Choose something to try, or keep exploring.',books:'These books have pictures and stories. We can read together.',sofa:'This is a cosy place to sit and rest.',kitchen:'This is the kitchen. We prepare tasty food here.',table:'This is the dining table. We share our food here.',wash:'We wash our hands before we eat.',toys:'These toys are ready for play. Let us put them away afterwards.',flowers:'The flowers need sunshine and water. Watch them sway.',tree:'Trees give us shade. Listen to the birds.',pond:'The pond is a home for little animals. Look at the water.',music:'Music makes us move. Listen and dance along.',stage:'This is the stage. The performers are getting ready.',paint:'We use colours to make a picture. Look at the bright paint.',farm:'Vegetables grow in these beds. The farmer takes care of them.',travel:'People travel in different ways. Watch the wheels turn.',bicycle:'The bicycle has two wheels. I can pedal it.',family:'Families can look different. We help and care for each other.'};
 export const GALLERY_SCENERY_LINES=Object.fromEntries(Object.entries(PORTRAITS).map(([id,p])=>[id,p.pronoun+' is Milo’s '+p.role+'. '+p.description]));
 export const PLACE_KIND={wants:'house',ball:'playroom',cat:'hideaway',letters:'garden',phonics:'safari',body:'music',comparison:'theatre','mac-c9e229cf29d0c0d0':'farm','mac-02e90911c657d5ac':'studio','mac-e5ffd6e65424dd64':'transport','mac-4b9930fabacb03a0':'gallery'};

@@ -1,18 +1,18 @@
-import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=81f';
-import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=81f';
-import {STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=81f';
-import {STAGE_SECONDS} from './lesson-stages.js?v=81f';
-import {campusBed} from './interior-furniture.js?v=81f';
-import {PLACE_LINES} from './themed-places.js?v=81f';
-import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=81f';
-import {dressCampusStation,connectCampus} from './campus-scenery.js?v=81f';
-import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=81f';
-import {WantWorld,wantQuestion} from '../wants.js?v=81f';
-import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=81f';
-import {SchoolTHREE as THREE} from './core.js?v=81f';
-import {parkKit} from './park-kit.js?v=81f';
-import {PhonicsWorld} from '../phonics-world.js?v=81f';
-import {homeModel} from '../home-models.js?v=81f';
+import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=82b';
+import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=82b';
+import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=82b';
+import {STAGE_SECONDS} from './lesson-stages.js?v=82b';
+import {campusBed} from './interior-furniture.js?v=82b';
+import {PLACE_LINES} from './themed-places.js?v=82b';
+import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=82b';
+import {dressCampusStation,connectCampus} from './campus-scenery.js?v=82b';
+import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=82b';
+import {WantWorld,wantQuestion} from '../wants.js?v=82b';
+import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=82b';
+import {SchoolTHREE as THREE} from './core.js?v=82b';
+import {parkKit} from './park-kit.js?v=82b';
+import {PhonicsWorld} from '../phonics-world.js?v=82b';
+import {homeModel} from '../home-models.js?v=82b';
 export const CAMPUS_LINES={welcome:PLACE_LINES.welcome,near:'Walk a little closer, or tap a place to walk there together.',choose:'Follow four yellow spots. Watch, play, and try your sentence.',again:'You have already played here. You can explore another place.',turn:'Listen to your sentence. Then say it out loud. You can try or skip.',done:'Four lovely stages! Tell your grown-up one thing about your adventure.',home:'Your bicycle is back outside your house, ready for your next journey.'};
 export const CAMPUS_SUPPORTED=new Set([...STORY_STAGE_IDS,'ball','letters','phonics','body','comparison','cat','wants']);
 const POS=[[-19.2,-12],[19.2,-12],[-22.4,-36.8],[22.4,-36.8]];
@@ -37,7 +37,7 @@ export class CampusExplorer{
   else if(data.kind==='dance'){model=kit.practiceFriend(data);model.position.set(0,0,0);prop.add(model);}
   else if(['build','small','ride','launch'].includes(data.kind)){model=homeModel(data.word,kit);model.scale.setScalar(data.kind==='small'?1.4:2.5);prop.add(model);if(data.kind==='ride'){for(const sx of[-1,1])p.box(.12,.07,6,sx*.6,.07,0,0x8b9b9c);}}
   else{model=campusWordModel(data.word,kit,id);model.scale.setScalar(1.5);prop.add(model);kit.labelBoard(data.letter||data.word[0].toUpperCase(),0,1.3,1.5,1.8,g);kit.labelBoard(data.word,0,2.65,-.7,2.6,g);}
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.07,8,48),new THREE.MeshStandardMaterial({color:[0x75bbc4,0xf1be65,0xa6c786,0xd2a4cb][i]}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);g.traverse(o=>{o.userData.campusStation=i;});const station={...data,index:i,g,prop,model,baby,ring,home:model.position.clone(),point:new THREE.Vector3(x,0,z+3),effect:0};addSearchMotion(station,kit,id);this.stations.push(station);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.07,8,48),new THREE.MeshStandardMaterial({color:[0x75bbc4,0xf1be65,0xa6c786,0xd2a4cb][i]}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);g.traverse(o=>{o.userData.campusStation=i;});const station={...data,index:i,g,prop,model,baby,ring,home:model.position.clone(),point:new THREE.Vector3(x+(id===STORY_IDS.transport?4:0),0,z+3),effect:0};addSearchMotion(station,kit,id);this.stations.push(station);
  });this.root.updateMatrixWorld(true);this.obstacles=[];this.root.traverse(o=>{if(!o.isMesh||!o.visible||o.userData.part)return;const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());if(box.min.y<1.4&&box.max.y>.6&&size.y>.5&&Math.max(size.x,size.z)<12)this.obstacles.push(box);});}
  ambient(dt,{paused=false,reduced=false}={}){if(paused)return;if(this.pending?.kind==='story'){this.pendingTime=(this.pendingTime||0)+dt;tickStoryProp(this.pending.model,Math.min(.99,this.pendingTime/STAGE_SECONDS),{reduced});}else this.pendingTime=0;for(const s of this.stations){const door=s.g.campusFoodDoor;if(door)door.rotation.y+=((s.foodOpen?-2.5:0)-door.rotation.y)*(reduced?1:Math.min(1,dt*5));}}
  available(s){return s.isGuide||(!this.guided? !s.final:s.index===this.completed.size);}
@@ -62,4 +62,4 @@ export function campusBasket(kit){const g=new THREE.Group();kit.cyl(0xc99e62,0,.
 
 export function campusWordModel(word,kit,id){if(id==='letters'&&kit.wordModel){const model=kit.wordModel(word);if(model)return model;}const g=new THREE.Group(),{orb,rod}=kit;if(word==='apple'){orb(0xdd3a36,-.15,.4,0,.34,.4,.34,g);orb(0xe74c36,.15,.4,0,.34,.4,.34,g);rod(0x795c34,[0,.7,0],[.06,1,0],.045,g);orb(0x689b58,.2,.9,0,.23,.08,.1,g).rotation.z=.35;return g;}if(word==='butterfly'){orb(0x455f72,0,.7,0,.075,.36,.075,g);for(const side of[-1,1]){const wing=new THREE.Group();wing.position.set(0,.7,0);orb(side<0?0x7ebbc5:0xc39ed5,side*.28,.12,0,.32,.37,.06,wing);orb(side<0?0xe1b3cf:0x96c8c7,side*.24,-.22,0,.26,.25,.06,wing);orb(0xf2d69c,side*.3,.15,.065,.1,.12,.02,wing);g.add(wing);rod(0x455f72,[0,1,0],[side*.14,1.22,0],.018,g);}return g;}const motions=[],model=PhonicsWorld.prototype.model.call({kit,animations:motions},word);if(id==='cat'&&word==='cat'){model.traverse(o=>{if(o.isMesh&&o.material.color?.getHex()===0xd3a37e)o.material.color.set(0xe8a442);});for(let i=0;i<4;i++)kit.cube(0xb7762d,0,.78,-.35+i*.20,.53,.035,.065,model);}model.campusMotions=motions;return model;}
 
-export {campusPath} from './campus-navigation.js?v=81f';
+export {campusPath} from './campus-navigation.js?v=82b';

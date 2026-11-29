@@ -1,11 +1,12 @@
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=81f';
-import {parkKit} from './park-kit.js?v=81f';
-import {createSchoolPlaymat} from './playmat.js?v=81f';
-import {WantWorld,WANT_ITEMS} from '../wants.js?v=81f';
-import {homeModel} from '../home-models.js?v=81f';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=82b';
+import {parkKit} from './park-kit.js?v=82b';
+import {createSchoolPlaymat} from './playmat.js?v=82b';
+import {WantWorld,WANT_ITEMS} from '../wants.js?v=82b';
+import {homeModel} from '../home-models.js?v=82b';
 const COLORS={ball:[0x83bfc7,0xe7c27e],letters:[0x95bf83,0xf2cf88],phonics:[0x82b5ad,0xdac792],body:[0xc3a5d1,0xefbdce],comparison:[0xdca9c0,0xe4c087],wants:[0xe9b68e,0x9bbdb3],cat:[0xb7a6cb,0xe9cd9d]};
 let nativeKitchen;
 export function dressCampusStation(g,id,i,kit){const [accent,warm]=COLORS[id]||COLORS.letters,k=parkKit(g),floor=null,pergola=null;
+ if(id==='mac-e5ffd6e65424dd64')return {floor,pergola};
  if(id==='letters'){for(const x of[-3.5,3.5]){const bed=new THREE.Group();bed.position.set(x,0,-1);g.add(bed);const planting=parkKit(bed);planting.box(1.2,.35,3.5,0,.16,0,0xcab18c);for(let n=0;n<4;n++){planting.planter(0,n*.7-1.1,.55);kit.labelBoard(String.fromCharCode(65+(i*4+n)%26),x,1.7,n*.7-2.1,.55,g);}}}
  else if(id==='body'){for(const x of[-3.6,3.6]){const drum=homeModel('toy-drum',kit);drum.position.set(x,.02,-2.6);drum.scale.setScalar(1.9);g.add(drum);}for(let n=0;n<8;n++)k.box(.42,.025,.35,-2.5+n*.72,.035,2.1,n%2?accent:warm);}
  else if(id==='comparison'){for(const x of[-3.8,3.8]){k.box(.15,3.3,.15,x,1.65,-3,0xb89571);k.box(.58,3,.09,x,1.85,-3,accent);}k.box(8,.28,.2,0,3.55,-3,0xd4b37e);}

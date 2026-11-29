@@ -1,13 +1,13 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=81f';
-import {HOME_ITEM} from './home-goods.js?v=81f';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=81f';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=81f';
+import {homeModel} from './home-models.js?v=82b';
+import {HOME_ITEM} from './home-goods.js?v=82b';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=82b';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=82b';
 export const MAT_SLOTS=[[-5.8,-1.6],[5.8,-1.6],[-5.8,1.9],[5.8,1.9],[-5.8,5.4],[5.8,5.4],[-5.8,-3.1],[5.8,-3.1]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);
 export const ITEM_LINES={carry:'Carry your item to the playmat. Tap a clear place to put it down.',placed:'Your item has a new home! You can pick it up and move it again.',blocked:'That place is busy. Choose a clear space on the playmat.',play:'I like my lovely things. Let us play together!'};
-export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;return s;}
+export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;if(!s.playmatFenceLayoutVersion){arrangeFenceToys(s);s.playmatFenceLayoutVersion=82;}return s;}
 export function takeShelfToy(s,id){normalizeToyPlay(s);if(!ownedToy(s,id)||s.carriedToy||s.playmatToys.includes(id))return false;s.carriedToy=id;s.carriedTurn=0;return true;}
 export function pickUpMatItem(s,id){normalizeToyPlay(s);if(s.carriedToy||!s.playmatToys.includes(id))return false;s.carriedTurn=s.playmatPositions[id]?.turn||0;s.playmatToys=s.playmatToys.filter(v=>v!==id);delete s.playmatPositions[id];s.carriedToy=id;return true;}
 export function itemFootprint(id,turn=0){const it=catalog.get(id),size=it?.size|| (id==='toy-train'?[2.8,1.1]:[1.25,1.25]);return Math.abs(Math.sin(turn))>.7?[size[1],size[0]]:size;}
@@ -36,4 +36,11 @@ export class ToyPlayWorld{
  tick(dt,player,{paused=false,reduced=false}={}){if(paused)return;if(this.carried){this.carried.position.copy(player.position).add(new THREE.Vector3(1.1,.65,.45));this.carried.rotation.y=player.rotation.y+(this.carriedTurn||0);}
  if(this.effect){const e=this.effect;e.time=Math.min(3,e.time+dt);poseToy(this.toys.get(e.id).model,e.id,e.time/3,reduced);if(e.time===3){poseToy(this.toys.get(e.id).model,e.id,0,true);this.effect=null;}}
  }
+}
+
+// One-time arrangement of already placed toys; later manual moves remain untouched.
+export function arrangeFenceToys(s){
+ const ids=s.playmatToys.filter(id=>catalog.get(id)?.kind==='toy'),before=structuredClone(s.playmatPositions||{});
+ const candidates=[];for(const x of[-6.6,6.6])for(const z of[-2.3,-.3,5.7,7])candidates.push({x,z});for(const z of[7.1,-2.8])for(const x of[-5.8,-3.9,1.3,3.3,5.5])candidates.push({x,z});
+ for(const id of ids){const old=before[id];let best=null;outer:for(const p of candidates)for(const turn of[old?.turn||0,Math.PI/2])if(canPlaceMatItem(s,id,p.x,p.z,turn)){best={...p,turn};break outer;}if(best)s.playmatPositions[id]=best;}return s;
 }

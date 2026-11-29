@@ -1,15 +1,15 @@
-import {SceneTour} from './scene-tour.js?v=81f';
-import {animateActivityActor} from '../native-neighbours.js?v=81f';
-import {tickLivingFacilities} from './living-facilities.js?v=81f';
-import {createActivityDistrict} from './activity-district.js?v=81f';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=81f';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=81f';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=81f';
-import {createSchoolActor} from './actor.js?v=81f';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=81f';
-import {homeModel} from '../home-models.js?v=81f';
-import {poseToy} from '../toy-play.js?v=81f';
-import {ActivityCamera} from './activity-camera.js?v=81f';
+import {SceneTour} from './scene-tour.js?v=82b';
+import {animateActivityActor} from '../native-neighbours.js?v=82b';
+import {tickLivingFacilities} from './living-facilities.js?v=82b';
+import {createActivityDistrict} from './activity-district.js?v=82b';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=82b';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=82b';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=82b';
+import {createSchoolActor} from './actor.js?v=82b';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=82b';
+import {homeModel} from '../home-models.js?v=82b';
+import {poseToy} from '../toy-play.js?v=82b';
+import {ActivityCamera} from './activity-camera.js?v=82b';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.time=0;this.reaction=null;this.originals=[];this.hiddenRoots=[];}
  start(id,toy='toy-blocks'){
@@ -18,7 +18,7 @@ export class StoryFestival{
   if(!this.cache.has(kind))this.cache.set(kind,createActivityDistrict(this.root,id,this.kit,{title:this.kit.titleFor?.(id)}));
   for(const [key,v]of this.cache)v.root.visible=key===kind;this.venue=this.cache.get(kind);this.obstacles=this.venue.obstacles;this.toyId=toy;
   if(!this.cast){this.cast=[];for(let i=0;i<20;i++){const e=this.kit.originalNPC&&i%4===0?this.kit.originalNPC(i):this.castFactory.create(neighbourAppearance(i+8));e.g.userData.neighbour=i;e.g.userData.storyNeighbour=i;this.root.add(e.g);this.cast.push(e);}}
-  this.venue.cast=this.cast;this.cast.forEach((e,i)=>{e.identity=neighbourIdentity(i,this.venue.profile.roles[i%this.venue.profile.roles.length]);giveNeighbourJob(e,e.identity.job);const spots=this.venue.data.castSpots;e.origin=(spots?.[i]||new THREE.Vector3(i%2?18:-18,0,12-Math.floor(i/2)*6)).clone();for(let n=0;n<20&&!this.canWalk(e.origin.x,e.origin.z);n++){e.origin.x+=(i%2?1:-1);e.origin.z+=n%2?1:-1;}e.pos.copy(e.origin);e.g.visible=true;});
+  this.venue.cast=this.cast;this.cast.forEach((e,i)=>{e.identity=neighbourIdentity(i,this.venue.profile.roles[i%this.venue.profile.roles.length]);const staff=this.venue.data.transportStaff;const host=staff?.[i%4];e.chatLines=host?.lines;if(staff){e.identity={name:i<4?host.name:['Passenger','Ticket helper','Baggage helper','Travel visitor'][i%4]+' '+(i+1),job:i<4?host.job:i%2?'deliver':'read'};}giveNeighbourJob(e,e.identity.job);e.transportHost=!!staff&&i<4;const spots=this.venue.data.castSpots;e.origin=(spots?.[i]||new THREE.Vector3(i%2?18:-18,0,12-Math.floor(i/2)*6)).clone();for(let n=0;n<20&&!this.canWalk(e.origin.x,e.origin.z);n++){e.origin.x+=(i%2?1:-1);e.origin.z+=n%2?1:-1;}e.pos.copy(e.origin);e.g.visible=true;});
 
   this.prize=new THREE.Group();this.prize.name='Story consequence animation';this.prize.visible=false;this.root.add(this.prize);this.toy=homeModel(toy,this.kit);this.prize.add(this.toy);const toySize=new THREE.Box3().setFromObject(this.toy).getSize(new THREE.Vector3());this.prize.scale.setScalar(2/Math.max(.1,toySize.x,toySize.y,toySize.z));
   this.root.updateMatrixWorld(true);this.overviewBounds=this.venue.bounds.clone();this.obstacles=this.venue.obstacles;

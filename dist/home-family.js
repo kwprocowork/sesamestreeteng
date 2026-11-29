@@ -1,9 +1,9 @@
-import {sculptAdultParent} from './adult-parent-features.js?v=81f';
+import {sculptAdultParent} from './adult-parent-features.js?v=82b';
 import * as THREE from './assets/three.module.js';
-import {ActivityCamera} from './schoolbus/activity-camera.js?v=81f';
-import {schoolBox} from './schoolbus/core.js?v=81f';
-import {detailTexture} from './graphics.js?v=81f';
-import {findWorldRoute} from './town-navigation.js?v=81f';
+import {ActivityCamera} from './schoolbus/activity-camera.js?v=82b';
+import {schoolBox} from './schoolbus/core.js?v=82b';
+import {detailTexture} from './graphics.js?v=82b';
+import {findWorldRoute} from './town-navigation.js?v=82b';
 export const FAMILY_CHATS={
  mama:[{model:'Hello, Mama! How are you?',reply:'Hello, my little one! I am happy to see you. How are you feeling today?'},{model:'Mama, what are you doing?',reply:'I am looking after our lovely home. Would you like to play with me?'},{model:'Mama, may I have some milk, please?',reply:'Yes, of course. You can choose milk from our fridge. Remember to say thank you!'},{model:'Mama, I like this toy.',reply:'What a lovely toy! Tell me what it can do.'},{model:'Mama, can we read a book?',reply:'Yes! Let us look at a story together. What can you see in the pictures?'}],
  papa:[{model:'Hello, Papa! How are you?',reply:'Hello, my little one! I am glad to see you. Tell me about your day.'},{model:'Papa, what are you doing?',reply:'I am taking a little walk around our home. Shall we play together?'},{model:'Papa, look at my toy!',reply:'That looks fun! What colour is it? Show me how you play with it.'},{model:'Papa, can you help me, please?',reply:'Of course I can help. We can try together. What would you like to do?'},{model:'Papa, I am ready for an adventure.',reply:'Wonderful! Enjoy your adventure, and tell us about it when you come home.'}]
@@ -29,5 +29,5 @@ export class HomeFamily{
    if(busy||near){const yaw=Math.atan2(player.position.x-e.pos.x,player.position.z-e.pos.z);e.yaw+=Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw))*Math.min(1,dt*4);}e.g.rotation.y=e.yaw;e.walkT+=moving?dt*5:0;const arms=e.g.userData.arms||[],legs=e.g.userData.legs||[];for(const [j,a]of arms.entries()){a.rotation.x=moving&&!reduced?Math.sin(e.walkT+j*Math.PI)*.35:Math.sin(t*1.3+j)*.025;a.rotation.z=talking===e&&j===1?-.65:(j===0?-.22:.22);}for(const [j,l]of legs.entries())l.rotation.x=moving&&!reduced?Math.sin(e.walkT+j*Math.PI)*.24:0;const mouth=e.g.userData.mouth;if(mouth)mouth.scale.y=talking===e&&speaking&&!reduced?.8+Math.abs(Math.sin(t*10))*.3:1;e.pos.y=moving&&!reduced?Math.abs(Math.sin(e.walkT))*.025:0;
   }}
  camera(camera,player,e,position,look){const roots=this.town.house.children.filter(o=>o!==this.root).flatMap(o=>o.userData.homeDepth?o.children:[o]);roots.push(...this.parents.map(p=>p.g));this.town.house.updateMatrixWorld(true);this.view.prepare(roots,player,[e.g]);const preferred=player.position.clone().lerp(e.pos,.5).add(new THREE.Vector3(3,3,8));this.view.solve(camera,preferred,look,position,{key:e.parentRole,elevations:[.14,.24,.36,.48],preferredElevation:.2});}
- nextChat(e,random=Math.random){const lines=FAMILY_CHATS[e.parentRole];e.talkIndex=(e.talkIndex+1+(e.talkIndex<0?Math.floor(random()*lines.length):0))%lines.length;return lines[e.talkIndex];}
+ nextChat(e,random=Math.random){const lines=FAMILY_CHATS[e.parentRole];if(!e.chatBag?.length)e.chatBag=lines.map((_,i)=>i);let n=Math.min(e.chatBag.length-1,Math.floor(random()*e.chatBag.length));if(e.chatBag[n]===e.talkIndex&&e.chatBag.length>1)n=(n+1)%e.chatBag.length;e.talkIndex=e.chatBag.splice(n,1)[0];return lines[e.talkIndex];}
 }

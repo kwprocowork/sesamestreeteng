@@ -1,4 +1,4 @@
-import {wordPicture} from './vocabulary.js?v=81f';
+import {wordPicture} from './vocabulary.js?v=82b';
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function foodPictureButtons(items,attribute='data-food'){return '<div class="food-picture-grid">'+items.map(f=>'<button type="button" '+attribute+'="'+clean(f.word)+'" aria-label="Choose '+clean(f.word)+'">'+wordPicture(f.word)+'<strong>'+clean(f.word)+'</strong></button>').join('')+'</div>';}
 export const FOOD_PICTURE_LINES={home:'The fridge is open! Tap a food picture to choose what you would like to eat or drink.',baby:'Choose the fridge or the table. Then tap a food picture to offer it to Baby.',fridge:'Look inside the fridge. Tap a food picture to choose it for Baby.',table:'Look on the table. Tap a food picture to choose it for Baby.'};
