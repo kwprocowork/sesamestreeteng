@@ -1,15 +1,15 @@
-import {SceneTour} from './scene-tour.js?v=80r';
-import {animateActivityActor} from '../native-neighbours.js?v=80r';
-import {tickLivingFacilities} from './living-facilities.js?v=80r';
-import {createActivityDistrict} from './activity-district.js?v=80r';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=80r';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=80r';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=80r';
-import {createSchoolActor} from './actor.js?v=80r';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=80r';
-import {homeModel} from '../home-models.js?v=80r';
-import {poseToy} from '../toy-play.js?v=80r';
-import {ActivityCamera} from './activity-camera.js?v=80r';
+import {SceneTour} from './scene-tour.js?v=81f';
+import {animateActivityActor} from '../native-neighbours.js?v=81f';
+import {tickLivingFacilities} from './living-facilities.js?v=81f';
+import {createActivityDistrict} from './activity-district.js?v=81f';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=81f';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=81f';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=81f';
+import {createSchoolActor} from './actor.js?v=81f';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=81f';
+import {homeModel} from '../home-models.js?v=81f';
+import {poseToy} from '../toy-play.js?v=81f';
+import {ActivityCamera} from './activity-camera.js?v=81f';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.time=0;this.reaction=null;this.originals=[];this.hiddenRoots=[];}
  start(id,toy='toy-blocks'){
@@ -33,7 +33,7 @@ export class StoryFestival{
  reactionCamera(player,aspect,position,look){look.copy(player.position).add(new THREE.Vector3(1.85,1.45,0));position.copy(look).add(new THREE.Vector3(0,2.2,Math.max(9,7.5/aspect)));}
  tick(dt,{paused=false,reduced=false,player}={}){if(!this.root.visible||paused)return false;this.guard.restore();this.time+=dt;const t=this.time,d=this.venue.data;for(const m of d.motions||[]){if(m.kind==='vehicle')m.g.position.x=m.home.x+(reduced?0:Math.sin(t*.4)*3);if(m.kind==='animal'){m.g.position.y=m.home.y+(reduced?0:Math.abs(Math.sin(t*1.5))*.06);m.g.rotation.y=reduced?0:Math.sin(t*.3)*.2;}if(m.kind==='water')m.g.material.roughness=.22+(reduced?0:Math.sin(t)*.06);}if(this.inspection){const a=this.inspection;a.time+=dt;a.poi.g.position.y=a.poi.home.y+(reduced?0:Math.sin(Math.min(1,a.time/2.6)*Math.PI)*.12);if(a.time>=2.6&&a.voiceDone){a.poi.g.position.copy(a.poi.home);this.inspection=null;}}tickLivingFacilities(d.living,t,reduced);
   if(!reduced){if(d.car_)d.car_.rotation.y=t*.28;if(d.cups)d.cups.rotation.y=-t*.24;if(d.fw){d.fw.rotation.z=t*.09;d.fwG?.forEach(e=>e.g.rotation.z=-t*.09);}d.horses?.forEach(e=>e.h.position.y=1.6+Math.sin(t*2+e.i)*.3);d.spinners?.forEach(m=>{if(m)m.rotation.y=t*.28;});d.wMats?.forEach(m=>{if(m.map)m.map.offset.x=t*.012;});}
-  this.venue.cast.forEach((e,i)=>{const near=player&&e.pos.distanceTo(player.position)<5;e.mv=0;if(!reduced&&!this.reaction&&!near&&['deliver','walk','sweep'].includes(e.job)){const x=e.origin.x+Math.sin(t*.24+i)*2,z=e.origin.z+Math.cos(t*.2+i)*1.4;if(this.canWalk(x,z)){e.yaw=Math.atan2(x-e.pos.x,z-e.pos.z);e.pos.set(x,0,z);e.mv=1;}}e.pose=this.reaction?(i%2?'clap':'wave'):near?'wave':jobPose(e.job);animateActivityActor(this.castFactory,e,reduced?0:dt,t+i);tickNeighbourJob(e,t+i,{busy:!!this.reaction||near,reduced});});
+  this.venue.cast.forEach((e,i)=>{const near=player&&e.pos.distanceTo(player.position)<5;e.mv=0;if(!reduced&&!this.reaction&&!near&&['deliver','walk','sweep'].includes(e.job)){const x=e.origin.x+Math.sin(t*.24+i)*2,z=e.origin.z+Math.cos(t*.2+i)*1.4;if(this.canWalk(x,z)){e.yaw=Math.atan2(x-e.pos.x,z-e.pos.z);e.pos.set(x,0,z);e.mv=1;}}e.pose=(this.reaction||this.campus?.result)?(i%2?'clap':'wave'):near?'wave':jobPose(e.job);animateActivityActor(this.castFactory,e,reduced?0:dt,t+i);tickNeighbourJob(e,t+i,{busy:!!this.reaction||near,reduced});});
   if(!this.reaction)return false;const a=this.reaction;a.time=Math.min(ORAL_ANIMATION_SECONDS,a.time+dt);const u=a.time/ORAL_ANIMATION_SECONDS;poseToy(this.toy,this.toyId,u,reduced);
   if(!reduced){const k=this.style.kind;if(['travel','cat','sound'].includes(k)){this.toy.position.x=Math.sin(u*Math.PI*2)*.6/this.prize.scale.x;this.toy.position.y=Math.abs(Math.sin(u*Math.PI*3))*.5/this.prize.scale.y;this.toy.rotation.y=u*Math.PI*2;}else if(['dance','theatre','family'].includes(k)){this.toy.rotation.y=u*Math.PI*2;this.toy.position.y=Math.sin(u*Math.PI)*.8/this.prize.scale.y;}else if(['garden','carrot','stationery'].includes(k)){this.toy.scale.setScalar(1.3+Math.sin(u*Math.PI)*.7);this.toy.rotation.z=Math.sin(u*Math.PI*4)*.16;}else{this.toy.position.y=Math.abs(Math.sin(u*Math.PI*3))*.8/this.prize.scale.y;this.toy.rotation.y=Math.sin(u*Math.PI*2)*.7;}}
   if(a.time<ORAL_ANIMATION_SECONDS)return false;this.reaction=null;this.prize.visible=false;player.position.copy(a.start);player.rotation.copy(a.rotation);return true;

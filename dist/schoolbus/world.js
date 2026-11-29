@@ -1,19 +1,19 @@
-import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=80r';
-import {TownLife} from './town-life.js?v=80r';
-import {HomeFamily} from '../home-family.js?v=80r';
-import {addHomeDepth} from './home-depth.js?v=80r';
-import {addLivingFacilities,tickLivingFacilities} from './living-facilities.js?v=80r';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=80r';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=80r';
-import {PLAYMAT_PLACEMENT,HOME_ROUTINES} from './layout.js?v=80r';
-import {ActivityCamera} from './activity-camera.js?v=80r';
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=80r';
-import {createSchoolPlaymat} from './playmat.js?v=80r';
-import {createSchoolBicycle} from './bicycle.js?v=80r';
-import {createSchoolActor} from './actor.js?v=80r';
-import {ROOM} from '../town-house.js?v=80r';
-import {HOME_FOODS} from '../home-meals.js?v=80r';
-import {WantWorld} from '../wants.js?v=80r';
+import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=81f';
+import {TownLife} from './town-life.js?v=81f';
+import {HomeFamily} from '../home-family.js?v=81f';
+import {addHomeDepth} from './home-depth.js?v=81f';
+import {addLivingFacilities,tickLivingFacilities} from './living-facilities.js?v=81f';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=81f';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=81f';
+import {MAT_WORLD,PLAYMAT_PLACEMENT,HOME_ROUTINES} from './layout.js?v=81f';
+import {ActivityCamera} from './activity-camera.js?v=81f';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=81f';
+import {createSchoolPlaymat} from './playmat.js?v=81f';
+import {createSchoolBicycle} from './bicycle.js?v=81f';
+import {createSchoolActor} from './actor.js?v=81f';
+import {ROOM} from '../town-house.js?v=81f';
+import {HOME_FOODS} from '../home-meals.js?v=81f';
+import {WantWorld} from '../wants.js?v=81f';
 export const SCHOOL_HOME_START=ROOM.start;
 // The V69 map owns every destination; Schoolbus contributes rendering and props only.
 export const SCHOOL_VENUES=[];
@@ -23,7 +23,7 @@ export class SchoolWorld{
  }
  toWorld(v){this.home.root.updateMatrixWorld(true);return this.home.root.localToWorld(v.clone());}
  local(v){this.home.root.updateMatrixWorld(true);return this.home.root.worldToLocal(v.clone());}
- inHome(p){return Math.abs(p.x)<7.3&&p.z>-3.8&&p.z<7.4;}
+ inHome(p){return p.x>MAT_WORLD.left&&p.x<MAT_WORLD.right&&p.z>MAT_WORLD.back&&p.z<MAT_WORLD.front;}
  makeRoutines(){const {cube,orb,cyl,rod,labelBoard}=this.kit,g=new THREE.Group();g.name='Sesame home routines';this.town.house.add(g);const box=(c,x,y,z,w,h,d,p=g)=>cube(c,x,y,z,w,h,d,p);
  // Same hollow fridge, shelves and hinged leaf as Sesame's Little Playhouse.
  const mount=key=>{const cfg=HOME_ROUTINES[key],root=new THREE.Group();root.position.set(cfg.x,0,cfg.z);root.rotation.y=cfg.yaw;root.name='Wall-mounted '+key;g.add(root);return root;};this.routineRoot=g;const fridge=mount('fridge');this.fridgeRoot=fridge;box(0x91b7b9,0,1.8,-.6,2.4,3.6,.12,fridge);for(const x of[-1.2,1.2])box(0x91b7b9,x,1.8,0,.12,3.6,1.1,fridge);for(const y of[.08,1.02,1.97,3.6])box(0xe8f1da,0,y,0,2.4,.1,1.1,fridge);this.fridgeDoor=new THREE.Group();this.fridgeDoor.position.set(-1.25,0,.6);fridge.add(this.fridgeDoor);box(0xc6dbc9,1.25,1.8,0,2.5,3.6,.14,this.fridgeDoor);box(0xe7d194,2.1,1.8,.14,.08,.8,.1,this.fridgeDoor);

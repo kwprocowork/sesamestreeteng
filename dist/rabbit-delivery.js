@@ -1,5 +1,5 @@
 import * as THREE from './assets/three.module.js';
-import {PhonicsWorld} from './phonics-world.js?v=80r';
+import {PhonicsWorld} from './phonics-world.js?v=81f';
 
 // Authored from all 15 supplied photographs, checked directly against the pages.
 // Targets are actions in the scene; speaking never substitutes for an action.
@@ -78,7 +78,7 @@ export class RabbitDeliveryWorld{
   const hill=this.zones.get('hill');orb(0xffdc73,5,5,-4,.7,.7,.25,hill);this.tree(-3,-1.8,hill);this.cat=PhonicsWorld.prototype.model.call({kit:this.kit,animations:[]},'cat');this.cat.position.set(3,0,0);hill.add(this.cat);
   const stream=this.zones.get('stream');cube(0x79bbca,0,.01,-.7,18,.07,2,stream);for(let i=0;i<9;i++)orb(0xe4e1c3,-8+i*2,.07,.4,.35,.10,.22,stream);this.fish=PhonicsWorld.prototype.model.call({kit:this.kit,animations:[]},'fish');this.fish.position.set(2,-.3,-.5);stream.add(this.fish);
   const forest=this.zones.get('forest');for(const x of[-4,0,4])this.tree(x,-2.5,forest);this.grass=new THREE.Group();forest.add(this.grass);for(let i=0;i<15;i++)rod(0x47965b,[-3+Math.sin(i)*.55,0,Math.cos(i)*.5],[-3+Math.sin(i)*.55,.25,Math.cos(i)*.5],.03,this.grass);
-  this.bird=new THREE.Group();forest.add(this.bird);this.bird.position.set(2,1.2,0);orb(0x58a6cf,0,.35,0,.3,.35,.25,this.bird);orb(0x58a6cf,0,.68,.12,.23,.23,.23,this.bird);orb(0xf2d466,0,.65,.36,.10,.06,.17,this.bird);for(const s of[-1,1])orb(0x386e9b,s*.29,.4,0,.16,.3,.1,this.bird);orb(0x253d47,.13,.74,.28,.045,.06,.025,this.bird);
+  this.bird=makeRabbitBird(this.kit);this.bird.position.set(2,1.2,0);forest.add(this.bird);
   const outside=this.zones.get('outside');this.door=this.house(outside,true);this.grandma=this.makeRabbit('grandma');outside.add(this.grandma);this.grandma.position.set(0,1.9,-.4);this.grandma.scale.setScalar(.42);
   this.grandmaInside=this.makeRabbit('grandma');this.grandmaInside.position.set(2,0,0);this.zones.get('inside').add(this.grandmaInside);cyl(0x9b7456,-1,.65,0,.55,.7,this.zones.get('inside'));cyl(0xf0d4a3,-1,1.03,0,.58,.06,this.zones.get('inside'));
   this.notes=new THREE.Group();this.zones.get('inside').add(this.notes);for(let i=0;i<8;i++){orb(i%2?0xf3cc69:0xd68ca5,Math.sin(i)*2,2+i*.16,-1,.10,.14,.10,this.notes);rod(0x618e8a,[Math.sin(i)*2,2+i*.16,-1],[Math.sin(i)*2,2.5+i*.16,-1],.025,this.notes);}this.notes.visible=false;
@@ -113,3 +113,5 @@ export class RabbitDeliveryWorld{
   if(this.timer){this.timer=Math.max(0,this.timer-dt);if(!this.timer)return true;}return false;
  }
 }
+
+export function makeRabbitBird({orb}){let bird;bird=new THREE.Group();orb(0x58a6cf,0,.35,0,.3,.35,.25,bird);orb(0x58a6cf,0,.68,.12,.23,.23,.23,bird);orb(0xf2d466,0,.65,.36,.10,.06,.17,bird);for(const s of[-1,1])orb(0x386e9b,s*.29,.4,0,.16,.3,.1,bird);orb(0x253d47,.13,.74,.28,.045,.06,.025,bird);return bird;}

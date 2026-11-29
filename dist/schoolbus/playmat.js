@@ -1,8 +1,8 @@
 // Selected Schoolbus v223 PLAYMAT builders and animations. No house/room layout is imported.
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=80r';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=81f';
 export const PLAYMAT_IDS=["piano", "kitchen", "teach", "lego", "fruit", "cars", "zoo"];
-import {PLAYMAT_REFERENCE} from './layout.js';
-import {HOME_ACTIVITIES} from './activity-catalog.js?v=80r';
+import {MAT_EDGE,PLAYMAT_REFERENCE} from './layout.js';
+import {HOME_ACTIVITIES} from './activity-catalog.js?v=81f';
 export function createSchoolPlaymat(S,{onSound=()=>{}}={}){
 const G={E:new THREE.Group()};S.add(G.E);const P=G.E,TAU=Math.PI*2,V=(x,y,z)=>new THREE.Vector3(x,y,z),lp=(a,b,u)=>a+(b-a)*u,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -13,14 +13,12 @@ function add(g,m,x,y,z,p=P){const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0
  const bx=(w,h,d,x,y,z,col,par,o)=>add(B(w,h,d),typeof col==='number'?M(col,o||{roughness:.7}):col,x,y,z,par||P);
  const cyl=(r1,r2,h,x,y,z,col,par)=>add(new THREE.CylinderGeometry(r1,r2,h,12),M(col,{roughness:.7}),x,y,z,par||P);
  const sph=(r,x,y,z,col,par,sx,sy,sz)=>{const q=add(new THREE.SphereGeometry(r,10,8),M(col,{roughness:.7}),x,y,z,par||P);q.scale.set(sx||1,sy||1,sz||1);return q};
- const matT=cvt(256,256,(g,w,h)=>{g.fillStyle='#d3d4d6';g.fillRect(0,0,w,h);g.strokeStyle='#aeb0b3';g.lineWidth=4;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()},3,2);
+ const matT=cvt(256,256,(g,w,h)=>{g.fillStyle='#f3e4ca';g.fillRect(0,0,w,h);for(let j=0;j<4;j++)for(let i=0;i<4;i++){g.fillStyle=['#e4efdc','#f3d8c8','#e0eaf1','#f6e9bf'][(i+j)%4];g.fillRect(i*w/4+2,j*h/4+2,w/4-4,h/4-4);}g.strokeStyle='#ddcdb3';g.lineWidth=2;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()},3,2);
  const expandedMat=pl(12,9,0,.012,-.2,0,mt(cvt(256,256,matT.image?((g,w,h)=>{g.drawImage(matT.image,0,0)}):()=>{},6,4.3),{roughness:.9}),-Math.PI/2);expandedMat.name='Expanded Schoolbus toy mat';
  /* white fence panels (front, left and right) with a gate */
  const fw=M(0xf4f1ea,{roughness:.55}),fb=M(0xe5dfd2,{roughness:.55});
- const panel=(x,z,ry,gate)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;P.add(g);g.name='Schoolbus playmat fence';g.userData.playmatFence=true;if(gate)P.userData.gate=g;const m=gate?fb:fw;bx(.98,.1,.1,0,1.05,0,m,g);bx(.98,.1,.1,0,.18,0,m,g);for(let i=-2;i<=2;i++)bx(.1,.9,.08,i*.19,.62,0,m,g);bx(.06,1.0,.1,-.5,.6,0,m,g)};
- for(let i=0;i<6;i++)panel(-2.5+i,2.95,0,i===1);
- for(let i=0;i<5;i++){if(i!==2)panel(-3.05,2.45-i,Math.PI/2);if(i!==2)panel(3.05,2.45-i,Math.PI/2)}
- panel(-3.05,-2.55,Math.PI/2);
+ const panel=(x,z,ry,gate,width=.98)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;P.add(g);g.name='Schoolbus playmat fence';g.userData.playmatFence=true;if(gate)P.userData.gate=g;const m=gate?fb:fw;bx(width,.1,.1,0,1.05,0,m,g);bx(width,.1,.1,0,.18,0,m,g);for(let i=-Math.floor(width/.38);i<=Math.floor(width/.38);i++)bx(.1,.9,.08,i*.19,.62,0,m,g);bx(.06,1.0,.1,-.5,.6,0,m,g)};
+ const edge=MAT_EDGE;for(let i=0;i<12;i++){const x=-5.5+i;panel(x,edge.back,0,false);if(i===4)panel(-1,edge.front,0,true,1.98);else if(i!==5)panel(x,edge.front,0,false);}for(let i=0;i<9;i++){const z=edge.front-.5-i;if(z>edge.sideGapBack&&z<edge.sideGapFront)continue;panel(edge.left,z,Math.PI/2,false);panel(edge.right,z,Math.PI/2,false);}
  /* back-left: white toy kitchen with sink, hob, oven and shelves */
  {const k=new THREE.Group();k.position.set(-1.7,0,-3.8);P.add(k);const W=0xf3f1ec;
   bx(2.3,1.0,.9,0,.5,0,W,k);bx(2.34,.07,.94,0,1.03,0,0xc9a46a,k);bx(.8,.05,.55,-.55,1.075,.03,0x25262a,k);cyl(.03,.03,.4,-.55,1.28,-.28,0x333333,k);

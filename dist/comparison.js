@@ -1,5 +1,5 @@
 import * as THREE from './assets/three.module.js';
-import {PhonicsWorld} from './phonics-world.js?v=80r';
+import {PhonicsWorld} from './phonics-world.js?v=81f';
 
 export const PARADES={
  speed:{animals:['turtle','rabbit'],words:['slow','fast'],prop:'drum',action:'Beat the drum',intro:'Beat the drum to start the toy race!',clue:'Watch how each toy moves.'},
@@ -17,7 +17,7 @@ export function visitParades(history=[],random=Math.random){
  const choices=fresh.length?fresh:orders;
  return choices[Math.floor(random()*choices.length)];
 }
-function toy(name,kit){
+export function toy(name,kit){
  const {orb,rod}=kit,g=new THREE.Group();
  const oval=(c,x,y,z,w,h,d)=>orb(c,x,y,z,w,h,d,g);
  const eyes=(y,z,space)=>{for(const s of [-1,1]){oval(0x30343b,s*space,y,z,.041,.054,.031);oval(0xffffff,s*space-.013,y+.016,z+.025,.012,.013,.009);}};

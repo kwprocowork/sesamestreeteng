@@ -1,8 +1,8 @@
 import * as THREE from './assets/three.module.js';
-import {GALLERY_PEOPLE,createGalleryPerson,smileForPhoto} from './gallery-people.js?v=80r';
-import {buildGalleryVenue,WALL_Z} from './gallery-venue.js?v=80r';
-import {shuffled} from './learning.js?v=80r';
-export {VENUE_BOUNDS} from './gallery-venue.js?v=80r';
+import {GALLERY_PEOPLE,createGalleryPerson,smileForPhoto} from './gallery-people.js?v=81f';
+import {buildGalleryVenue,WALL_Z} from './gallery-venue.js?v=81f';
+import {shuffled} from './learning.js?v=81f';
+export {VENUE_BOUNDS} from './gallery-venue.js?v=81f';
 
 const photoGeometry=new THREE.PlaneGeometry(1.37,1.57);
 const PERSON_REACH=1.85;
@@ -11,7 +11,7 @@ const beat=(station,action,clue,word,sentence,prompt,starter,reply,caption='')=>
  station,action,clue,word,sentence,prompt,starter,reply,caption,icon:'🖼️'
 });
 
-const PORTRAITS={
+export const PORTRAITS={
  olderSister:{role:'older sister',at:[-9.3,.55],description:'She has long braids.',pronoun:'She',clue:'Find the taller girl with long braids and a purple shirt.'},
  youngerSister:{role:'younger sister',at:[-6.75,6.65],description:'She has a pink bow.',pronoun:'She',clue:'Find the little girl with a pink bow and a yellow shirt.'},
  olderBrother:{role:'older brother',at:[8.2,.70],description:'He has a striped shirt.',pronoun:'He',clue:'Find the taller boy in a red shirt with stripes.'},

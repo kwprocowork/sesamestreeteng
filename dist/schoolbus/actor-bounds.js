@@ -1,4 +1,4 @@
-import {SchoolTHREE as THREE} from './core.js?v=80r';
+import {SchoolTHREE as THREE} from './core.js?v=81f';
 const localBounds=new WeakMap();
 // Box3.updateWorldMatrix does not refresh attached SkinnedMesh bind inverses. Refresh
 // the source rig first, or its last world translation can be counted twice in a camera fit.

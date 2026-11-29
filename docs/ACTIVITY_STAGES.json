@@ -1,0 +1,498 @@
+{
+  "stageCount": 4,
+  "demonstrationSeconds": 4.8,
+  "responseSeconds": 4.8,
+  "exploration": "Untimed between stages, with optional nearby NPC conversations.",
+  "activities": [
+    {
+      "id": "mac-c9e229cf29d0c0d0",
+      "title": "Rabbit’s Farm",
+      "theme": "farm",
+      "stages": [
+        {
+          "name": "Rabbit family garden",
+          "action": "Grow and wrap the carrot.",
+          "sentence": "This carrot is for Grandma.",
+          "narration": "Water the carrot and pull together. Mum asks Rabbit to take the big carrot to Grandma. Help tie the red bow and lift the gift.",
+          "words": [
+            "carrot"
+          ],
+          "effect": "grow"
+        },
+        {
+          "name": "Promise on the path",
+          "action": "Help Rabbit keep her promise.",
+          "sentence": "No, this carrot is for Grandma.",
+          "narration": "Rabbit is hot and tired. Rest under the shady tree. Cat asks why Rabbit does not eat the carrot. Keep the gift safe for Grandma.",
+          "words": [
+            "cat"
+          ],
+          "effect": "promise"
+        },
+        {
+          "name": "Grandma’s tree house",
+          "action": "Knock and give Grandma the carrot.",
+          "sentence": "Here is your carrot, Grandma.",
+          "narration": "Walk to Grandma’s tree house and knock. Grandma opens the door, gives Rabbit a hug and receives the whole carrot. They enjoy a little carrot song together.",
+          "words": [
+            "Grandma"
+          ],
+          "effect": "delivery"
+        },
+        {
+          "name": "A happy journey home",
+          "action": "Wave goodbye and tell Mum and Dad.",
+          "sentence": "Grandma is happy!",
+          "narration": "Wave goodbye to Grandma. Walk home with empty hands and wave to our animal friend. Mum and Dad are waiting. Tell them that Grandma received her gift and was happy.",
+          "words": [
+            "home"
+          ],
+          "effect": "home"
+        }
+      ]
+    },
+    {
+      "id": "mac-02e90911c657d5ac",
+      "title": "Stationery Studio",
+      "theme": "studio",
+      "stages": [
+        {
+          "name": "Picture-book corner",
+          "action": "Open the picture book.",
+          "sentence": "It’s a book.",
+          "narration": "Pip is getting the classroom ready for show and tell. Open the blue book and look at its pages.",
+          "words": [
+            "book"
+          ],
+          "effect": "book"
+        },
+        {
+          "name": "School-bag cubbies",
+          "action": "Open the yellow bag.",
+          "sentence": "It’s a yellow bag.",
+          "narration": "Pip needs the yellow bag. Look inside and help get the supplies ready.",
+          "words": [
+            "bag"
+          ],
+          "effect": "bag"
+        },
+        {
+          "name": "Drawing table",
+          "action": "Trace a circle with the pencil.",
+          "sentence": "It’s a red pencil.",
+          "narration": "Use the red pencil to trace a circle on the paper. Watch the line appear.",
+          "words": [
+            "pencil"
+          ],
+          "effect": "trace"
+        },
+        {
+          "name": "Artwork and poster",
+          "action": "Colour the bus and finish the poster.",
+          "sentence": "It’s a blue crayon.",
+          "narration": "Use the blue crayon to colour the bus. Clover helps us add the book, pencil, crayon and bag stickers to our poster. The class display is ready.",
+          "words": [
+            "crayon"
+          ],
+          "effect": "paint"
+        }
+      ]
+    },
+    {
+      "id": "mac-e5ffd6e65424dd64",
+      "title": "Transportation Toy Parade",
+      "theme": "transport",
+      "stages": [
+        {
+          "name": "Railway station",
+          "action": "Raise the signal for the train.",
+          "sentence": "Where does the train go?",
+          "narration": "The blue train runs on tracks. Raise its signal and watch it leave the station.",
+          "reply": "The train runs on tracks.",
+          "words": [
+            "train"
+          ],
+          "effect": "train"
+        },
+        {
+          "name": "School-bus stop",
+          "action": "Open the school gate.",
+          "sentence": "Where does the school bus go?",
+          "narration": "The yellow school bus takes children to school. Our bicycle has two wheels. Its cycle path is ready too.",
+          "reply": "The school bus goes to school.",
+          "words": [
+            "school bus"
+          ],
+          "effect": "bus"
+        },
+        {
+          "name": "Harbour dock",
+          "action": "Untie the boat.",
+          "sentence": "Where does the boat go?",
+          "narration": "The red and white boat floats on water. Untie it and watch it cross the harbour.",
+          "reply": "The boat goes on the water.",
+          "words": [
+            "boat"
+          ],
+          "effect": "boat"
+        },
+        {
+          "name": "Runway and parade",
+          "action": "Switch on the runway lights.",
+          "sentence": "Where does the airplane go?",
+          "narration": "The airplane has wings. Switch on the lights and watch it fly. The train, school bus, bicycle and boat join our toy parade.",
+          "reply": "The airplane flies in the sky.",
+          "words": [
+            "airplane"
+          ],
+          "effect": "plane"
+        }
+      ]
+    },
+    {
+      "id": "mac-4b9930fabacb03a0",
+      "title": "What’s your name?",
+      "theme": "gallery",
+      "stages": [
+        {
+          "name": "Gallery welcome",
+          "action": "Wave to Milo and Pippa.",
+          "sentence": "What is your name?",
+          "narration": "Ask our new friend his name. Milo says: My name is Milo. Pippa says: Nice to meet you. You can say your own name too.",
+          "reply": "My name is Milo! Nice to meet you.",
+          "words": [
+            "name"
+          ],
+          "effect": "hello"
+        },
+        {
+          "name": "Family photo corner",
+          "action": "Take a smiling family photo.",
+          "sentence": "She is my grandma.",
+          "narration": "Milo introduces Grandma. She has grey hair and round glasses. Take her smiling picture and look at the other family portraits.",
+          "words": [
+            "grandma"
+          ],
+          "effect": "photo"
+        },
+        {
+          "name": "Frame workshop",
+          "action": "Paint the picture frame.",
+          "sentence": "The frame is pink.",
+          "narration": "Paint the frame pink. Fit Grandma’s photo inside it. Pippa helps us finish our frame.",
+          "words": [
+            "frame"
+          ],
+          "effect": "frame"
+        },
+        {
+          "name": "Family exhibition",
+          "action": "Put the framed photo on display.",
+          "sentence": "This is my grandma.",
+          "narration": "Put the finished frame on the easel. Milo’s family gallery is open. Tell your grown-up about the picture, or about someone in your own family.",
+          "words": [
+            "family"
+          ],
+          "effect": "exhibit"
+        }
+      ]
+    },
+    {
+      "id": "ball",
+      "title": "Discovery Playroom",
+      "theme": "playroom",
+      "stages": [
+        {
+          "name": "Bench search",
+          "action": "Look for the ball",
+          "sentence": "The ball is under the bench.",
+          "words": [
+            "ball"
+          ]
+        },
+        {
+          "name": "Basket search",
+          "action": "Look for the ball",
+          "sentence": "The ball is inside the basket.",
+          "words": [
+            "ball"
+          ]
+        },
+        {
+          "name": "Book corner",
+          "action": "Look for the ball",
+          "sentence": "The ball is next to the books.",
+          "words": [
+            "ball"
+          ]
+        },
+        {
+          "name": "Toy chest",
+          "action": "Look for the ball",
+          "sentence": "The ball is behind the box.",
+          "words": [
+            "ball"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letters",
+      "title": "Letter Garden",
+      "theme": "garden",
+      "stages": [
+        {
+          "name": "A · apple garden",
+          "action": "Turn the letter and find its surprise",
+          "sentence": "This is an apple.",
+          "narration": "Listen to the letter A. Turn the letter and find the apple.",
+          "words": [
+            "apple"
+          ]
+        },
+        {
+          "name": "a · ant garden",
+          "action": "Turn the letter and find its surprise",
+          "sentence": "This is an ant.",
+          "narration": "Listen to the letter A. Turn the letter and find the ant.",
+          "words": [
+            "ant"
+          ]
+        },
+        {
+          "name": "B · ball garden",
+          "action": "Turn the letter and find its surprise",
+          "sentence": "This is a ball.",
+          "narration": "Listen to the letter B. Turn the letter and find the ball.",
+          "words": [
+            "ball"
+          ]
+        },
+        {
+          "name": "b · butterfly garden",
+          "action": "Turn the letter and find its surprise",
+          "sentence": "This is a butterfly.",
+          "narration": "Listen to the letter B. Turn the letter and find the butterfly.",
+          "words": [
+            "butterfly"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phonics",
+      "title": "Sound Safari Park",
+      "theme": "safari",
+      "stages": [
+        {
+          "name": "apple sound garden",
+          "action": "Wake the sound surprise",
+          "sentence": "I found a apple.",
+          "narration": null,
+          "words": [
+            "apple"
+          ]
+        },
+        {
+          "name": "ball sound garden",
+          "action": "Wake the sound surprise",
+          "sentence": "I found a ball.",
+          "narration": null,
+          "words": [
+            "ball"
+          ]
+        },
+        {
+          "name": "cat sound garden",
+          "action": "Wake the sound surprise",
+          "sentence": "I found a cat.",
+          "narration": null,
+          "words": [
+            "cat"
+          ]
+        },
+        {
+          "name": "dog sound garden",
+          "action": "Wake the sound surprise",
+          "sentence": "I found a dog.",
+          "narration": null,
+          "words": [
+            "dog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Boogie Bandstand",
+      "theme": "music",
+      "stages": [
+        {
+          "name": "head movement studio",
+          "action": "Can you show me where the head is?",
+          "sentence": "This is the head.",
+          "words": [
+            "head"
+          ]
+        },
+        {
+          "name": "hair movement studio",
+          "action": "Can you show me where the hair is?",
+          "sentence": "This is the hair.",
+          "words": [
+            "hair"
+          ]
+        },
+        {
+          "name": "eye movement studio",
+          "action": "Can you show me where the eye is?",
+          "sentence": "This is the eye.",
+          "words": [
+            "eye"
+          ]
+        },
+        {
+          "name": "ear movement studio",
+          "action": "Can you show me where the ear is?",
+          "sentence": "This is the ear.",
+          "words": [
+            "ear"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Abby’s Toy Theatre",
+      "theme": "theatre",
+      "stages": [
+        {
+          "name": "Toy race",
+          "action": "Beat the drum",
+          "sentence": "The rabbit is fast.",
+          "narration": "Beat the drum to start the toy race! Watch how each toy moves.",
+          "reply": "The turtle is slow.",
+          "words": [
+            "turtle",
+            "rabbit"
+          ],
+          "act": "speed"
+        },
+        {
+          "name": "Parade doorways",
+          "action": "Open the parade doors",
+          "sentence": "The elephant is big.",
+          "narration": "Open the little door and the big gate. Who fits through each one? Look at the two doorways.",
+          "reply": "The mouse is small.",
+          "words": [
+            "mouse",
+            "elephant"
+          ],
+          "act": "size"
+        },
+        {
+          "name": "Peekaboo curtain",
+          "action": "Lower the curtain",
+          "sentence": "The giraffe is tall.",
+          "narration": "Who can peek over the theatre curtain? Lower it to see both friends! Look from their feet up to their heads.",
+          "reply": "The penguin is short.",
+          "words": [
+            "giraffe",
+            "penguin"
+          ],
+          "act": "height"
+        },
+        {
+          "name": "Star measuring mat",
+          "action": "Unroll the star mat",
+          "sentence": "The snake is long.",
+          "narration": "Unroll the mat. Which toy stretches to the far star? Follow each toy from head to tail.",
+          "reply": "The caterpillar is short.",
+          "words": [
+            "snake",
+            "caterpillar"
+          ],
+          "act": "length"
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "title": "Cat’s Hideaway",
+      "theme": "hideaway",
+      "stages": [
+        {
+          "name": "Ask our friend",
+          "action": "Ask your friend to help find Cat.",
+          "sentence": "Where is the cat?",
+          "words": [
+            "cat"
+          ]
+        },
+        {
+          "name": "Quiet bedroom",
+          "action": "Look under the bed",
+          "sentence": "The cat is not under the bed.",
+          "words": [
+            "cat"
+          ]
+        },
+        {
+          "name": "Reading chair",
+          "action": "Look under the chair",
+          "sentence": "The cat is not under the chair.",
+          "words": [
+            "cat"
+          ]
+        },
+        {
+          "name": "Cosy basket",
+          "action": "Look inside the basket",
+          "sentence": "I found the cat inside the basket.",
+          "words": [
+            "cat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wants",
+      "title": "Little Playhouse",
+      "theme": "house",
+      "stages": [
+        {
+          "name": "Kitchen fridge",
+          "action": "Choose a food picture",
+          "sentence": "Do you want the cookies?",
+          "words": [
+            "cookies"
+          ]
+        },
+        {
+          "name": "Dining table",
+          "action": "Choose a food picture",
+          "sentence": "Do you want the bread?",
+          "words": [
+            "bread"
+          ]
+        },
+        {
+          "name": "Family kitchen",
+          "action": "Choose a food picture",
+          "sentence": "Do you want the rice?",
+          "words": [
+            "rice"
+          ]
+        },
+        {
+          "name": "Baby’s nursery",
+          "action": "Choose a food picture",
+          "sentence": "Do you want the milk?",
+          "words": [
+            "milk"
+          ]
+        }
+      ]
+    }
+  ]
+}

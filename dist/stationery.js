@@ -51,7 +51,7 @@ function group(parent,x=0,y=0,z=0){
  return node;
 }
 
-function makeSupply(parent,word,{cube,orb,rod}){
+export function makeSupply(parent,word,{cube,orb,rod}){
  const node=group(parent),color=supplies[word].color;
  if(word==='book'){
   cube(color,0,.052,0,1.12,.104,.78,node);
@@ -87,7 +87,7 @@ function makeSupply(parent,word,{cube,orb,rod}){
  return {node};
 }
 
-function makeClassmate(parent,teacher,kit){
+export function makeClassmate(parent,teacher,kit){
  const {orb,cube}=kit,node=group(parent);
  const coat=teacher?0x9860a4:0x395875,cream=0xfff4df;
  const body=group(node);

@@ -1,7 +1,7 @@
-import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=80r';
-import {detailTexture} from './graphics.js?v=80r';
-import {HOME_ITEM,slotById} from './home-goods.js?v=80r';
-import {homeModel} from './home-models.js?v=80r';
+import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=81f';
+import {detailTexture} from './graphics.js?v=81f';
+import {HOME_ITEM,slotById} from './home-goods.js?v=81f';
+import {homeModel} from './home-models.js?v=81f';
 import * as THREE from './assets/three.module.js';
 
 const SHELL={left:-19.65,right:19.65,back:-13.42,front:14.88,ceiling:10.75};
@@ -448,7 +448,7 @@ function homeInventoryViews(kit,toysAt,baseSheet){
   const dynamic=new THREE.Group();house.add(dynamic);
   let signature='';
   return state=>{
-    const next=JSON.stringify([state.ownedItems,state.houseLayout,state.houseSheets,state.housePlush,state.playmatToys,state.carriedToy]);
+    const next=JSON.stringify([state.ownedItems,state.houseLayout,state.houseSheets,state.housePlush,state.playmatToys,state.playmatPositions,state.carriedToy]);
     if(next===signature)return;
     signature=next;
     for(const item of [...dynamic.children]){
@@ -460,11 +460,11 @@ function homeInventoryViews(kit,toysAt,baseSheet){
     }
     for(const [id,p] of Object.entries(state.houseLayout||{})){
       const spot=slotById.get(p.slot);
-      if(!spot||!HOME_ITEM.has(id))continue;
+      if(!spot||!HOME_ITEM.has(id)||state.playmatToys?.includes(id)||state.carriedToy===id)continue;
       const model=homeModel(id,{cube:box,cyl,orb});
       model.position.set(spot.x,0,spot.z);model.rotation.y=p.turn*Math.PI/2;dynamic.add(model);
     }
-    const stored=(state.ownedItems||[]).filter(id=>['furniture','decoration'].includes(HOME_ITEM.get(id)?.kind)&&!state.houseLayout?.[id]);
+    const stored=(state.ownedItems||[]).filter(id=>['furniture','decoration'].includes(HOME_ITEM.get(id)?.kind)&&!state.houseLayout?.[id]&&!state.playmatToys?.includes(id)&&state.carriedToy!==id);
     stored.forEach((id,i)=>{
       const model=homeModel(id,{cube:box,cyl,orb});model.scale.setScalar(.21);
       model.position.set(16+(i%5)*.62,i<5?1.43:2.54,14.03);
@@ -477,7 +477,7 @@ function homeInventoryViews(kit,toysAt,baseSheet){
       toy.rotation.y=toysAt.yaw;
       dynamic.add(toy);
     });
-    const sheet=HOME_ITEM.get(state.houseSheets);
+    const sheet=state.carriedToy===state.houseSheets||state.playmatToys?.includes(state.houseSheets)?null:HOME_ITEM.get(state.houseSheets);
     baseSheet.visible=!sheet;
     if(sheet){
       const group=new THREE.Group();dynamic.add(group);
