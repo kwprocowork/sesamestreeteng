@@ -144,7 +144,7 @@ assert.equal(world.houseObstacles.length,HOUSE_SLOTS.length);
 world.show('house');
 scene.updateMatrixWorld(true);
 const shell=['left','right','front','back','ceiling'].map(face=>world.house.getObjectByName('house '+face));
-assert(shell.every(face=>face.visible));
+assert(shell.filter(face=>face.name!=='house ceiling').every(face=>face.visible));assert(!world.house.getObjectByName('house ceiling').visible,'cutaway ceiling keeps playmat visible');
 assert.equal(HOUSE_CAMERA_ZOOM,.5);
 const clamped=clampHouseCamera(new THREE.Vector3(100,50,100));
 assert(clamped.x<19.65&&clamped.y<10.75&&clamped.z<14.88);

@@ -1,5 +1,5 @@
 import * as THREE from './assets/three.module.js';
-import { HOME_ITEM } from './home-goods.js?v=82b';
+import { HOME_ITEM } from './home-goods.js?v=83z';
 
 export function homeModel(id,{cube:box,cyl,orb}){
   const item=HOME_ITEM.get(id);

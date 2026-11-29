@@ -1,8 +1,8 @@
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=82b';
-import {parkKit} from './park-kit.js?v=82b';
-import {createSchoolPlaymat} from './playmat.js?v=82b';
-import {WantWorld,WANT_ITEMS} from '../wants.js?v=82b';
-import {homeModel} from '../home-models.js?v=82b';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=83z';
+import {parkKit} from './park-kit.js?v=83z';
+import {createSchoolPlaymat} from './playmat.js?v=83z';
+import {WantWorld,WANT_ITEMS} from '../wants.js?v=83z';
+import {homeModel} from '../home-models.js?v=83z';
 const COLORS={ball:[0x83bfc7,0xe7c27e],letters:[0x95bf83,0xf2cf88],phonics:[0x82b5ad,0xdac792],body:[0xc3a5d1,0xefbdce],comparison:[0xdca9c0,0xe4c087],wants:[0xe9b68e,0x9bbdb3],cat:[0xb7a6cb,0xe9cd9d]};
 let nativeKitchen;
 export function dressCampusStation(g,id,i,kit){const [accent,warm]=COLORS[id]||COLORS.letters,k=parkKit(g),floor=null,pergola=null;
@@ -14,9 +14,10 @@ export function dressCampusStation(g,id,i,kit){const [accent,warm]=COLORS[id]||C
  else if(id==='wants'&&i===2){if(!nativeKitchen)nativeKitchen=createSchoolPlaymat(new THREE.Group()).referenceItems.kitchen;const kitchen=nativeKitchen.clone(true);kitchen.position.set(-2.5,0,-2.2);kitchen.scale.multiplyScalar(1.35);g.add(kitchen);for(let n=0;n<5;n++)k.box(1,.08,2.3,-2.5+(n-2)*.9,3.7,-2,n%2?0xfff2d5:accent);}
  else if(id==='phonics'){const perch=k.box(3.8,.1,.7,0,.65,-3.4,0xc3ab82);perch.name='Animal garden perch';for(const x of[-2.5,2.5])k.planter(x,-2.8,1.3);}
  else if(id==='cat'){const cushion=homeModel('puff-ottoman',kit);cushion.position.set(-3.6,0,1.6);g.add(cushion);k.lamp(4.8,-4);}
- else{const books=homeModel('moon-bookcase',kit);books.position.set(-3.6,0,-2.9);books.scale.setScalar(.8);g.add(books);}
+ // Supporting furniture belongs to the complete episode plan, never a generic station bookcase.
+
  return {floor,pergola};}
-export function connectCampus(){return new THREE.Group();}
+export function connectCampus(campus,walk,path){const start=new THREE.Vector3(0,0,5);for(const p of campus.venueData?.interactions||[]){if(walk(p.point.x,p.point.z)&&path(start,p.point,walk))continue;const original=p.point.clone();let found=false;for(let r=1;r<=10&&!found;r++)for(let i=0;i<16&&!found;i++){const q=original.clone().add(new THREE.Vector3(Math.sin(i*Math.PI/8)*r,0,Math.cos(i*Math.PI/8)*r));if(walk(q.x,q.z)&&path(start,q,walk)){p.point.copy(q);found=true;}}}return new THREE.Group();}
 
 // Hollow shelves and hinged leaf use the existing Sesame home/Little Playhouse dimensions.
-function campusFridge(kit){const g=new THREE.Group(),k=parkKit(g);k.box(2.4,3.6,.12,0,1.8,-.6,0x91b7b9);for(const x of[-1.2,1.2])k.box(.12,3.6,1.1,x,1.8,0,0x91b7b9);for(const y of[.08,1.02,1.97,3.6])k.box(2.4,.1,1.1,0,y,0,0xe8f1da);const door=new THREE.Group();door.position.set(-1.25,0,.6);g.add(door);k.box(2.5,3.6,.14,1.25,1.8,0,0xc6dbc9,door);k.box(.08,.8,.1,2.1,1.8,.14,0xe7d194,door);g.door=door;WANT_ITEMS.forEach((word,i)=>{const food=WantWorld.prototype.makeFood.call({kit},word);food.position.set(i%2?.5:-.5,.2+Math.floor(i/2)*1.02,0);food.scale.setScalar(.42);g.add(food);});return g;}
+export function campusFridge(kit){const g=new THREE.Group(),k=parkKit(g);k.box(2.4,3.6,.12,0,1.8,-.6,0x91b7b9);for(const x of[-1.2,1.2])k.box(.12,3.6,1.1,x,1.8,0,0x91b7b9);for(const y of[.08,1.02,1.97,3.6])k.box(2.4,.1,1.1,0,y,0,0xe8f1da);const door=new THREE.Group();door.position.set(-1.25,0,.6);g.add(door);k.box(2.5,3.6,.14,1.25,1.8,0,0xc6dbc9,door);k.box(.08,.8,.1,2.1,1.8,.14,0xe7d194,door);g.door=door;WANT_ITEMS.forEach((word,i)=>{const food=WantWorld.prototype.makeFood.call({kit},word);food.position.set(i%2?.5:-.5,.2+Math.floor(i/2)*1.02,0);food.scale.setScalar(.42);g.add(food);});return g;}

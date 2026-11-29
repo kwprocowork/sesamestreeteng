@@ -9,7 +9,9 @@ export const MAT_EDGE={left:-6,right:6,back:-4.7,front:4.3,gateLeft:-2,gateRight
 const e=MAT_EDGE;
 const fence=[[-6.08,-4.7,-5.92,-.8],[-6.08,1.3,-5.92,4.3],[5.92,-4.7,6.08,-.8],[5.92,1.3,6.08,4.3],[-6,4.22,-2,4.38],[0,4.22,6,4.38],[-6,-4.78,6,-4.62]];
 // The nine source prop positions and all seven native routines remain unchanged.
-const props=[[-2.88,-4.26,-.52,-3.34],[.25,-4.2,3.05,-2.45],[-3.16,-1.62,-2.24,-.72],[1.9,-.8,2.65,.2],[2,.4,3.04,2.65]];
-export const PLAYMAT_BLOCKS=[...fence,...props].map(playmatRect);
+// Original Schoolbus meshes now live beside the enlarged fence, leaving the centre open.
+export const PLAYMAT_LAYOUT={kitchen:[-4.5,0,-4],canopy:[3.9,0,-3.6],tower:[-5,0,-1.8],treehouse:[-4.8,0,3.2],piano:[4.5,0,2.8],cars:[4.8,.012,-.3],lego:[.2,.012,-3.7],fruit:[2.3,0,3.5],castle:[3.87,.012,-2.8]};
+const bodies=[['kitchen',1.18,.5],['canopy',1.4,1],['tower',.55,.55],['treehouse',.6,.6],['piano',.6,1.15],['cars',.6,.85],['lego',.55,.45],['fruit',.4,.5]];
+export const PLAYMAT_BLOCKS=[...fence.map(playmatRect),...bodies.map(([id,w,d])=>{const [x,,z]=PLAYMAT_LAYOUT[id];return playmatRect([x-w,z-d,x+w,z+d]);}),playmatRect([.95,3,2,4.05]),playmatRect([-4.35,-.8,-3.5,2.4])];
 export const MAT_WORLD={left:e.left*t.scale,right:e.right*t.scale,back:t.z+e.back*t.scale,front:t.z+e.front*t.scale};
 export const ROUTINE_BLOCKS=[[-19.48,-18.1,-8.86,-6.34],[-19.49,-17.98,-5.31,-2.49]];

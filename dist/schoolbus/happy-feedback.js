@@ -1,6 +1,6 @@
 // Port of KW Schoolbus v223 satHeartTex / satHearts / satHTick.
 // Frame-driven staggering replaces timeouts so menus/hidden tabs really pause it.
-import {SchoolTHREE as T} from './core.js?v=82b';
+import {SchoolTHREE as T} from './core.js?v=83z';
 export class HappyFeedback{
  constructor(scene,random=Math.random){this.scene=scene;this.random=random;this.queue=[];this.particles=[];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ff5c8a';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(32,54);g.bezierCurveTo(6,36,4,14,20,10);g.bezierCurveTo(28,8,32,16,32,20);g.bezierCurveTo(32,16,36,8,44,10);g.bezierCurveTo(60,14,58,36,32,54);g.closePath();g.fill();g.stroke();const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;for(let i=0;i<48;i++){const material=new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false,fog:false}),s=new T.Sprite(material);s.visible=false;s.name='Schoolbus happy heart';scene.add(s);this.particles.push({s,on:false,t:0});}}
  burst(actors,{reduced=false}={}){for(const actor of actors.filter(Boolean)){const g=actor.g||actor;if(!g.getWorldPosition)continue;const p=g.getWorldPosition(new T.Vector3());const box=new T.Box3().setFromObject(g),h=Math.min(3.8,Math.max(1.6,box.max.y-p.y));for(let i=0;i<(reduced?3:8);i++)this.queue.push({p:p.clone().add(new T.Vector3(0,h,0)),delay:reduced?0:i*.13,big:i%3===0,reduced});if(actor.waveT!==undefined)actor.waveT=2;}this.queue=this.queue.slice(-48);}

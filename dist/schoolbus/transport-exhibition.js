@@ -1,9 +1,9 @@
-import {buildTownFacade} from '../town-architecture.js?v=82b';
+import {buildTownFacade} from '../town-architecture.js?v=83z';
 // Transport-specific exhibition. Source Schoolbus bevel/material/park kit,
 // with the existing Sesame transport models and factual learning route.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=82b';
-import {parkKit} from './park-kit.js?v=82b';
-import {placeTexture,PLACE_LINES} from './themed-places.js?v=82b';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=83z';
+import {parkKit} from './park-kit.js?v=83z';
+import {placeTexture,PLACE_LINES} from './themed-places.js?v=83z';
 export const TRANSPORT_STAFF=[
  {name:'Conductor June',job:'read',point:[-13,0,-8],lines:['Welcome to the railway station! I check the tickets before the train leaves.','Please stand behind the yellow line. The train runs on tracks.']},
  {name:'Driver Milo',job:'read',point:[25,0,-8],lines:['Hello! I drive the school bus. Let us wait safely at the bus stop.','The bus doors are open. The children are going to school.']},

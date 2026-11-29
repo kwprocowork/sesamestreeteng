@@ -1,13 +1,13 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=82b';
-import {HOME_ITEM} from './home-goods.js?v=82b';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=82b';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=82b';
-export const MAT_SLOTS=[[-5.8,-1.6],[5.8,-1.6],[-5.8,1.9],[5.8,1.9],[-5.8,5.4],[5.8,5.4],[-5.8,-3.1],[5.8,-3.1]];
+import {homeModel} from './home-models.js?v=83z';
+import {HOME_ITEM} from './home-goods.js?v=83z';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=83z';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=83z';
+export const MAT_SLOTS=[[-3,1],[0,1],[3,1],[-3,4],[0,4],[3,4],[-2,6],[2,6]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);
 export const ITEM_LINES={carry:'Carry your item to the playmat. Tap a clear place to put it down.',placed:'Your item has a new home! You can pick it up and move it again.',blocked:'That place is busy. Choose a clear space on the playmat.',play:'I like my lovely things. Let us play together!'};
-export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;if(!s.playmatFenceLayoutVersion){arrangeFenceToys(s);s.playmatFenceLayoutVersion=82;}return s;}
+export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;if(!s.nativeFenceClearance83){s.playmatPositionsBeforeNativeFence83=structuredClone(s.playmatPositions);for(const id of s.playmatToys){const p=s.playmatPositions[id];if(canPlaceMatItem(s,id,p.x,p.z,p.turn))continue;let found=false;for(let z=-1.2;z<7&&!found;z+=1.2)for(let x=-5;x<6&&!found;x+=1.2)if(canPlaceMatItem(s,id,x,z,p.turn)){s.playmatPositions[id]={x,z,turn:p.turn};found=true;}}s.nativeFenceClearance83=true;}return s;}
 export function takeShelfToy(s,id){normalizeToyPlay(s);if(!ownedToy(s,id)||s.carriedToy||s.playmatToys.includes(id))return false;s.carriedToy=id;s.carriedTurn=0;return true;}
 export function pickUpMatItem(s,id){normalizeToyPlay(s);if(s.carriedToy||!s.playmatToys.includes(id))return false;s.carriedTurn=s.playmatPositions[id]?.turn||0;s.playmatToys=s.playmatToys.filter(v=>v!==id);delete s.playmatPositions[id];s.carriedToy=id;return true;}
 export function itemFootprint(id,turn=0){const it=catalog.get(id),size=it?.size|| (id==='toy-train'?[2.8,1.1]:[1.25,1.25]);return Math.abs(Math.sin(turn))>.7?[size[1],size[0]]:size;}

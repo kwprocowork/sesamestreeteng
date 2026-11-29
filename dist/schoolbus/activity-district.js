@@ -1,6 +1,6 @@
-import {buildTransportExhibition} from './transport-exhibition.js?v=82b';
-import {campusPath} from './campus-navigation.js?v=82b';
-import {SchoolTHREE as THREE} from './core.js?v=82b';
-import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=82b';
-import {buildThemedPlace} from './themed-places.js?v=82b';
+import {buildTransportExhibition} from './transport-exhibition.js?v=83z';
+import {campusPath} from './campus-navigation.js?v=83z';
+import {SchoolTHREE as THREE} from './core.js?v=83z';
+import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=83z';
+import {buildThemedPlace} from './themed-places.js?v=83z';
 export function createActivityDistrict(parent,id,kit,{title}={}){const profile={...(DISTRICTS[id]||DEFAULT_DISTRICT)};if(title)profile.title=title;const root=new THREE.Group();root.name=profile.title;parent.add(root);const data=id==='mac-e5ffd6e65424dd64'?buildTransportExhibition(root,kit):buildThemedPlace(root,id,kit,profile),obstacles=[];root.updateMatrixWorld(true);root.traverse(m=>{if(!m.isMesh||!m.visible)return;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());if(b.min.y<1.5&&b.max.y>.6&&s.y>.6&&Math.max(s.x,s.z)<100)obstacles.push(b);});if(id==='mac-e5ffd6e65424dd64')obstacles.push(new THREE.Box3(new THREE.Vector3(-34,-1,-53),new THREE.Vector3(-18,.3,-36)));const walk=(x,z)=>x>data.bounds.min.x+1&&x<data.bounds.max.x-1&&z>data.bounds.min.z+1&&z<data.bounds.max.z-1&&!obstacles.some(b=>x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25);const start=new THREE.Vector3(0,0,5);for(const poi of data.interactions){if(walk(poi.point.x,poi.point.z)&&campusPath(start,poi.point,walk))continue;let found=false;for(let radius=2;radius<=12&&!found;radius+=2)for(let i=0;i<16&&!found;i++){const p=poi.point.clone().add(new THREE.Vector3(Math.sin(i*Math.PI/8)*radius,0,Math.cos(i*Math.PI/8)*radius));if(walk(p.x,p.z)&&campusPath(start,p,walk)){poi.point.copy(p);found=true;}}}return {root,data,profile,obstacles,plaza:data.floor,cast:[],bounds:data.bounds};}

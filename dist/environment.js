@@ -120,7 +120,7 @@ export class LivingEnvironment{
    const box=new THREE.Box3().setFromObject(actor),centre=box.getCenter(new THREE.Vector3());
    for(const height of [.4,.8,1])for(const x of [box.min.x,centre.x,box.max.x])targets.push(new THREE.Vector3(x,box.min.y+(box.max.y-box.min.y)*height,centre.z));
   }
-  const ray=new THREE.Raycaster();
+  const ray=new THREE.Raycaster();ray.camera=camera;
   for(const target of targets){
    const direction=target.clone().sub(origin),distance=direction.length();
    ray.set(origin,direction.normalize());ray.far=Math.max(0,distance-.6);

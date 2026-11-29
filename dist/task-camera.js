@@ -22,8 +22,8 @@ export function avatarObstruction(camera,box,focus){
 // A selected interaction uses a horizontal two-shot. Characters are never removed.
 export class TaskCamera {
  constructor(){this.active=false;this.selected=null;this.elapsed=0;this.lastPhase='explore';this.participants=[];}
- select(focus){if(!focus)return;this.selected=focus;this.elapsed=0;this.active=true;}
- clear(){this.selected=null;this.active=false;this.participants=[];}
+ select(focus){if(!focus)return;if(this.selected?.key!==focus.key)this.shotSide=null;this.selected=focus;this.elapsed=0;this.active=true;}
+ clear(){this.shotSide=null;this.selected=null;this.active=false;this.participants=[];}
  manual(){this.clear();}
  frame(dt,{focus,player,camera,position,look,moving=false,dragging=false,paused=false,phase='explore'}){
   if(paused)return false;
@@ -56,6 +56,11 @@ export class TaskCamera {
   const horizontal=Math.abs(side.z)*size.x+Math.abs(side.x)*size.z;
   const depth=Math.abs(side.x)*size.x+Math.abs(side.z)*size.z;
   const distance=Math.max(6.8,horizontal/(2*tan*camera.aspect*.78),size.y/(2*tan*.78))+depth*.5;
+  if(task.avoidObjects?.length&&!task.frontView){
+   if(!this.shotSide){const actors=[player,...task.avoidObjects].filter(o=>o?.visible),boxes=actors.map(o=>({o,b:new THREE.Box3().setFromObject(o)})),targets=[{o:player,p:playerBox.getCenter(new THREE.Vector3())},...this.participants.slice(1).map(o=>({o,p:new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())}))],ray=new THREE.Ray(),hit=new THREE.Vector3();let best=null;
+    for(const yaw of[0,-Math.PI/6,Math.PI/6,-Math.PI/3,Math.PI/3,-Math.PI/2,Math.PI/2,Math.PI]){const s=side.clone().applyAxisAngle(new THREE.Vector3(0,1,0),yaw),pos=target.clone().addScaledVector(s,distance);pos.y=target.y+.65;let blocks=0;for(const t of targets){ray.set(pos,t.p.clone().sub(pos).normalize());for(const e of boxes){if(e.o===t.o||e.b.containsPoint(t.p))continue;const h=ray.intersectBox(e.b,hit);if(h&&pos.distanceTo(h)<pos.distanceTo(t.p)-.15)blocks++;}}const cost=blocks*1000+Math.abs(yaw);if(!best||cost<best.cost)best={s,cost};}this.shotSide=best.s;
+   }side.copy(this.shotSide);
+  }
   look.copy(target);position.copy(target).addScaledVector(side,distance);
   position.y=target.y+.65; // nearly horizontal, with both characters at eye level
   this.active=true;return true;

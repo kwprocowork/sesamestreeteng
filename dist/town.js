@@ -1,12 +1,12 @@
-import {CHAPTER_INTROS} from './chapter-intros.js?v=82b';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=82b';
-import {placedHouseBlocks} from './home-goods.js?v=82b';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=83z';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=83z';
+import {placedHouseBlocks} from './home-goods.js?v=83z';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=82b';
-export {ROOM} from './town-house.js?v=82b';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=82b';
-import {findWorldRoute} from './town-navigation.js?v=82b';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=83z';
+export {ROOM} from './town-house.js?v=83z';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=83z';
+import {findWorldRoute} from './town-navigation.js?v=83z';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-110,110];
@@ -171,7 +171,8 @@ export class TownWorld {
     this.batchStreet(this.route);
   }
   show(view,night=false) {
-    this.house.visible=view==='house';
+    this.house.visible=view==='house';const ceiling=this.house.getObjectByName('house ceiling');if(ceiling)ceiling.visible=false; // Open cutaway keeps playmat and routines unobstructed.
+
     this.street.visible=view==='town';
     this.night.visible=night;
     this.mainDoor.rotation.y=0;
