@@ -1,7 +1,7 @@
-import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=83z';
-import {detailTexture} from './graphics.js?v=83z';
-import {HOME_ITEM,slotById} from './home-goods.js?v=83z';
-import {homeModel} from './home-models.js?v=83z';
+import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=84a';
+import {detailTexture} from './graphics.js?v=84a';
+import {HOME_ITEM,slotById} from './home-goods.js?v=84a';
+import {homeModel} from './home-models.js?v=84a';
 import * as THREE from './assets/three.module.js';
 
 const SHELL={left:-19.65,right:19.65,back:-13.42,front:14.88,ceiling:10.75};
@@ -15,7 +15,7 @@ const CABINET_X=9.8;
 const PEN={left:-7.3,right:7.3,back:-3.8,front:7.4,gap:1.52};
 const fenceMargin=.29;
 export const ROOM = {
-  start:[0,8.6], door:[0,13.95], corner:[-12.3,-9.2], bed:[BED.x,BED.z+2.7],
+  start:[0,10.4], door:[0,13.95], corner:[-12.3,-9.2], bed:[BED.x,BED.z+2.7],
   sleepStart:[BED.x,.2], mat:[0,(PEN.back+PEN.front)/2],
 };
 export const HOUSE_STATIONS = [

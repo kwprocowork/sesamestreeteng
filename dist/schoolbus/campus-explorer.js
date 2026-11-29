@@ -1,19 +1,19 @@
-import {episodePlan} from './episode-plan.js?v=83z';
-import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=83z';
-import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=83z';
-import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=83z';
-import {STAGE_SECONDS} from './lesson-stages.js?v=83z';
-import {campusBed} from './interior-furniture.js?v=83z';
-import {PLACE_LINES} from './themed-places.js?v=83z';
-import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=83z';
-import {dressCampusStation,connectCampus} from './campus-scenery.js?v=83z';
-import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=83z';
-import {WantWorld,wantQuestion} from '../wants.js?v=83z';
-import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=83z';
-import {SchoolTHREE as THREE} from './core.js?v=83z';
-import {parkKit} from './park-kit.js?v=83z';
-import {PhonicsWorld} from '../phonics-world.js?v=83z';
-import {homeModel} from '../home-models.js?v=83z';
+import {episodePlan} from './episode-plan.js?v=84a';
+import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=84a';
+import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=84a';
+import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=84a';
+import {STAGE_SECONDS} from './lesson-stages.js?v=84a';
+import {campusBed} from './interior-furniture.js?v=84a';
+import {PLACE_LINES} from './themed-places.js?v=84a';
+import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=84a';
+import {dressCampusStation,connectCampus} from './campus-scenery.js?v=84a';
+import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=84a';
+import {WantWorld,wantQuestion} from '../wants.js?v=84a';
+import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=84a';
+import {SchoolTHREE as THREE} from './core.js?v=84a';
+import {parkKit} from './park-kit.js?v=84a';
+import {PhonicsWorld} from '../phonics-world.js?v=84a';
+import {homeModel} from '../home-models.js?v=84a';
 export const CAMPUS_LINES={welcome:PLACE_LINES.welcome,near:'Walk a little closer, or tap a place to walk there together.',choose:'Follow four yellow spots. Watch, play, and try your sentence.',again:'You have already played here. You can explore another place.',turn:'Listen to your sentence. Then say it out loud. You can try or skip.',done:'Four lovely stages! Tell your grown-up one thing about your adventure.',home:'Your bicycle is back outside your house, ready for your next journey.'};
 export const CAMPUS_SUPPORTED=new Set([...STORY_STAGE_IDS,'ball','letters','phonics','body','comparison','cat','wants']);
 const POS=[[-19.2,-12],[19.2,-12],[-22.4,-36.8],[22.4,-36.8]];
@@ -64,4 +64,4 @@ export function campusBasket(kit){const g=new THREE.Group();kit.cyl(0xc99e62,0,.
 
 export function campusWordModel(word,kit,id){if(id==='letters'&&kit.wordModel){const model=kit.wordModel(word);if(model)return model;}const g=new THREE.Group(),{orb,rod}=kit;if(word==='apple'){orb(0xdd3a36,-.15,.4,0,.34,.4,.34,g);orb(0xe74c36,.15,.4,0,.34,.4,.34,g);rod(0x795c34,[0,.7,0],[.06,1,0],.045,g);orb(0x689b58,.2,.9,0,.23,.08,.1,g).rotation.z=.35;return g;}if(word==='butterfly'){orb(0x455f72,0,.7,0,.075,.36,.075,g);for(const side of[-1,1]){const wing=new THREE.Group();wing.position.set(0,.7,0);orb(side<0?0x7ebbc5:0xc39ed5,side*.28,.12,0,.32,.37,.06,wing);orb(side<0?0xe1b3cf:0x96c8c7,side*.24,-.22,0,.26,.25,.06,wing);orb(0xf2d69c,side*.3,.15,.065,.1,.12,.02,wing);g.add(wing);rod(0x455f72,[0,1,0],[side*.14,1.22,0],.018,g);}return g;}const motions=[],model=PhonicsWorld.prototype.model.call({kit,animations:motions},word);if(id==='cat'&&word==='cat'){model.traverse(o=>{if(o.isMesh&&o.material.color?.getHex()===0xd3a37e)o.material.color.set(0xe8a442);});for(let i=0;i<4;i++)kit.cube(0xb7762d,0,.78,-.35+i*.20,.53,.035,.065,model);}model.campusMotions=motions;return model;}
 
-export {campusPath} from './campus-navigation.js?v=83z';
+export {campusPath} from './campus-navigation.js?v=84a';

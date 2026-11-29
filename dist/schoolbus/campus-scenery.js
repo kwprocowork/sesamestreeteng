@@ -1,8 +1,8 @@
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=83z';
-import {parkKit} from './park-kit.js?v=83z';
-import {createSchoolPlaymat} from './playmat.js?v=83z';
-import {WantWorld,WANT_ITEMS} from '../wants.js?v=83z';
-import {homeModel} from '../home-models.js?v=83z';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=84a';
+import {parkKit} from './park-kit.js?v=84a';
+import {createSchoolPlaymat} from './playmat.js?v=84a';
+import {WantWorld,WANT_ITEMS} from '../wants.js?v=84a';
+import {homeModel} from '../home-models.js?v=84a';
 const COLORS={ball:[0x83bfc7,0xe7c27e],letters:[0x95bf83,0xf2cf88],phonics:[0x82b5ad,0xdac792],body:[0xc3a5d1,0xefbdce],comparison:[0xdca9c0,0xe4c087],wants:[0xe9b68e,0x9bbdb3],cat:[0xb7a6cb,0xe9cd9d]};
 let nativeKitchen;
 export function dressCampusStation(g,id,i,kit){const [accent,warm]=COLORS[id]||COLORS.letters,k=parkKit(g),floor=null,pergola=null;

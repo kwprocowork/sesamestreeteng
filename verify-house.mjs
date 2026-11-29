@@ -1,3 +1,4 @@
+import {MAT_WORLD,PLAYMAT_PLACEMENT} from './dist/schoolbus/layout.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -55,8 +56,8 @@ assert.equal(reload.housePlush,'bed-bunny');
 assert(placedHouseBlocks(reload.houseLayout).length===1);
 assert(chooseBedItem(reload,'bed-bunny'));
 assert.equal(reload.housePlush,null);
-assert(!canWalkInHouse(1,8.355),'padded-mat fence blocks movement');
-assert(canWalkInHouse(-1.35,8.355),'padded-mat gate permits movement');
+assert(!canWalkInHouse(1,MAT_WORLD.front),'padded-mat fence blocks movement');
+assert(canWalkInHouse(-1.5*PLAYMAT_PLACEMENT.scale,MAT_WORLD.front),'padded-mat gate permits movement');
 assert(!canWalkInHouse(10,14.87),'the front return wall stops movement');
 assert.deepEqual(ROOM.door,[0,13.95]);
 assert(HOUSE_STATIONS.some(station=>station.id==='exit'&&station.point[0]===0&&station.point[1]>11),'main door is centred on the front wall');

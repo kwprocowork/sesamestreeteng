@@ -1,61 +1,62 @@
-import {ForegroundGuard} from './schoolbus/foreground-guard.js?v=83z';
-import {HappyFeedback} from './schoolbus/happy-feedback.js?v=83z';
-import {STAGE_LINES,STAGE_SECONDS} from './schoolbus/lesson-stages.js?v=83z';
-import {createFamilyCharacter} from './playhouse-design.js?v=83z';
-import {PLACE_LINES} from './schoolbus/themed-places.js?v=83z';
-import {connectCampus} from './schoolbus/campus-scenery.js?v=83z';
-import {CampusExplorer,CAMPUS_SUPPORTED,CAMPUS_LINES,campusPath} from './schoolbus/campus-explorer.js?v=83z';
-import {createNativeNeighbour,animateActivityActor} from './native-neighbours.js?v=83z';
-import {FAMILY_CHATS,FAMILY_LINES} from './home-family.js?v=83z';
-import {ArrivalTrigger} from './arrival-trigger.js?v=83z';
-import {foodPictureButtons,FOOD_PICTURE_LINES} from './food-picture-menu.js?v=83z';
-import {oralGuidance,ORAL_GUIDANCE_LINES} from './oral-guidance.js?v=83z';
-import {foodChoices} from './playhouse-choice.js?v=83z';
-import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=83z';
-import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=83z';
-import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=83z';
-import {StoryFestival} from './schoolbus/story-festival.js?v=83z';
-import {HOME_SECONDS,StepClock,ACTION_SECONDS,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=83z';
-import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=83z';
-import {SchoolGraphics} from './schoolbus/graphics.js?v=83z';
-import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=83z';
-import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=83z';
-import {TaskCamera} from './task-camera.js?v=83z';
-import {StoryNarrator} from './narrator.js?v=83z';
-import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=83z';
-import {atlasSVG,atlasProject} from './town-atlas.js?v=83z';
-import {ChapterIntro,CHAPTER_INTROS} from './chapter-intros.js?v=83z';
-import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=83z';
-import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=83z';
-import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=83z';
-import {SceneGraphics} from './graphics.js?v=83z';
-import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=83z';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=83z';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=83z';
-import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=83z';
-import {STATIONERY,StationeryWorld} from './stationery.js?v=83z';
+import {createDestinationMarker} from './schoolbus/destination-marker.js?v=84a';
+import {ForegroundGuard} from './schoolbus/foreground-guard.js?v=84a';
+import {HappyFeedback} from './schoolbus/happy-feedback.js?v=84a';
+import {STAGE_LINES,STAGE_SECONDS} from './schoolbus/lesson-stages.js?v=84a';
+import {createFamilyCharacter} from './playhouse-design.js?v=84a';
+import {PLACE_LINES} from './schoolbus/themed-places.js?v=84a';
+import {connectCampus} from './schoolbus/campus-scenery.js?v=84a';
+import {CampusExplorer,CAMPUS_SUPPORTED,CAMPUS_LINES,campusPath} from './schoolbus/campus-explorer.js?v=84a';
+import {createNativeNeighbour,animateActivityActor} from './native-neighbours.js?v=84a';
+import {FAMILY_CHATS,FAMILY_LINES} from './home-family.js?v=84a';
+import {ArrivalTrigger} from './arrival-trigger.js?v=84a';
+import {foodPictureButtons,FOOD_PICTURE_LINES} from './food-picture-menu.js?v=84a';
+import {oralGuidance,ORAL_GUIDANCE_LINES} from './oral-guidance.js?v=84a';
+import {foodChoices} from './playhouse-choice.js?v=84a';
+import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=84a';
+import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=84a';
+import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=84a';
+import {StoryFestival} from './schoolbus/story-festival.js?v=84a';
+import {HOME_SECONDS,StepClock,ACTION_SECONDS,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=84a';
+import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=84a';
+import {SchoolGraphics} from './schoolbus/graphics.js?v=84a';
+import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=84a';
+import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=84a';
+import {TaskCamera} from './task-camera.js?v=84a';
+import {StoryNarrator} from './narrator.js?v=84a';
+import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=84a';
+import {atlasSVG,atlasProject} from './town-atlas.js?v=84a';
+import {ChapterIntro,CHAPTER_INTROS} from './chapter-intros.js?v=84a';
+import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=84a';
+import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=84a';
+import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=84a';
+import {SceneGraphics} from './graphics.js?v=84a';
+import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=84a';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=84a';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=84a';
+import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=84a';
+import {STATIONERY,StationeryWorld} from './stationery.js?v=84a';
 import {TRANSPORTATION,TransportationWorld} from './transportation.js';
-import {FAMILY_GALLERY,FAMILY_GALLERY_INTRO,VENUE_BOUNDS,createFamilyGalleryRound,FamilyGalleryWorld} from './family-gallery.js?v=83z';
-import {createHouseLabel} from './playhouse-design.js?v=83z';
-import {RABBIT_STORY,DELIVERY_STEPS,createRabbitRoute,RabbitDeliveryWorld} from './rabbit-delivery.js?v=83z';
-import {PARADES,ParadeHome,visitParades} from './comparison.js?v=83z';
-import {CatStoryWorld,CAT_TURNS} from './cat-story.js?v=83z';
-import {SOUND_MODELS} from './sound-models.js?v=83z';
-import {LivingEnvironment} from './environment.js?v=83z';
-import {PHONICS,PHONICS_LETTERS,PHONICS_WORDS,PHONICS_TAGS,validPhonicsPool,choosePhonicsPair,phonicsWords,createPhonicsTasks,phonicsMatches,phonicsSpeakingTarget} from './phonics.js?v=83z';
-import {PhonicsWorld} from './phonics-world.js?v=83z';
-import {addSignatureHair,chooseGuideName,replaceGuideText} from './character-design.js?v=83z';
-import {BODY_GROUPS,BODY_WORDS,BODY_START,validBodyWords,NOTE_CATEGORIES,noteMatches,reviewTags} from './body.js?v=83z';
-import {BodyMissionWorld,FACE_PARTS,createBodyMissions,missionLabel,missionSentence,missionQuestion,matchesBodyPart} from './body-world.js?v=83z';
-import {SchoolTHREE as THREE} from './schoolbus/core.js?v=83z';
-import {ART,artPath,loadArt} from './character-art.js?v=83z';
-import {LESSONS,ALPHABET_STEPS,letterMatches,shuffled,grantExperience,mysteryCandidates,claimMystery} from './learning.js?v=83z';
-import {VOCABULARY,wordPicture,reviewChoices,rememberWord,saveWordSet} from './vocabulary.js?v=83z';
-import {GardenMusic} from './music.js?v=83z';
-import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=83z';
-import {ParkTrailer,TRAILER_DURATION,parkShotAt,ACTION_TITLES} from './park-trailer.js?v=83z';
-import {createVocabularyRound} from './learning.js?v=83z';
-import {WANT_ITEMS,wantQuestion,wantOptions,wantAnswer,createWantRound,WantWorld} from './wants.js?v=83z';
+import {FAMILY_GALLERY,FAMILY_GALLERY_INTRO,VENUE_BOUNDS,createFamilyGalleryRound,FamilyGalleryWorld} from './family-gallery.js?v=84a';
+import {createHouseLabel} from './playhouse-design.js?v=84a';
+import {RABBIT_STORY,DELIVERY_STEPS,createRabbitRoute,RabbitDeliveryWorld} from './rabbit-delivery.js?v=84a';
+import {PARADES,ParadeHome,visitParades} from './comparison.js?v=84a';
+import {CatStoryWorld,CAT_TURNS} from './cat-story.js?v=84a';
+import {SOUND_MODELS} from './sound-models.js?v=84a';
+import {LivingEnvironment} from './environment.js?v=84a';
+import {PHONICS,PHONICS_LETTERS,PHONICS_WORDS,PHONICS_TAGS,validPhonicsPool,choosePhonicsPair,phonicsWords,createPhonicsTasks,phonicsMatches,phonicsSpeakingTarget} from './phonics.js?v=84a';
+import {PhonicsWorld} from './phonics-world.js?v=84a';
+import {addSignatureHair,chooseGuideName,replaceGuideText} from './character-design.js?v=84a';
+import {BODY_GROUPS,BODY_WORDS,BODY_START,validBodyWords,NOTE_CATEGORIES,noteMatches,reviewTags} from './body.js?v=84a';
+import {BodyMissionWorld,FACE_PARTS,createBodyMissions,missionLabel,missionSentence,missionQuestion,matchesBodyPart} from './body-world.js?v=84a';
+import {SchoolTHREE as THREE} from './schoolbus/core.js?v=84a';
+import {ART,artPath,loadArt} from './character-art.js?v=84a';
+import {LESSONS,ALPHABET_STEPS,letterMatches,shuffled,grantExperience,mysteryCandidates,claimMystery} from './learning.js?v=84a';
+import {VOCABULARY,wordPicture,reviewChoices,rememberWord,saveWordSet} from './vocabulary.js?v=84a';
+import {GardenMusic} from './music.js?v=84a';
+import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=84a';
+import {ParkTrailer,TRAILER_DURATION,parkShotAt,ACTION_TITLES} from './park-trailer.js?v=84a';
+import {createVocabularyRound} from './learning.js?v=84a';
+import {WANT_ITEMS,wantQuestion,wantOptions,wantAnswer,createWantRound,WantWorld} from './wants.js?v=84a';
 const $=id=>document.getElementById(id);
 const narrator=new StoryNarrator({onUnavailable:()=>toast('Voice recording unavailable. Tap Repeat to try again.')});
 window.addEventListener('pointerdown',()=>narrator.unlock(),{once:true});
@@ -234,7 +235,7 @@ cube(0xc99b61,-4,.1,-1.25,2,.2,1.5);cube(0x88663e,-4,.22,-1.25,1.75,.035,1.23);c
 const tabletop=cyl(0xe4bb7b,0,1.67,-1.2,1.43,.22);tabletop.scale.z=.75;for(const x of[-.9,.9])for(const z of[-1.8,-.6]){const leg=cyl(0xc69961,x,.8,z,.1,1.6);leg.rotation.z=x*.07}
 for(const x of[3.48,4.52])for(const z of[-1.73,-.67]){const leg=cube(0xd4a24f,x,.58,z,.14,1.16,.14);leg.rotation.z=(x-4)*.08}cube(0xe9bc5f,4,1.16,-1.2,1.35,.18,1.35);for(const x of[3.48,4.52])cube(0xd7a64e,x,1.95,-1.78,.14,1.7,.14);cube(0xeac16e,4,2.15,-1.78,1.24,.8,.14);
 ball=orb(0xe85e40,4,.36,-1.2,.33);const seam=mesh(new THREE.TorusGeometry(1.005,.025,6,48),0xf6c990,0,0,0,1,1,1,ball);seam.rotation.x=.4;orb(0xffb09b,-.3,.36,.86,.14,.19,.03,ball);ball.visible=false;
-beacon=new THREE.Group();const base=mesh(new THREE.TorusGeometry(.73,.035,7,48),0xf3cf6d,0,.06,0,1,1,1,beacon);base.rotation.x=-Math.PI/2;const arrow=mesh(new THREE.ConeGeometry(.16,.32,3),0xf4cc65,0,3.4,0,1,1,1,beacon);arrow.rotation.z=Math.PI;beacon.userData.arrow=arrow;scene.add(beacon);beacon.visible=false;
+beacon=createDestinationMarker();scene.add(beacon);beacon.visible=false;
 player=puppet(CHARACTERS[0]);player.visible=false;player.position.set(-1,0,2);scene.add(player);rosita=puppet(CHARACTERS[3]);scene.add(rosita);buildSupportCast();parkGuide();
 // Portraits use the same actual character artwork, without generating substitute faces.
 CHARACTERS.forEach(spec=>loadArt(spec.name).then(art=>{portraits[spec.name]=art.portrait;if(phase==='home')renderChoices()}).catch(console.error));
@@ -374,7 +375,7 @@ function animate(){
  if(phase!=='intro'){player.position.y=moving?Math.abs(Math.sin(walkT))*.07:Math.sin(t*2)*.016;rosita.position.y=Math.sin(t*1.8)*.016;}
  updateCharacter(player,t,moving||(typeof campusMove!=='undefined'&&!!campusMove)||(typeof scenicMove!=='undefined'&&!!scenicMove)||phase==='intro');if(lesson==='body'&&phase==='body-show'&&$('modalShade').hidden&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){player.userData.arms?.forEach((arm,i)=>arm.rotation.z=(i?-1:1)*(.8+Math.sin(t*6)*.55));player.userData.legs?.forEach((leg,i)=>leg.rotation.x=Math.sin(t*6+i*Math.PI)*.35);player.position.y=Math.abs(Math.sin(t*6))*.12;}updateAccessoryPose(player,t,moving);if(lesson!=='phonics')updateCharacter(rosita,t+.7,phase==='intro'||(typeof campus!=='undefined'&&!!campus?.guideMove?.length));
  butterflyWings.forEach((wing,i)=>wing.rotation.y=Math.sin(t*4)*(i%2?1:-1)*.5);
- if(beacon.visible){beacon.userData.arrow.position.y=3.1+Math.sin(t*3)*.16;beacon.rotation.y=t*.4}
+ if(beacon.visible)beacon.userData.tick(dt,t,reducedTownMotion.matches);
  if(lesson==='comparison'&&paradeWorld&&$('modalShade').hidden&&!document.hidden){paradeWorld.tick(dt,player);if(phase==='parade-watch'&&!paradeWorld.demo)paradePick();}
  if(lesson===STATIONERY.id&&['explore','family-action','family-say'].includes(phase)&&stationeryWorld.tick(dt,player,{paused:!$('modalShade').hidden||document.hidden,reduced:reducedTownMotion.matches}))stationerySpeak();
  if(lesson===TRANSPORTATION.id&&phase==='family-action'&&transportationWorld.tick(dt,!$('modalShade').hidden||document.hidden))transportationActionDone();
@@ -1744,7 +1745,7 @@ function animateTown(dt,elapsed,t){
  if(active&&townView==='town')townWorld.tick(t,calm);graphics?.fx?.tick(dt);if(typeof updateTownRadar==='function')updateTownRadar(t);if(townView==='house')toyPlayWorld?.tick(dt,player,{paused:!active,reduced:calm});
  if(beacon.visible){
   beacon.position.y=.1;
-  beacon.userData.arrow.position.y=3.1+(calm?0:Math.sin(t*4)*.18);
+  beacon.userData.tick(dt,t,calm);
  }
  if(typeof schoolTickWorld==='function')schoolTickWorld(dt,t,active,moving);
  aimTownCamera(townView,phase==='town-travel',calm?1:1-Math.exp(-dt*(phase==='town-travel'?7:5)));
@@ -2095,10 +2096,10 @@ function tapNeighbour(x,y){if(npcTalk?.mini)return true;if(npcTalk||!['town-free
 function campusFree(initial=false){document.body.classList.remove('campus-food-mode');if(campus)campus.foodSelecting=null;if(!campus?.enabled)return;phase='explore';stopInput();campusMove=null;taskCamera.clear();beacon.visible=false;clearLearningTray();bodyTools();$('listening').hidden=true;$('parentDot').hidden=true;$('playControls').hidden=false;$('targetLabel').hidden=false;document.body.classList.remove('speaking-turn','body-missions','phonics-missions');dialogue(CHAPTER_INTROS[lesson]?.title||familyShelf.get(lesson)?.title||LESSONS[lesson]?.title||'Our adventure',campus.guided?CAMPUS_LINES.choose:PLACE_LINES.welcome);campusMarkNext();campusUI();if(initial)speak(PLACE_LINES.welcome+' '+STAGE_LINES.walk);else if(campus.guided)speak(STAGE_LINES.walk);resize();}
 function campusUI(){if(!campus?.enabled)return;let bar=$('campusBar');if(!bar){bar=document.createElement('section');bar.id='campusBar';bar.setAttribute('aria-label','Campus places');$('lifeHUD').after(bar);}bar.hidden=phase!=='explore'||!!townView;bar.innerHTML='<strong>'+escapeHTML(CHAPTER_INTROS[lesson]?.title||familyShelf.get(lesson)?.title||LESSONS[lesson]?.title||'Explore')+'</strong><button id="campusGuide">Talk to '+escapeHTML(campus.guide.name)+'</button><span>'+escapeHTML(campus.guided?'Explore freely · '+campus.completed.size+' / 4 stages':'Explore freely · your friend can help you begin')+'</span>'+'<button id="campusNextSpot">Walk together to yellow spot</button>';$('campusGuide').onclick=()=>campusTravel(campus.guide);$('campusNextSpot').onclick=()=>campusTravel(campus.guided?campus.next():campus.guide);resize();}
 function campusTravel(s){if(!s||phase!=='explore'||!campus.available(s)||campus.completed.has(s.index))return;const path=campusPath(player.position,s.point,(x,z)=>storyFestival.canWalk(x,z));if(!path?.length){speak(CAMPUS_LINES.near);return;}stopInput();bodyTools();campus.foodSelecting=null;document.body.classList.remove('campus-food-mode');campusMove={path,station:s};taskCamera.clear();}
-function campusStart(s){if(!campus?.enabled||phase!=='explore'||!s||s.point.distanceTo(player.position)>4.6||!campus.available(s)||campus.completed.has(s.index)||!schoolStoryGate())return;if(s.isGuide){campus.guided=true;$('guidePortrait').hidden=lesson==='wants'||!!campus.storyGuide;$('speakerName').textContent=campus.guide.name;dialogue(campus.guide.name,PLACE_LINES.guide);speak(PLACE_LINES.guide+' '+STAGE_LINES.start,()=>{if(campus?.guide===s&&phase==='explore')happyFeedback?.burst([player,s.g],{reduced:reducedTownMotion.matches});});campusMarkNext();campusUI();return;}if(!campus.guided){campusInspectStation(s);return;}if(lesson==='phonics'&&!s.heard){s.heard=true;bodyTools('<button id="campusSound">Hear the starting sound</button><button id="campusFindSound">Find the surprise</button>');$('campusSound').onclick=()=>playPhonicsClip(s.letter);$('campusFindSound').onclick=()=>campusAct(s);speak('Listen to the starting sound. Then touch the surprise.',()=>playPhonicsClip(s.letter));dialogue('Listen to the starting sound.','Look at the word card and touch the matching surprise.');return;}if(lesson==='wants'){s.foodOpen=true;campus.foodSelecting=s;document.body.classList.add('campus-food-mode');taskCamera.select(campus.focus());const words=s.final?['milk']:WANT_ITEMS.filter(w=>w!=='milk'&&!campus.stations.some(a=>campus.completed.has(a.index)&&a.word===w));bodyTools('<section class="food-picture-popup"><div class="food-picture-heading"><strong>Choose a food for Baby</strong><button id="campusFoodClose">Close pictures</button></div>'+foodPictureButtons(words.map(word=>({word})),'data-campus-food')+'</section>');document.querySelectorAll('[data-campus-food]').forEach(b=>b.onclick=()=>{campus.chooseFood(s,b.dataset.campusFood);campusAct(s);});$('campusFoodClose').onclick=()=>{bodyTools();campus.foodSelecting=null;campus.dismissed=s.index;document.body.classList.remove('campus-food-mode');taskCamera.clear();resize();};speak(s.final?'Baby is ready for milk. Tap the milk picture.':'Tap a food picture. Then ask Baby if he wants it.');return;}campusAct(s);}
+function campusStart(s){if(!campus?.enabled||phase!=='explore'||!s||s.point.distanceTo(player.position)>4.6||!campus.available(s)||campus.completed.has(s.index)||!schoolStoryGate())return;if(s.isGuide){campus.guided=true;$('guidePortrait').hidden=lesson==='wants'||!!campus.storyGuide;$('speakerName').textContent=campus.guide.name;dialogue(campus.guide.name,PLACE_LINES.guide);speak(PLACE_LINES.guide+' '+STAGE_LINES.start,()=>{if(campus?.guide===s&&phase==='explore')happyFeedback?.burst([player,s.g],{reduced:reducedTownMotion.matches});});campusMarkNext();campusUI();return;}if(!campus.guided){campusInspectStation(s);return;}if(lesson==='phonics'&&!s.heard){s.heard=true;soundThenCampus(s);return;}if(lesson==='wants'){s.foodOpen=true;campus.foodSelecting=s;document.body.classList.add('campus-food-mode');taskCamera.select(campus.focus());const words=s.final?['milk']:WANT_ITEMS.filter(w=>w!=='milk'&&!campus.stations.some(a=>campus.completed.has(a.index)&&a.word===w));bodyTools('<section class="food-picture-popup"><div class="food-picture-heading"><strong>Choose a food for Baby</strong><button id="campusFoodClose">Close pictures</button></div>'+foodPictureButtons(words.map(word=>({word})),'data-campus-food')+'</section>');document.querySelectorAll('[data-campus-food]').forEach(b=>b.onclick=()=>{campus.chooseFood(s,b.dataset.campusFood);campusAct(s);});$('campusFoodClose').onclick=()=>{bodyTools();campus.foodSelecting=null;campus.dismissed=s.index;document.body.classList.remove('campus-food-mode');taskCamera.clear();resize();};speak(s.final?'Baby is ready for milk. Tap the milk picture.':'Tap a food picture. Then ask Baby if he wants it.');return;}campusAct(s);}
 function campusAct(s){document.body.classList.remove('campus-food-mode');campus.foodSelecting=null;if(!campus?.enabled||campus.active||campus.pending||!campus.available(s))return;campus.pending=s;if(typeof campusGuideTo==='function')campusGuideTo(s);phase='campus-instruction';stopInput();stopSpeech();beacon.visible=false;bodyTools();$('campusBar').hidden=true;$('playControls').hidden=true;$('listening').hidden=true;$('targetLabel').hidden=true;dialogue(s.action,STAGE_LINES.watch);const token=sessionToken;speak(s.narration||(STAGE_LINES.watch+' '+s.action),()=>{if(token!==sessionToken||!campus?.enabled||campus.pending!==s||phase!=='campus-instruction')return;campus.pending=null;if(!campus.start(s.index,player)){campusFree();return;}phase='campus-action';bodyTools('<button id="campusSkipDemo">Skip demonstration</button>');$('campusSkipDemo').onclick=()=>{if(phase==='campus-action')campus.time=STAGE_SECONDS;};taskCamera.select(campus.focus());});resize();}
 function campusTick(dt){if(!campus?.enabled||townView)return;const paused=document.hidden||!$('modalShade').hidden||!!npcTalk;campus.ambient(dt,{paused,reduced:reducedTownMotion.matches});if(!paused&&campus.guideMove?.length){const target=campus.guideMove[0],g=campus.guide.g,d=target.clone().sub(g.position);d.y=0;if(d.length()<.2)campus.guideMove.shift();else{g.position.addScaledVector(d.normalize(),Math.min(7*dt,g.position.distanceTo(target)));g.rotation.y=Math.atan2(d.x,d.z);}if(!campus.guideMove.length)campus.guide.point.copy(g.position).add(new THREE.Vector3(0,0,2));}if(phase==='explore'&&campusMove&&!paused){const manual=Math.hypot(joy.x,joy.y)>.1||['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys.has(k));if(manual){campusMove=null;return;}const m=campusMove,target=m.path[0];if(!target){campusMove=null;if(m.station)campusStart(m.station);return;}const d=target.clone().sub(player.position);d.y=0;if(d.length()<.15)m.path.shift();else{d.normalize();const next=player.position.clone().addScaledVector(d,Math.min(7.5*dt,player.position.distanceTo(target)));if(storyFestival.canWalk(next.x,next.z)){player.position.copy(next);player.rotation.y=Math.atan2(d.x,d.z);walkT+=dt*9;}else campusMove=null;}}
- if(phase==='campus-action'&&campus.tick(dt,{paused:paused||speechActive,reduced:reducedTownMotion.matches,player})){player.position.y=0;phase='campus-say';schoolLastModel=campus.active.sentence;bodyTools();dialogue(campus.active.name,STAGE_LINES.turn);updateSpeakingControls('Listen to the question…');storyPromptReady=false;storyPromptKey='';}if(phase==='campus-result'&&!paused){const done=campus.tick(dt,{paused:speechActive,reduced:reducedTownMotion.matches,player});if(done&&!speechActive){campusAccepted();}}if(phase==='explore'&&!paused&&!speechActive&&!campus.foodSelecting&&!campus.pending){const target=campus.guided?campus.next():campus.guide;if(target&&player.position.distanceTo(target.point)<1.8&&campus.dismissed!==target.index){campus.arrival=(campus.arrival||0)+dt;if(campus.arrival>.55){campus.arrival=0;campusStart(target);}}else{campus.arrival=0;if(!target||player.position.distanceTo(target.point)>=1.8)campus.dismissed=null;}}if($('campusBar'))$('campusBar').hidden=phase!=='explore'||!!townView||!!npcTalk;}
+ if(phase==='campus-action'&&campus.tick(dt,{paused:paused||speechActive,reduced:reducedTownMotion.matches,player})){player.position.y=0;phase='campus-say';schoolLastModel=campus.active.sentence;bodyTools();dialogue(campus.active.name,STAGE_LINES.turn);updateSpeakingControls('Listen to the question…');storyPromptReady=false;storyPromptKey='';}if(phase==='campus-result'&&!paused){const done=campus.tick(dt,{paused:speechActive,reduced:reducedTownMotion.matches,player});if(done&&!speechActive){campusAccepted();}}if(phase==='explore'&&!paused&&!speechActive&&!campus.foodSelecting&&!campus.pending){const target=campus.guided?campus.next():campus.guide;if(target&&player.position.distanceTo(target.point)<2.1&&campus.dismissed!==target.index){campus.arrival=(campus.arrival||0)+dt;if(campus.arrival>.28){campus.arrival=0;campusStart(target);}}else{campus.arrival=0;if(!target||player.position.distanceTo(target.point)>=2.1)campus.dismissed=null;}}if($('campusBar'))$('campusBar').hidden=phase!=='explore'||!!townView||!!npcTalk;}
 function campusAccepted(){if(!campus?.active||phase!=='campus-result'||campus.time<STAGE_SECONDS||speechActive)return;const s=campus.active;schoolLastModel=s.sentence;if(lesson==='phonics'&&!phonicsFound.includes(s.word))phonicsFound.push(s.word);if(lesson==='body'&&bodyResults[s.word]){bodyResults[s.word].confirmed++;bodyResults[s.word].sentences.push(s.sentence);}campus.finish();setCharacterPose(player,'file');campus.result=false;player.position.y=0;bodyTools();if(campus.completed.size>=4){$('campusBar').hidden=true;beacon.visible=false;phase='rating';rating=helpCount>=3?30:helpCount?40:50;ratePanel();}else campusFree();}
 function campusBeginResult(){if(!campus?.active||phase!=='campus-say')return;stopInput();closeModal();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');phase='campus-result';setCharacterPose(player,'joy');campus.result=true;campus.showResult=true;campus.time=0;dialogue(campus.active.name,STAGE_LINES.result);bodyTools('<button id="campusSkipResult">Skip animation</button>');$('campusSkipResult').onclick=()=>{if(phase==='campus-result'){stopSpeech();campus.time=STAGE_SECONDS;}};const response=campus.active.reply||(lesson==='wants'?(campus.active.word==='milk'?'Yes, please!':'No, thank you.'):STAGE_LINES.result);speak(response);taskCamera.select(campus.focus());}
 function campusMarkNext(){if(!campus?.enabled)return;const target=campus.guided?campus.next():campus.guide;if(target){beacon.position.copy(target.point);beacon.visible=true;}for(const s of campus.stations){const active=campus.guided&&s===target;s.ring.material.color.setHex(active?0xffd44a:campus.completed.has(s.index)?0xa8d4a2:0xc8dfd5);}}
@@ -2116,3 +2117,5 @@ function requestMatPlacement(p){if(!canPlaceMatItem(data,data.carriedToy,p.x,p.z
 function commitMatPlacement(p){if(!placeMatToy(data,p))return;save();syncToyPlay();const [w,d]=itemFootprint(p.id,data.playmatPositions[p.id].turn);for(const [dx,dz]of[[w/2+1,0],[-w/2-1,0],[0,d/2+1],[0,-d/2-1]])if(townWorld.canWalk(p.x+dx,p.z+dz,'house')){player.position.set(p.x+dx,0,p.z+dz);break;}speak(ITEM_LINES.placed);updateArrangeUI();}
 
 function campusGuideTo(s){if(lesson==='wants'||!campus?.guide)return;const g=campus.guide.g;for(const dx of[-3,3]){const p=s.point.clone().add(new THREE.Vector3(dx,0,0));if(!storyFestival.canWalk(p.x,p.z))continue;const path=campusPath(g.position,p,(x,z)=>storyFestival.canWalk(x,z));if(path?.length){campus.guideMove=path;break;}}}
+
+function soundThenCampus(s){if(!campus?.enabled)return;const token=sessionToken;bodyTools();speak('Listen to the starting sound. Then watch the surprise.',()=>{if(token!==sessionToken||!campus?.enabled)return;const played=playPhonicsClip(s.letter);if(played&&phonicsAudio){const audio=phonicsAudio,done=audio.onended,fail=audio.onerror;let resumed=false;const resume=()=>{if(resumed)return;resumed=true;if(token===sessionToken&&campus?.enabled&&phase==='explore')campusAct(s);};audio.onended=()=>{done?.();resume();};audio.onerror=()=>{fail?.();resume();};}else campusAct(s);});}

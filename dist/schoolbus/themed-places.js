@@ -1,28 +1,29 @@
-import {episodeGround} from './episode-ground.js?v=83z';
-import {campusFridge} from './campus-scenery.js?v=83z';
-import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=83z';
-import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=83z';
-import {PORTRAITS} from '../family-gallery.js?v=83z';
-import {createGalleryPerson} from '../gallery-people.js?v=83z';
-import {createSchoolBicycle} from './bicycle.js?v=83z';
-import {PhonicsWorld} from '../phonics-world.js?v=83z';
-import {buildTownFacade} from '../town-architecture.js?v=83z';
-import {campusBed} from './interior-furniture.js?v=83z';
+import {addReferenceScenery} from './reference-scenery.js?v=84a';
+import {episodeGround} from './episode-ground.js?v=84a';
+import {campusFridge} from './campus-scenery.js?v=84a';
+import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=84a';
+import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=84a';
+import {PORTRAITS} from '../family-gallery.js?v=84a';
+import {createGalleryPerson} from '../gallery-people.js?v=84a';
+import {createSchoolBicycle} from './bicycle.js?v=84a';
+import {PhonicsWorld} from '../phonics-world.js?v=84a';
+import {buildTownFacade} from '../town-architecture.js?v=84a';
+import {campusBed} from './interior-furniture.js?v=84a';
 // Invented supporting environments; factual story props and routes remain intact.
 // Architecture uses the inspected v223 bevel/material kit, ballet floor treatment,
 // source park furnishings and the existing Sesame furniture/toy meshes.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=83z';
-import {parkKit} from './park-kit.js?v=83z';
-import {homeModel} from '../home-models.js?v=83z';
-import {createSchoolPlaymat} from './playmat.js?v=83z';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=84a';
+import {parkKit} from './park-kit.js?v=84a';
+import {homeModel} from '../home-models.js?v=84a';
+import {createSchoolPlaymat} from './playmat.js?v=84a';
 export const PLACE_LINES={catHelp:'Let us look carefully. Where shall we look for our little cat?',babyHelp:'Baby needs our help. Look around and choose what to try.',welcome:'Make yourself at home! Explore the things around you. When you are ready, walk to your story friend.',guide:'Would you like to help? We can play together and practise our sentence.',ready:'Our adventure is ready. Choose something to try, or keep exploring.',books:'These books have pictures and stories. We can read together.',sofa:'This is a cosy place to sit and rest.',kitchen:'This is the kitchen. We prepare tasty food here.',table:'This is the dining table. We share our food here.',wash:'We wash our hands before we eat.',toys:'These toys are ready for play. Let us put them away afterwards.',flowers:'The flowers need sunshine and water. Watch them sway.',tree:'Trees give us shade. Listen to the birds.',pond:'The pond is a home for little animals. Look at the water.',music:'Music makes us move. Listen and dance along.',stage:'This is the stage. The performers are getting ready.',paint:'We use colours to make a picture. Look at the bright paint.',farm:'Vegetables grow in these beds. The farmer takes care of them.',travel:'People travel in different ways. Watch the wheels turn.',bicycle:'The bicycle has two wheels. I can pedal it.',family:'Families can look different. We help and care for each other.'};
 export const GALLERY_SCENERY_LINES=Object.fromEntries(Object.entries(PORTRAITS).map(([id,p])=>[id,p.pronoun+' is Milo’s '+p.role+'. '+p.description]));
-export const PLACE_KIND={wants:'house',ball:'playroom',cat:'hideaway',letters:'garden',phonics:'safari',body:'music',comparison:'theatre','mac-c9e229cf29d0c0d0':'farm','mac-02e90911c657d5ac':'studio','mac-e5ffd6e65424dd64':'transport','mac-4b9930fabacb03a0':'gallery'};
+export const PLACE_KIND={wants:'house',ball:'adventure',cat:'hideaway',letters:'garden',phonics:'safari',body:'music',comparison:'theatre','mac-c9e229cf29d0c0d0':'farm','mac-02e90911c657d5ac':'studio','mac-e5ffd6e65424dd64':'transport','mac-4b9930fabacb03a0':'gallery'};
 export function placeTexture(kind,w,d){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=kind==='wood'?'#ecd7b7':kind==='sand'?'#eddfb8':'#d5dce0';g.fillRect(0,0,256,256);if(kind==='wood'){for(let i=0;i<12;i++){g.fillStyle=['#ead7b9','#e0cba7','#f1dec2'][i%3];g.fillRect(0,i*22+1,256,20);g.fillStyle='#c8b38f';g.fillRect((i%3)*84,i*22,1,22);}}else if(kind==='sand'){g.fillStyle='#e6d5b7';g.fillRect(0,0,256,256);for(let i=0;i<1800;i++){g.fillStyle=['#d6c6a5','#f0e3ca','#c8ba9e'][i%3];g.fillRect(i*53%256,i*97%256,1+i%3,1+i%2);}}else if(kind==='rug'){g.fillStyle='#c8b79b';g.fillRect(0,0,256,256);g.fillStyle='#a7bba5';g.fillRect(9,9,238,238);g.fillStyle='#d9c9aa';g.fillRect(18,18,220,220);for(let i=0;i<8;i++){g.fillStyle=i%2?'#b9c9bb':'#dac5ad';g.fillRect(20,25+i*27,216,12);}for(let i=0;i<700;i++){g.fillStyle=i%2?'#dfd1b7':'#adbaa7';g.fillRect(i*53%256,i*97%256,1,2);}}else{g.fillStyle=kind==='sand'?'#eddfbf':'#ded8c8';g.fillRect(0,0,256,256);for(let j=0;j<8;j++)for(let i=0;i<4;i++){g.fillStyle=['#e3dac7','#d1cebe','#e8dfce','#d9d5c8'][(i+j)%4];g.fillRect((i*64+(j%2)*32)%256+1,j*32+1,62,30);}for(let i=0;i<620;i++){g.fillStyle=['#f6edda','#c6c7b5','#e1d5be'][i%3];g.fillRect(i*53%256,i*97%256,1+i%2,1);}}const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(kind==='rug'?1:w/8,kind==='rug'?1:d/8);return tx;}
 let referenceProps;
 export function buildThemedPlace(root,id,kit,profile){
  const kind=PLACE_KIND[id]||'garden',plan=episodePlan(id,true)||episodePlan('letters',true),inside=!!plan.inside,[w,d]=plan.size,cz=plan.centre,k=parkKit(root),interactions=[],features=[],seats=[],castSpots=[],motions=[],hosts=[];
- const floor=new T.Mesh(new T.PlaneGeometry(w,d),M(inside?0xe8e1d5:kind==='farm'||kind==='safari'?0xd8c9b0:0xbac8c1,{map:!inside&&kind!=='music'?episodeGround(kind,plan):placeTexture('wood',w,d),roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.14,cz);floor.receiveShadow=true;floor.name='Single continuous '+kind+' floor';root.add(floor);
+ const floor=new T.Mesh(new T.PlaneGeometry(w,d),M(0xffffff,{map:!inside&&!['music','gallery'].includes(kind)?episodeGround(kind,plan):placeTexture(kind==='gallery'?'stone':'wood',w,d),roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.14,cz);floor.receiveShadow=true;floor.name='Single continuous '+kind+' floor';root.add(floor);
  const poi=(name,g,line,x,z)=>{g.name=name;const p={name,g,line:PLACE_LINES[line]||line,point:new T.Vector3(x,0,z),home:g.position.clone()};g.traverse(o=>o.userData.placePOI=interactions.length);interactions.push(p);features.push(g);return g;};
  const item=(model,name,x,z,line,scale=1.6,yaw=0)=>{const g=homeModel(model,kit);g.position.set(x,0,z);g.scale.setScalar(scale);g.rotation.y=yaw;root.add(g);return poi(name,g,line,x,z+3);};
  const plant=(x,z)=>{const g=new T.Group();root.add(g);g.position.set(x,0,z);parkKit(g).planter(0,0,1.3);return poi('Growing plants',g,'flowers',x+2,z);};
@@ -33,7 +34,7 @@ export function buildThemedPlace(root,id,kit,profile){
  if(inside){
   const back=cz-d/2;k.box(w,5.6,.24,0,2.7,back,0xfff2dd);k.box(w,.12,.34,0,1.3,back+.12,profile.accent);k.box(w,.16,.3,0,.08,back+.16,0xcdb18e);
   for(const x of[-w/2,w/2]){k.box(.22,2.8,d,x,1.3,cz,0xf0e4d1);k.box(.3,.14,d,x,2.75,cz,profile.accent);}
-  for(const x of[-w*.34,-w*.11,w*.11,w*.34])windowAt(x,back+.18);
+  if(kind!=='theatre')for(const x of[-w*.34,-w*.11,w*.11,w*.34])windowAt(x,back+.18);
   // One short cross-wall defines real rooms, with a broad central archway.
   if(['house','hideaway','playroom'].includes(kind)){
    for(const side of[-1,1]){const x=side*(w/4+2);k.box(w/2-4,2.5,.22,x,1.15,-12,0xf7ebd9);k.box(w/2-4,.12,.3,x,2.4,-12,profile.accent);}
@@ -84,9 +85,10 @@ export function buildThemedPlace(root,id,kit,profile){
  }
  if(kind==='gallery')Object.keys(PORTRAITS).forEach((pid,i)=>{const person=createGalleryPerson(kit,root,pid),x=[-19,-6,6,19][i%4],z=i<4?-32:4;person.position.set(x,0,z);poi('Meet Milo’s '+PORTRAITS[pid].role,person,GALLERY_SCENERY_LINES[pid],x,z+2.5);});
  for(let i=0;i<4;i++){const [x,z]=plan.stations[i],hp=plan.hostPoints?.[i]||[x+4.5,z+2];kit.labelBoard?.(plan.rooms[i],plan.hostPoints?hp[0]:x,3.6,(plan.hostPoints?hp[1]:z)-3,5,root);const p=new T.Vector3(hp[0],0,hp[1]);hosts.push({name:plan.hosts[i],job:plan.jobs[i],point:p.toArray(),lines:[kind==='hideaway'?PLACE_LINES.catHelp:kind==='house'?PLACE_LINES.babyHelp:PLACE_LINES[kind==='music'?'music':kind==='garden'?'flowers':kind==='farm'?'farm':kind==='theatre'?'stage':kind==='studio'?'paint':kind==='gallery'?'family':kind==='safari'?'tree':'toys']]});castSpots.push(p);}
- for(let i=4;i<20;i++)castSpots.push(new T.Vector3(i%2?-3.2:3.2,0,3-Math.floor((i-4)/2)*4.6));
+ for(let i=4;i<20;i++)castSpots.push(new T.Vector3((i%2?-1:1)*(inside?7:10+(i%3)),0,-3-Math.floor((i-4)/2)*5));
  for(const [x,z]of[[-w/2+2,4],[w/2-2,4]])plant(x,z);
+ const reference=addReferenceScenery(root,id,kit,plan);for(const p of reference.interactions){p.g.traverse(o=>o.userData.placePOI=interactions.length);interactions.push(p);}features.unshift(...reference.landmarks);motions.push(...reference.motions);
  for(const o of [...root.children]){o.position.x*=EPISODE_SCALE;o.position.z*=EPISODE_SCALE;if(o===floor){o.scale.x*=EPISODE_SCALE;o.scale.y*=EPISODE_SCALE;}else if(o.isMesh){const b=o.geometry.parameters||{};if(b.width>8)o.scale.x*=EPISODE_SCALE;if(b.depth>8)o.scale.z*=EPISODE_SCALE;}}
  for(const p of interactions){p.point.x*=EPISODE_SCALE;p.point.z*=EPISODE_SCALE;p.home.copy(p.g.position);}for(const v of castSpots){v.x*=EPISODE_SCALE;v.z*=EPISODE_SCALE;}for(const h of hosts){h.point[0]*=EPISODE_SCALE;h.point[2]*=EPISODE_SCALE;}for(const m of motions)if(m.home)m.home.copy(m.g.position);
- root.updateMatrixWorld(true);return {floor,grass:null,apron:floor,seats,spinners:[],tourFeatures:features.slice(0,4),interactions,motions,castSpots,kind,inside,bounds:new T.Box3(new T.Vector3(-w/2*EPISODE_SCALE,-.3,(cz-d/2)*EPISODE_SCALE),new T.Vector3(w/2*EPISODE_SCALE,7,(cz+d/2)*EPISODE_SCALE)),living:[],episodeHosts:hosts,plan};
+ root.updateMatrixWorld(true);return {floor,grass:null,apron:floor,seats,spinners:[],tourFeatures:features.slice(0,8),interactions,motions,castSpots,kind,inside,bounds:new T.Box3(new T.Vector3(-w/2*EPISODE_SCALE,-.3,(cz-d/2)*EPISODE_SCALE),new T.Vector3(w/2*EPISODE_SCALE,7,(cz+d/2)*EPISODE_SCALE)),living:[],episodeHosts:hosts,plan,referenceTheme:reference.theme,noWalk:reference.noWalk.map(b=>b.map(n=>n*EPISODE_SCALE))};
 }

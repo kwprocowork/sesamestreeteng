@@ -1,8 +1,8 @@
 import * as THREE from './assets/three.module.js';
-import {GALLERY_PEOPLE,createGalleryPerson,smileForPhoto} from './gallery-people.js?v=83z';
-import {buildGalleryVenue,WALL_Z} from './gallery-venue.js?v=83z';
-import {shuffled} from './learning.js?v=83z';
-export {VENUE_BOUNDS} from './gallery-venue.js?v=83z';
+import {GALLERY_PEOPLE,createGalleryPerson,smileForPhoto} from './gallery-people.js?v=84a';
+import {buildGalleryVenue,WALL_Z} from './gallery-venue.js?v=84a';
+import {shuffled} from './learning.js?v=84a';
+export {VENUE_BOUNDS} from './gallery-venue.js?v=84a';
 
 const photoGeometry=new THREE.PlaneGeometry(1.37,1.57);
 const PERSON_REACH=1.85;

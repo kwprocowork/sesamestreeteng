@@ -1,9 +1,10 @@
-import {buildTownFacade} from '../town-architecture.js?v=83z';
+import {addReferenceScenery} from './reference-scenery.js?v=84a';
+import {buildTownFacade} from '../town-architecture.js?v=84a';
 // Transport-specific exhibition. Source Schoolbus bevel/material/park kit,
 // with the existing Sesame transport models and factual learning route.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=83z';
-import {parkKit} from './park-kit.js?v=83z';
-import {placeTexture,PLACE_LINES} from './themed-places.js?v=83z';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=84a';
+import {parkKit} from './park-kit.js?v=84a';
+import {placeTexture,PLACE_LINES} from './themed-places.js?v=84a';
 export const TRANSPORT_STAFF=[
  {name:'Conductor June',job:'read',point:[-13,0,-8],lines:['Welcome to the railway station! I check the tickets before the train leaves.','Please stand behind the yellow line. The train runs on tracks.']},
  {name:'Driver Milo',job:'read',point:[25,0,-8],lines:['Hello! I drive the school bus. Let us wait safely at the bus stop.','The bus doors are open. The children are going to school.']},
@@ -59,5 +60,5 @@ export function buildTransportExhibition(root,kit){
  for(const [x,z]of[[-10,-2],[10,-2],[-4,-23],[4,-23]])seats.push(k.bench(x,z));
  for(const s of TRANSPORT_STAFF){castSpots.push(new T.Vector3(...s.point));kit.labelBoard?.(s.name,s.point[0],3.7,s.point[2],4.4,root);}
  for(let i=4;i<20;i++)castSpots.push(new T.Vector3(i%2?7:-7,0,2-Math.floor((i-4)/2)*7));
- return {floor,grass:null,apron:floor,seats,spinners:[],tourFeatures:features,interactions,motions,castSpots,kind:'transport',inside:false,bounds:new T.Box3(new T.Vector3(-38,-.3,-62),new T.Vector3(38,8,12)),living:[],transportStaff:TRANSPORT_STAFF};
+ const reference=addReferenceScenery(root,'mac-e5ffd6e65424dd64',kit,{size:[76,74],centre:-25});for(const p of reference.interactions){p.g.traverse(o=>o.userData.placePOI=interactions.length);interactions.push(p);}features.unshift(...reference.landmarks);return {referenceTheme:reference.theme,floor,grass:null,apron:floor,seats,spinners:[],tourFeatures:features,interactions,motions,castSpots,kind:'transport',inside:false,bounds:new T.Box3(new T.Vector3(-38,-.3,-62),new T.Vector3(38,8,12)),living:[],transportStaff:TRANSPORT_STAFF};
 }
