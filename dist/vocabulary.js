@@ -1,5 +1,5 @@
-import {PHONICS_WORDS,phonicsPicture} from './phonics.js?v=78a';
-import {BODY_WORDS,bodyPicture} from './body.js?v=78a';
+import {PHONICS_WORDS,phonicsPicture} from './phonics.js?v=79r';
+import {BODY_WORDS,bodyPicture} from './body.js?v=79r';
 import {shuffled} from './learning.js';
 export const VOCABULARY={
  apple:{word:'apple',sameStart:'airplane',others:['cat','sun']},

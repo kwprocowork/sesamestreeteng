@@ -1,19 +1,19 @@
-import {SceneTour} from './scene-tour.js?v=78a';
-import {animateActivityActor} from '../native-neighbours.js?v=78a';
-import {tickLivingFacilities} from './living-facilities.js?v=78a';
-import {createActivityDistrict} from './activity-district.js?v=78a';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=78a';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=78a';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=78a';
-import {createSchoolActor} from './actor.js?v=78a';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=78a';
-import {homeModel} from '../home-models.js?v=78a';
-import {poseToy} from '../toy-play.js?v=78a';
-import {ActivityCamera} from './activity-camera.js?v=78a';
+import {SceneTour} from './scene-tour.js?v=79r';
+import {animateActivityActor} from '../native-neighbours.js?v=79r';
+import {tickLivingFacilities} from './living-facilities.js?v=79r';
+import {createActivityDistrict} from './activity-district.js?v=79r';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=79r';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=79r';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=79r';
+import {createSchoolActor} from './actor.js?v=79r';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=79r';
+import {homeModel} from '../home-models.js?v=79r';
+import {poseToy} from '../toy-play.js?v=79r';
+import {ActivityCamera} from './activity-camera.js?v=79r';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.time=0;this.reaction=null;this.originals=[];}
  start(id,toy='toy-blocks'){
-  this.stop();this.tour=null;this.id=id;this.style=STORY_STYLE[id]||{venue:'ballet',animationShare:.5,kind:'family'};this.root.visible=true;if(this.prize)this.prize.removeFromParent();
+  this.stop();this.campus=null;this.tour=null;this.id=id;this.style=STORY_STYLE[id]||{venue:'ballet',animationShare:.5,kind:'family'};this.root.visible=true;if(this.prize)this.prize.removeFromParent();
   const kind=id;
   if(!this.cache.has(kind))this.cache.set(kind,createActivityDistrict(this.root,id,this.kit,{title:this.kit.titleFor?.(id)}));
   for(const [key,v]of this.cache)v.root.visible=key===kind;this.venue=this.cache.get(kind);this.toyId=toy;
@@ -26,7 +26,7 @@ export class StoryFestival{
  }
  open(roots){this.learningRoots=roots;for(const root of roots.filter(Boolean))root.traverse(m=>{if(!m.isMesh||!m.visible)return;const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());if((s.y<.4&&s.x>14&&s.z>14&&['CircleGeometry','CylinderGeometry'].includes(m.geometry.type))||(b.min.y>3.2&&s.x>7&&s.z>7)||(s.y>3.3&&Math.min(s.x,s.z)<.6&&Math.max(s.x,s.z)>9)){this.originals.push(m);m.visible=false;}});}
  stop(){this.guard.reset();for(const m of this.originals)m.visible=true;this.originals=[];this.reaction=null;this.root.visible=false;if(this.prize)this.prize.visible=false;}
- canWalk(x,z){if(!this.root.visible)return true;if(Math.abs(x)>65||z< -88||z>24)return false;if(Math.abs(x)<12&&z> -11)return true;return !this.obstacles.some(b=>x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25);}
+ canWalk(x,z){if(!this.root.visible)return true;if(Math.abs(x)>65||z< -88||z>24)return false;if(Math.abs(x)<12&&z> -11)return true;return ![...this.obstacles,...(this.campus?.obstacles||[])].some(b=>x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25);}
  overview(u,aspect,position,look,reduced=false){this.scene.fog.near=180;this.scene.fog.far=580;this.tour??=new SceneTour(this.venue,this.cast,this.learningRoots||[]);this.tour.sample(u,aspect,position,look,reduced);}
  endOverview(){this.scene.fog.near=75;this.scene.fog.far=210;}
  celebrate(player){this.reaction={time:0,start:player.position.clone(),rotation:player.rotation.clone()};this.prize.visible=true;this.prize.position.copy(player.position).add(new THREE.Vector3(3.8,0,0));this.toy.position.set(0,0,0);this.toy.rotation.set(0,0,0);this.toy.scale.setScalar(1.6);}
@@ -38,5 +38,5 @@ export class StoryFestival{
   if(!reduced){const k=this.style.kind;if(['travel','cat','sound'].includes(k)){this.toy.position.x=Math.sin(u*Math.PI*2)*.6/this.prize.scale.x;this.toy.position.y=Math.abs(Math.sin(u*Math.PI*3))*.5/this.prize.scale.y;this.toy.rotation.y=u*Math.PI*2;}else if(['dance','theatre','family'].includes(k)){this.toy.rotation.y=u*Math.PI*2;this.toy.position.y=Math.sin(u*Math.PI)*.8/this.prize.scale.y;}else if(['garden','carrot','stationery'].includes(k)){this.toy.scale.setScalar(1.3+Math.sin(u*Math.PI)*.7);this.toy.rotation.z=Math.sin(u*Math.PI*4)*.16;}else{this.toy.position.y=Math.abs(Math.sin(u*Math.PI*3))*.8/this.prize.scale.y;this.toy.rotation.y=Math.sin(u*Math.PI*2)*.7;}}
   if(a.time<ORAL_ANIMATION_SECONDS)return false;this.reaction=null;this.prize.visible=false;player.position.copy(a.start);player.rotation.copy(a.rotation);return true;
  }
- clearView(camera,player,task=null){if(!this.root.visible)return;const focus=this.reaction?[this.prize]:[];this.guard.prepare(this.venue.root.children,player,focus);if(task?.point)this.guard.targets.push({point:task.point.clone(),owner:task.subjects?.[0]||this.prize});this.guard.guard(camera);}
+ clearView(camera,player,task=null){if(!this.root.visible)return;const focus=[...(this.reaction?[this.prize]:[]),...(task?.subjects||[])],nearFurniture=(this.campus?.stations||[]).filter(s=>s.g.position.distanceTo(player.position)<18).flatMap(s=>s.g.children.filter(o=>o!==s.prop).flatMap(o=>o.children.length?o.children:[o]));this.guard.prepare([...this.venue.root.children,...nearFurniture],player,focus);if(task?.point)this.guard.targets.push({point:task.point.clone(),owner:task.subjects?.[0]||this.prize});this.guard.guard(camera);}
 }

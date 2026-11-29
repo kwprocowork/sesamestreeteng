@@ -1,12 +1,12 @@
-import {retitleVenue} from './venue-labels.js?v=78a';
-import {SchoolTHREE as THREE} from './core.js?v=78a';
-import {parkKit} from './park-kit.js?v=78a';
-import {createVenue as school} from './venue-ballet.js?v=78a';
-import {createVenue as fair} from './venue-amusement.js?v=78a';
-import {createVenue as traffic} from './venue-traffic.js?v=78a';
-import {buildTownFacade} from '../town-architecture.js?v=78a';
-import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=78a';
-import {addLivingFacilities} from './living-facilities.js?v=78a';
+import {retitleVenue} from './venue-labels.js?v=79r';
+import {SchoolTHREE as THREE} from './core.js?v=79r';
+import {parkKit} from './park-kit.js?v=79r';
+import {createVenue as school} from './venue-ballet.js?v=79r';
+import {createVenue as fair} from './venue-amusement.js?v=79r';
+import {createVenue as traffic} from './venue-traffic.js?v=79r';
+import {buildTownFacade} from '../town-architecture.js?v=79r';
+import {DISTRICTS,DEFAULT_DISTRICT} from '../activity-districts.js?v=79r';
+import {addLivingFacilities} from './living-facilities.js?v=79r';
 const library={};
 export function createActivityDistrict(parent,id,kit,{title}={}){
  const profile={...(DISTRICTS[id]||DEFAULT_DISTRICT)};if(title)profile.title=title;const root=new THREE.Group();root.name=profile.title;parent.add(root);const k=parkKit(root),grass=k.lawn(),floor=k.paving(profile.tint),data={floor,grass,seats:[],spinners:[],tourFeatures:[]};

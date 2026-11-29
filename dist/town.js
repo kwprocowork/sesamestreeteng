@@ -1,12 +1,12 @@
-import {CHAPTER_INTROS} from './chapter-intros.js?v=78a';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=78a';
-import {placedHouseBlocks} from './home-goods.js?v=78a';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=79r';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=79r';
+import {placedHouseBlocks} from './home-goods.js?v=79r';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=78a';
-export {ROOM} from './town-house.js?v=78a';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=78a';
-import {findWorldRoute} from './town-navigation.js?v=78a';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=79r';
+export {ROOM} from './town-house.js?v=79r';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=79r';
+import {findWorldRoute} from './town-navigation.js?v=79r';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-110,110];

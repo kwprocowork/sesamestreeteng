@@ -1,9 +1,9 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=78a';
-import {poseToy} from './toy-play.js?v=78a';
+import {homeModel} from './home-models.js?v=79r';
+import {poseToy} from './toy-play.js?v=79r';
 export const CHAPTER_INTROS={
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
- letters:{title:'Letter Garden',lines:['Four little surprises need a home.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
+ letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
  phonics:{title:'Sound Safari Park',lines:['Our park friends are playing with sounds!','Listen for a starting sound, then explore and find its word.'],toy:'toy-duck',kind:'sound'},
  body:{title:'Boogie Bandstand',lines:['The band is ready, but our dance needs your help!','Find the body parts, use your voice, and make a happy beat.'],toy:'toy-drum',kind:'dance'},
  wants:{title:'Little Playhouse',lines:['Baby is wondering what to eat.','Choose two food pictures to try, then help Baby with milk.'],toy:'toy-duck',kind:'food'},
