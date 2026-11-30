@@ -1,8 +1,8 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=84a';
-import {HOME_ITEM} from './home-goods.js?v=84a';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=84a';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=84a';
+import {homeModel} from './home-models.js?v=87a';
+import {HOME_ITEM} from './home-goods.js?v=87a';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=87a';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=87a';
 export const MAT_SLOTS=[[-3.9,6.4],[-1.8,6.4],[.3,6.4],[2.4,6.4],[-3.9,4.2],[-1.8,4.2],[-3.9,2],[-1.8,2]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);
@@ -44,3 +44,6 @@ export function arrangeFenceToys(s){
  const candidates=[];for(const x of[-6.6,6.6])for(const z of[-2.3,-.3,5.7,7])candidates.push({x,z});for(const z of[7.1,-2.8])for(const x of[-5.8,-3.9,1.3,3.3,5.5])candidates.push({x,z});
  for(const id of ids){const old=before[id];let best=null;outer:for(const p of candidates)for(const turn of[old?.turn||0,Math.PI/2])if(canPlaceMatItem(s,id,p.x,p.z,turn)){best={...p,turn};break outer;}if(best)s.playmatPositions[id]=best;}return s;
 }
+
+// A new home visit starts tidy; ownership and all progress stay intact.
+export function tidyHomeToys(s){normalizeToyPlay(s);if(s.playmatToys.length||s.carriedToy){s.lastTidiedToyPositions=structuredClone(s.playmatPositions);s.playmatToys=[];s.playmatPositions={};s.carriedToy=null;s.carriedTurn=0;}return s;}

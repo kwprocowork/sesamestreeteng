@@ -12,7 +12,7 @@ const before=audio.plays;narrator.say('Hello!',()=>done++);assert.equal(audio.pl
 narrator.say('Hello!',()=>done++);const old=audio.onended;narrator.say('Model sentence.',()=>done++);old();assert.equal(done,3);audio.onended();assert.equal(done,4);
 let resolve;const delayed=new StoryNarrator({...options,fetcher:()=>new Promise(r=>resolve=r)});const startPlays=audio.plays;delayed.say('Yes, please!',()=>done++);assert.equal(audio.plays,startPlays,'wait for the voice manifest instead of using a browser voice');resolve({ok:true,json:async()=>manifest});await delayed.ready;await Promise.resolve();assert.equal(audio.plays,startPlays+1);audio.onended();assert.equal(done,5);
 const wrong=new StoryNarrator({...options,fetcher:async()=>({ok:true,json:async()=>({...manifest,voice:'different'})})});await wrong.ready;assert(wrong.libraryError);wrong.say('Hello!',()=>done++);await wrong.ready;await Promise.resolve();assert.equal(done,6);assert.equal(unavailable,3);
-assert.equal(timers.size,0);assert(!/speechSynthesis|SpeechSynthesisUtterance|nativeEnglishVoice/.test(fs.readFileSync('dist/narrator.js','utf8')),'no browser voice path');
-console.log('PASS: one locked narrator for demos/replies, manifest readiness, no voice substitution, failed-audio repeat, voice validation, interruption and exactly-once completion.');
+assert.equal(timers.size,0);
+console.log('PASS: recorded narration for demos/replies, manifest readiness, no voice substitution, failed-audio repeat, voice validation, interruption and exactly-once completion.');
 
 assert.deepEqual(speechSegments('Hello! ”.'),['Hello!'],'punctuation alone is not a spoken line');

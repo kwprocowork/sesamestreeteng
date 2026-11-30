@@ -22,7 +22,7 @@ assert.equal(orbit.yaw,0,'reduced motion avoids a sweeping animation');
 assert(STORY_DISTANCE/DETAIL_DISTANCE>1.09&&STORY_DISTANCE/DETAIL_DISTANCE<1.12);
 // Exercise the real phase protection used by the game loop.
 const src=fs.readFileSync('dist/game.js','utf8'),start=src.indexOf('function tickAutoCamera('),end=src.indexOf('function setupCameraDrag(',start);
-let options;const ctx=vm.createContext({STATIONERY,stationeryWorld:null,phase:'explore',lesson:'ball',cameraOrbit:orbit,cameraDrag:null,autoCamera:{tick(dt,o,state){options=state;}},$:()=>({hidden:true}),document:{hidden:false},reducedTownMotion:{matches:false},TRANSPORTATION:{id:'transport'},FAMILY_GALLERY:{id:'gallery'},phonicsCardViewing:false,speakingPhase:()=>ctx.phase.endsWith('-say')});
+let options;const ctx=vm.createContext({campusPointer:()=>false,STATIONERY,stationeryWorld:null,phase:'explore',lesson:'ball',cameraOrbit:orbit,cameraDrag:null,autoCamera:{tick(dt,o,state){options=state;}},$:()=>({hidden:true}),document:{hidden:false},reducedTownMotion:{matches:false},TRANSPORTATION:{id:'transport'},FAMILY_GALLERY:{id:'gallery'},phonicsCardViewing:false,speakingPhase:()=>ctx.phase.endsWith('-say')});
 vm.runInContext(src.slice(start,end),ctx);
 for(const phase of ['intro','chapter-intro','body-find','phonics-detail','family-say','town-travel','town-night']){ctx.phase=phase;ctx.tickAutoCamera(.05);assert(options.protectedView,phase);}
 for(const phase of ['explore','town-free','cat-find']){ctx.phase=phase;ctx.tickAutoCamera(.05);assert(!options.protectedView,phase);}

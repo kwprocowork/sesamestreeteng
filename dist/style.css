@@ -140,3 +140,34 @@ body.campus-food-mode #quest{display:grid;grid-template-columns:minmax(190px,1fr
 
 /* Schoolbus-style decisions sit beside the action in the scene, not in the status row. */
 #world>#streetChoices{display:none}body.street-chat #world>#streetChoices{position:absolute;z-index:35;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;width:max-content;max-width:calc(100% - 2rem);padding:.55rem;border:2px solid #fff5dc;border-radius:1.5rem;background:#fff8e9eb;box-shadow:0 4px 16px #314c5733}#streetChoices button{min-height:3rem;padding:.5rem .85rem;border:1px solid #9fc8c7;border-radius:1rem;font:700 1rem 'Trebuchet MS',sans-serif;background:#dcf0ed;color:#285a60}#streetChoices #streetHelp,#streetChoices #streetAction{background:#ffd88d}#streetChoices button[hidden]{display:none}body.street-chat #streetSpeech{min-height:3rem}#streetChoices #streetBye{background:#fff3dc}
+/* Compact story HUD: one short controls row, essential captions and the 3D view. */
+#storyCompactBar{display:none}
+body.playing:not(.in-town) #storyCompactBar{display:flex;flex:0 0 44px;align-items:center;justify-content:space-between;padding:2px 8px;background:#edf5e9;position:relative;z-index:45}
+#storyCompactBar button{min-height:40px;padding:6px 13px;border-radius:10px;background:#fff9dc;color:#31574b;font-size:14px;font-weight:800}
+#storyOptions{position:absolute;left:8px;top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;width:min(340px,calc(100vw - 16px));max-height:60svh;overflow:auto;background:#edf5e9;border:1px solid #a8c8b7;border-radius:12px;box-shadow:0 5px 20px #143c4533}
+body.playing:not(.in-town) :is(#app>header,#lifeHUD,#campusBar,#app>footer,#houseControls,#topNotices,#cameraHint,#sceneTools,.bottom-meta,#roomTag){display:none!important}
+body.playing:not(.in-town) #world{min-height:120px!important;flex:1 1 0!important}
+body.playing:not(.in-town) #dialogueDock{min-height:0!important;padding:4px 8px;max-height:30svh;overflow:auto}
+body.playing:not(.in-town) :is(.quest-top,#speakerName,#guidePortrait,.keyboard-hint,.speaking-turn-label){display:none!important}
+body.playing:not(.in-town) .speech-card{margin:0;padding:2px 4px;gap:6px;min-height:0;box-shadow:none;border:0;background:transparent}
+body.playing:not(.in-town) .speech-card h2{font-size:16px;line-height:1.2;margin:0}
+body.playing:not(.in-town) .speech-card p{font-size:14px;line-height:1.2;margin:2px 0 0}
+body.playing:not(.in-town) #repeatButton{width:40px;height:40px;min-width:40px;min-height:40px}
+body.playing:not(.in-town) #speakingBanner{padding:3px 10px;min-height:0;border:0;box-shadow:none;gap:0}
+body.playing:not(.in-town) #speakingBanner :is(small,.speaking-banner-icon){display:none}
+body.playing:not(.in-town) #speakingBanner strong{font-size:14px;line-height:1.25}
+body.playing:not(.in-town) #listening{padding:2px;margin:2px 0 0}
+body.playing:not(.in-town) #directionPad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:3px;padding:3px;border-radius:12px}
+body.playing:not(.in-town) #directionPad button{width:40px;height:40px;min-height:40px;font-size:23px}
+body.playing:not(.in-town) #directionPad small{display:none}
+body.playing:not(.in-town) #joystick{width:104px;height:104px}
+body.playing:not(.in-town) #controlToggle{font-size:12px;padding:5px 9px;min-height:32px}
+body.cinematic-intro #storyCompactBar{display:none!important}
+body.cinematic-intro #introCaption{padding:3px 8px;gap:8px;flex-wrap:nowrap;font-size:14px}
+body.cinematic-intro #introCaption strong{display:none}
+body.cinematic-intro #introCaption span{min-width:0}
+body.cinematic-intro #introCaption button{min-height:40px;font-size:14px}
+
+.world-task-tools{position:absolute!important;z-index:15;bottom:1rem;left:50%;transform:translateX(-50%);width:min(28rem,70%);margin:0!important}.world-task{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;padding:.65rem .9rem;border-radius:1.2rem;background:#fff9e9ed;border:2px solid #edc55a;box-shadow:0 4px 16px #264c5030;color:#264b45}.world-task strong{width:100%;text-align:center}.world-task span{font-size:.85rem}.world-task button{font-size:.85rem;padding:.45rem}.model-sentence{display:block;padding:.55rem .8rem;background:#fff5d9;border-left:4px solid #d8aa44;font-size:.95rem;color:#45605b}
+
+body.speaking-turn #listening .model-sentence:not([hidden]){display:block;margin:.4rem 0 0;line-height:1.35;font-size:.95rem;text-align:left}#campusBar>strong{color:#275e58}#campusBar>span{font-size:.95rem;color:#476a60}#campusBar button{border-radius:1rem;background:#fffdf2;border:1px solid #a9c6b5}#houseControls .townToolbar button{background:#fff3cd;border:1px solid #dcc58e;box-shadow:0 2px 0 #bdab7d25;border-radius:.85rem}#world canvas{outline:none}

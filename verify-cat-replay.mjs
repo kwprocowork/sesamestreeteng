@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {SchoolTHREE as THREE,schoolBox,schoolMaterial} from './dist/schoolbus/core.js';import {CampusExplorer,campusPath,campusLessons,campusWordModel,CAMPUS_SUPPORTED} from './dist/schoolbus/campus-explorer.js';import {StoryFestival} from './dist/schoolbus/story-festival.js';import {TownLife} from './dist/schoolbus/town-life.js';
+const gradient={addColorStop(){}};globalThis.document={createElement(){const c={width:256,height:256,toDataURL:()=>''};c.getContext=()=>new Proxy({canvas:c,measureText:t=>({width:t.length*10}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,createPattern:()=>null},{get:(o,k)=>o[k]||(()=>{})});return c;}};globalThis.window={};const add=(p,g,c,x,y,z)=>{const m=new THREE.Mesh(g,schoolMaterial(c));m.position.set(x,y,z);p.add(m);return m;};const kit={cube:(c,x,y,z,w,h,d,p)=>add(p,schoolBox(w,h,d),c,x,y,z),cyl:(c,x,y,z,r,h,p)=>add(p,new THREE.CylinderGeometry(r,r,h),c,x,y,z),orb:(c,x,y,z,a,b=a,d=a,p)=>{const m=add(p,new THREE.SphereGeometry(1,10,8),c,x,y,z);m.scale.set(a,b,d);return m;},rod(c,a,b,r,p){const x=new THREE.Vector3(...a),y=new THREE.Vector3(...b),m=add(p,new THREE.CylinderGeometry(r,r,x.distanceTo(y)),c,0,0,0);m.position.copy(x).lerp(y,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),y.sub(x).normalize());return m;},labelBoard(){},practiceFriend(){const g=new THREE.Group();g.userData.arms=[new THREE.Group(),new THREE.Group()];g.userData.legs=[new THREE.Group(),new THREE.Group()];g.add(...g.userData.arms,...g.userData.legs);return g;}};
+
+// Test all four outcomes with deliberate search orders: success can be trial 1–4.
+for(let hidden=0;hidden<4;hidden++)for(let rank=0;rank<4;rank++){
+ const scene=new THREE.Scene(),festival=new StoryFestival(scene,kit);festival.start('cat');
+ const c=new CampusExplorer(festival.root,'cat',kit);festival.campus=c;
+ const player=kit.practiceFriend();scene.add(player);c.catAsked=true;c.guided=true;c.catHidden=hidden;
+ c.stations.forEach((s,i)=>{s.empty=i!==hidden;s.sentence=(s.empty?'The cat is not ':'I found the cat ')+s.where+'.';});
+ const empty=[0,1,2,3].filter(i=>i!==hidden),order=[...empty.slice(0,rank),hidden];
+ for(const i of order){const s=c.stations[i];const path=campusPath(player.position,s.point,(x,z)=>festival.canWalk(x,z));assert(path?.length,'cat hideout reachable '+i);player.position.copy(s.point);assert(c.start(i,player));assert(!s.model.visible,'cat must not leak before inspection');assert(!c.tick(.5,{paused:true,player}));assert.equal(c.time,0);for(let n=0;n<40;n++)c.tick(.1,{player});assert.equal(s.model.visible,!s.empty);assert(s.sentence.includes(s.where));c.finish();assert(!c.available(s),'checked spots cannot repeat');}
+ assert(c.catFound);assert.equal(c.completed.size,rank+1);assert(c.stations.every(s=>!c.available(s)),'finding cat closes remaining searches');
+ assert(festival.cast.every(e=>!e.g.visible),'no decorative cat neighbours');c.dispose();festival.stop();
+}
+console.log('PASS: 16 search orders, all four hideouts and first–fourth successes, accurate results, no premature reveal, paused animation, no duplicates, routes and cat cast.');

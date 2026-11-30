@@ -1,9 +1,10 @@
+import {cc0Model} from './cc0-models.js?v=87a';
 // Original procedural scenery inspired by privately reviewed reference motifs.
 // No reference photographs, stock textures, watermarks or OCR are published.
-import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=84a';
-import {parkKit} from './park-kit.js?v=84a';
-import {createSchoolPlaymat} from './playmat.js?v=84a';
-import {buildTownFacade} from '../town-architecture.js?v=84a';
+import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=87a';
+import {parkKit} from './park-kit.js?v=87a';
+import {createSchoolPlaymat} from './playmat.js?v=87a';
+import {buildTownFacade} from '../town-architecture.js?v=87a';
 export const REFERENCE_THEMES={ball:{name:'Starlight Adventure Playground',refs:[1,2,12],sky:0xc9dce5},cat:{name:'Cosy Country Cottage',refs:[12,13]},wants:{name:'Sunny Family Playhouse',refs:[14,12]},letters:{name:'Secret Apple Orchard',refs:[16]},phonics:{name:'Woodland River Camp',refs:[6,15]},body:{name:'Rainbow Music Festival',refs:[9,10]},comparison:{name:'Cloud and Starlight Puppet Theatre',refs:[4]},'mac-c9e229cf29d0c0d0':{name:'Riverside Delivery Farm',refs:[11,13]},'mac-02e90911c657d5ac':{name:'Forest Art Classroom',refs:[5,6]},'mac-e5ffd6e65424dd64':{name:'Hilltop Transport Discovery Fair',refs:[3,7,8]},'mac-4b9930fabacb03a0':{name:'Storybook Family Museum',refs:[9,10]}};
 let native;
 function starGeometry(){const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.42:1;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2,steps:1});}
@@ -36,6 +37,27 @@ export function addReferenceScenery(root,id,kit,plan){const theme=REFERENCE_THEM
   const g=group('Storybook museum and colourful town',0,-35);city(g,0);const q=parkKit(g);for(const x of[-12,0,12]){q.box(7,4,.2,x,2,2,0xe8d6b7);q.box(6.4,3.4,.1,x,2,2.15,[0xc4d9d3,0xe5bdc7,0xbdcde0][x===0?1:x<0?0:2]);for(const side of[-1,1])q.box(.35,4.5,.5,x+side*3.8,2.25,2,0xffe8c3);}poi(g,'Families can look different. We help and care for each other.',0,-29);}
  else if(id==='mac-e5ffd6e65424dd64'){
   const g=group('Hilltop school bus campus',30,0);buildTownFacade({id:'school-bus-campus',name:'School bus campus',x:0,z:0,width:10,depth:4,color:0xe6c890,style:'rowhouse'},g,kit.cube);for(const x of[-8,8]){parkKit(g).tree(x,-1,1.1);flowers(g,x,1,8);}poi(g,'People travel in different ways. Watch the wheels turn.',30,5);
+ }
+ // Finished CC0 meshes complement the inspected Schoolbus architecture.
+ const model=(asset,x,z,height=1,parent=root,y=0)=>{const g=cc0Model(asset,height),spacing=id==='mac-e5ffd6e65424dd64'?1:.82;g.position.set(x*spacing,y,z*spacing);parent.add(g);return g;};
+ if(['cat','wants'].includes(id)){
+  const g=group('Fitted kitchen and family entry details',0,0);
+  for(const [asset,x]of[['kitchenstove',11],['kitchensink',14],['kitchencabinetupper',17]])model(asset,x,-33,asset==='kitchencabinetupper'?1.2:2.1,g,asset==='kitchencabinetupper'?2.9:0);
+  model('pottedplant',-21,4,2.2,g);model('coatrackstanding',21,4,2.6,g);model('plantsmall2',-20,-10,1.1,g,1.25);
+ }else if(id==='letters'){
+  const g=group('Flowering orchard borders',0,0);for(const side of[-1,1])for(let n=0;n<9;n++){model(n%2?'flower-purplea':'flower-yellowa',side*(20+(n%2)*.8),-1-n*3.5,.7+n%3*.12,g);if(n%3===0)model('plant-bushdetailed',side*21,-3-n*3.5,1.2,g);}
+ }else if(id==='phonics'||id==='mac-c9e229cf29d0c0d0'){
+  const g=group('Detailed woodland riverbank',0,0);for(const side of[-1,1])for(let n=0;n<5;n++){model('grass-leafslarge',side*(18+n%2),-7-n*6,1.0,g);model(n%2?'mushroom-redgroup':'rock-largea',side*21,-9-n*6,n%2?.65:1.2,g);}
+ }else if(id==='mac-02e90911c657d5ac'){
+  const g=group('Outdoor learners reading tables',0,-29);for(const x of[-10,10]){model('tablecloth',x,0,1.35,g);model('books',x,0,.4,g,1.4);model('pottedplant',x+3,-1,1.6,g);}
+ }else if(id==='mac-4b9930fabacb03a0'){
+  const g=group('Museum reading and welcome details',0,-5);for(const x of[-20,20]){model('pottedplant',x,0,2.3,g);model('coatrackstanding',x,-8,2.4,g);}
+ }else if(id==='comparison'||id==='body'){
+  const g=group('Performance wing planters',0,-30);for(const x of[-20,20])model('pottedplant',x,0,2.5,g);
+ }else if(id==='ball'){
+  const g=group('Playground sensory planting',0,0);for(const side of[-1,1])for(let n=0;n<5;n++){model('plant-bushdetailed',side*21,-4-n*5,1.0,g);model('flower-yellowa',side*20,-3-n*5,.7,g);}
+ }else if(id==='mac-e5ffd6e65424dd64'){
+  const g=group('Terminal passenger comfort',30,-48);for(const x of[-5,5])model('pottedplant',x,0,2,g);model('coatrackstanding',5,5,2.4,g);
  }
  return {theme,landmarks,motions,interactions,noWalk};
 }

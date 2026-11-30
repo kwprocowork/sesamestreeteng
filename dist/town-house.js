@@ -1,7 +1,7 @@
-import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=84a';
-import {detailTexture} from './graphics.js?v=84a';
-import {HOME_ITEM,slotById} from './home-goods.js?v=84a';
-import {homeModel} from './home-models.js?v=84a';
+import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=87a';
+import {detailTexture} from './graphics.js?v=87a';
+import {HOME_ITEM,slotById} from './home-goods.js?v=87a';
+import {homeModel} from './home-models.js?v=87a';
 import * as THREE from './assets/three.module.js';
 
 const SHELL={left:-19.65,right:19.65,back:-13.42,front:14.88,ceiling:10.75};
@@ -43,7 +43,7 @@ const HOUSE_BLOCKS=[
   [WARDROBE.x-WARDROBE.depth*.55,WARDROBE.x+WARDROBE.depth*.64,
     WARDROBE.z-WARDROBE.width*.54,WARDROBE.z+WARDROBE.width*.54],
   [BED.x-1.91,BED.x+1.91,BED.z-2.11,BED.z+2.23], [17.63,19.04,-12.81,-11.19],
-  ...PLAYMAT_BLOCKS,...ROUTINE_BLOCKS,
+  ...PLAYMAT_BLOCKS,...ROUTINE_BLOCKS,[-18.8,-17.2,-13.1,-11.6],[17.7,19.1,-7.9,-6.5],
 ];
 
 export const HOUSE_CAMERA_ZOOM=.5;

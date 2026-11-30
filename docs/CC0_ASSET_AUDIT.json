@@ -1,0 +1,166 @@
+{
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://github.com/Hidencod/tge-assets",
+  "source_commit": "e5bd31ec8b339b25d66dd5816a21dd517bd1ae87",
+  "official_packs": [
+    "https://kenney.nl/assets/furniture-kit",
+    "https://kenney.nl/assets/nature-kit"
+  ],
+  "assets": [
+    {
+      "id": "books",
+      "sha256": "b8dc56e5d29f6fc1f4727fccb1b9642627fee9942c48060a00034e98df02701c",
+      "bytes": 6864,
+      "triangles": 62,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "coatrackstanding",
+      "sha256": "d8231c22dab63ceb9fc8678f6c8ceafc62afa8726b51a73b4ce349043d3cdc91",
+      "bytes": 13288,
+      "triangles": 190,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "flower-purplea",
+      "sha256": "5972cb64ba5a0898d9658118a4151b98214a4ef6809a45b075d1b9ec065743b7",
+      "bytes": 7112,
+      "triangles": 76,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "flower-yellowa",
+      "sha256": "46cb9b1206c90c3d0a7754309b974b6826e083469527db57687c449beedc2285",
+      "bytes": 7120,
+      "triangles": 76,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "grass-leafslarge",
+      "sha256": "f8c7110b121d5770de1fecb8a85d049744db423bd7c5d56240ea45aecfdc43f3",
+      "bytes": 13988,
+      "triangles": 144,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "kitchencabinetupper",
+      "sha256": "8f2496feed85a745ffb6e554075b8450d647f8f68b01d6a010fcac1510fc173a",
+      "bytes": 8168,
+      "triangles": 80,
+      "mesh_count": 2,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "kitchensink",
+      "sha256": "7b9610277d71f00dcf1bba49cf4d98d77ce5177e84bf76c7da2f8893e542f743",
+      "bytes": 23480,
+      "triangles": 318,
+      "mesh_count": 2,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "kitchenstove",
+      "sha256": "3239edb36295dfca9530a9b9a6ad0aff98ce62e7cf8d13ca2a5a1a6b2a904656",
+      "bytes": 54324,
+      "triangles": 830,
+      "mesh_count": 2,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "mushroom-redgroup",
+      "sha256": "516f09fe147ac7c77dcacfcdd3ba9ff65bceafdd9c2681e7e647461b0568b682",
+      "bytes": 14960,
+      "triangles": 144,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "plant-bushdetailed",
+      "sha256": "d5941df35a073d86b4dd56ce2aea1856718b70b8bff7d2005dfef66f7df443d5",
+      "bytes": 10172,
+      "triangles": 104,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "plantsmall2",
+      "sha256": "d7c8ff42c66dd4f9238a73570549813d1ca6c5f6f661d7af9cb764c4fce314b9",
+      "bytes": 12996,
+      "triangles": 158,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "pottedplant",
+      "sha256": "5b760eda2766f75fda36b2c5df652a1662f82981ef64cd8fa7fe7bcd386b3a15",
+      "bytes": 7576,
+      "triangles": 60,
+      "mesh_count": 2,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "rock-largea",
+      "sha256": "54d1af74f985b9fa7e2419afec7440541189ad8ee870f41841c180a62cbde247",
+      "bytes": 7552,
+      "triangles": 80,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    },
+    {
+      "id": "tablecloth",
+      "sha256": "64de52b5c4370724c29feefd68a65b157c55c88592e2096987bbce007ae80bcb",
+      "bytes": 9920,
+      "triangles": 144,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "status": "verified static prop"
+    }
+  ]
+}

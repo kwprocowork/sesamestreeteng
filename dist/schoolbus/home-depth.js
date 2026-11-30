@@ -1,5 +1,6 @@
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=84a';
-import {detailTexture} from '../graphics.js?v=84a';
+import {finishHome} from './environment-finish.js?v=87a';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=87a';
+import {detailTexture} from '../graphics.js?v=87a';
 // V223's rounded B geometry, grained wood and layered mouldings; all placement stays V69.
 export function addHomeDepth(town,kit,routines){const house=town.house,root=new THREE.Group();root.name='Schoolbus-style house craftsmanship';root.userData.homeDepth=true;house.add(root);const owned=[];
  const wood=new THREE.MeshStandardMaterial({color:0xddbf91,roughness:.71,bumpMap:detailTexture('wood'),bumpScale:.028}),cream=new THREE.MeshStandardMaterial({color:0xfff2d6,roughness:.72}),sage=new THREE.MeshStandardMaterial({color:0xa6c6be,roughness:.8});owned.push(wood,cream,sage);
@@ -16,4 +17,4 @@ export function addHomeDepth(town,kit,routines){const house=town.house,root=new 
  // Clear, layered fridge and ceramic fittings retain the wall-mounted approaches.
  const fridge=routines.fridgeRoot;if(fridge){for(const x of [-1.28,1.28])box(.08,3.7,1.26,x,1.8,0,cream,fridge);box(2.58,.13,1.28,0,3.66,0,cream,fridge);const led=new THREE.MeshStandardMaterial({color:0xffedc3,emissive:0xffdf9d,emissiveIntensity:.35,roughness:.45});owned.push(led);box(1.8,.05,.06,0,3.45,-.4,led,fridge);for(const y of [1.08,2.03])box(2.15,.08,.065,0,y,.51,sage,fridge);}
  const wash=routines.washRoot;if(wash){for(const x of [-1.12,1.12])box(.1,1.9,.08,x,1.2,.72,wood,wash);box(2.25,.11,.08,0,2.14,.73,wood,wash);box(2.25,.11,.08,0,.24,.73,wood,wash);for(const x of [-.42,.42]){const handle=new THREE.Group();wash.add(handle);handle.position.set(x,1.3,.78);schoolRod(new THREE.Vector3(-.16,0,0),new THREE.Vector3(.16,0,0),.035,schoolMaterial(0xd8b676),handle);}}
- root.userData.materials=owned;return root;}
+ finishHome(town);root.userData.materials=owned;return root;}

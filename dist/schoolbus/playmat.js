@@ -1,8 +1,8 @@
 // Selected Schoolbus v223 PLAYMAT builders and animations. No house/room layout is imported.
-import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=84a';
+import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=87a';
 export const PLAYMAT_IDS=["piano", "kitchen", "teach", "lego", "fruit", "cars", "zoo"];
-import {MAT_EDGE,PLAYMAT_REFERENCE,PLAYMAT_LAYOUT} from './layout.js?v=84a';
-import {HOME_ACTIVITIES} from './activity-catalog.js?v=84a';
+import {MAT_EDGE,PLAYMAT_REFERENCE,PLAYMAT_LAYOUT,PLAYMAT_PLACEMENT} from './layout.js?v=87a';
+import {HOME_ACTIVITIES} from './activity-catalog.js?v=87a';
 export function createSchoolPlaymat(S,{onSound=()=>{}}={}){
 const G={E:new THREE.Group()};S.add(G.E);const P=G.E,TAU=Math.PI*2,V=(x,y,z)=>new THREE.Vector3(x,y,z),lp=(a,b,u)=>a+(b-a)*u,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -16,7 +16,7 @@ function add(g,m,x,y,z,p=P){const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0
  const matT=cvt(256,256,(g,w,h)=>{g.fillStyle='#d3d4d6';g.fillRect(0,0,w,h);g.strokeStyle='#aeb0b3';g.lineWidth=4;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()},3,2);
  const expandedMat=pl(6.1,7.5,0,.012,-.95,0,mt(cvt(256,256,(g,w,h)=>g.drawImage(matT.image,0,0),3,3.6),{roughness:.9}),-Math.PI/2);expandedMat.name='Uniformly enlarged original Schoolbus mat';
  const fw=M(0xf4f1ea,{roughness:.55}),fb=M(0xe5dfd2,{roughness:.55});
- const panel=(x,z,ry,gate)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;P.add(g);g.name='Schoolbus playmat fence';g.userData.playmatFence=true;if(gate)P.userData.gate=g;const m=gate?fb:fw;bx(.98,.1,.1,0,1.05,0,m,g);bx(.98,.1,.1,0,.18,0,m,g);for(let i=-2;i<=2;i++)bx(.1,.9,.08,i*.19,.62,0,m,g);bx(.06,1,.1,-.5,.6,0,m,g);};
+ const panel=(x,z,ry,gate)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.scale.y=1/PLAYMAT_PLACEMENT.scale;P.add(g);g.name='Schoolbus playmat fence';g.userData.playmatFence=true;if(gate)P.userData.gate=g;const m=gate?fb:fw;bx(.98,.1,.1,0,1.05,0,m,g);bx(.98,.1,.1,0,.18,0,m,g);for(let i=-2;i<=2;i++)bx(.1,.9,.08,i*.19,.62,0,m,g);bx(.06,1,.1,-.5,.6,0,m,g);};
  for(let i=0;i<6;i++)panel(-2.5+i,2.95,0,i===1);
  for(let i=0;i<5;i++){if(i!==2)panel(-3.05,2.45-i,Math.PI/2);panel(3.05,2.45-i,Math.PI/2);}panel(-3.05,-2.55,Math.PI/2);
  /* back-left: white toy kitchen with sink, hob, oven and shelves */
@@ -214,8 +214,8 @@ function zooTick(t,dt,say){const Z=EP.zoo;if(!Z)return;const per=3.6,t0=1.6;girl
  const ci=Math.floor((t-t0+.6)/per),cur=ci>=0&&ci<Z.an.length?Z.an[ci]:null,O=Z.g.position;let lk,cp;
  if(cur){const c=cur.to;lk=V(O.x+c.x+off.x,O.y+c.y+.12+off.y,O.z+c.z+off.z);cp=V(lk.x-.38,lk.y+.22,lk.z+.78)}else{if(!Z.ot)Z.ot=HCAM.tgt.clone();lk=Z.ot.clone();cp=HCAM.base.clone()}
  if(!Z.cp){Z.cp=cp.clone();Z.cl=lk.clone()}const kk=Math.min(1,dt*2.2);Z.cp.lerp(cp,kk);Z.cl.lerp(lk,kk);HCAM.pos.copy(Z.cp);HCAM.tgt.copy(Z.cl)}
-function efx(kind,x,y,z){const p=EP.fx.find(q=>!q.on);if(!p)return;p.on=true;p.t=0;p.kind=kind;p.s.material.map=EP.tx[kind]||EP.tx.heart;p.s.material.needsUpdate=true;p.s.position.set(x,y,z).add(actionOffset(EA.id));p.s.scale.setScalar(.24);p.s.visible=true;}
-function tickFX(dt){for(const p of EP.fx)if(p.on){p.t+=dt;p.s.position.y+=dt*.4;p.sm.opacity=Math.max(0,1-p.t/1.4);if(p.t>1.4){p.on=false;p.s.visible=false;}}}
+function efx(kind,x,y,z){const p=EP.fx.find(q=>!q.on);if(!p)return;p.on=true;p.t=0;p.kind=kind;p.s.material.map=EP.tx[kind]||EP.tx.heart;p.s.material.needsUpdate=true;p.s.position.copy(actionPoint(EA.id,V(x,y,z)));p.s.scale.setScalar(.24*propFactor);p.s.visible=true;}
+function tickFX(dt){for(const p of EP.fx)if(p.on){p.t+=dt;p.s.position.y+=dt*.4*propFactor;p.sm.opacity=Math.max(0,1-p.t/1.4);if(p.t>1.4){p.on=false;p.s.visible=false;}}}
 function satHearts(e,n,y){for(let i=0;i<(n||5);i++)efx('heart',e.pos.x+(rnd()-.5)*.5,y||1,e.pos.z+(rnd()-.5)*.5);}
 function eaTick(dt){const A=EA,c=A.cfg,k=A.id,t=A.t+=dt*(c.k||1);girl.mv=0;{const dx=HCAM.tgt.x-HCAM.base.x,dz=HCAM.tgt.z-HCAM.base.z,dl=Math.hypot(dx,dz)||1,u=Math.min(1,t/c.dur),sw=Math.sin(t*.9)*.25;HCAM.pos.copy(HCAM.base).lerp(HCAM.tgt,u*.12);HCAM.pos.x+=-dz/dl*sw;HCAM.pos.z+=dx/dl*sw;HCAM.pos.y+=Math.sin(t*1.3)*.05}const say=(s,d)=>{sayE=girl;sayT=d||3.4;$('say').innerHTML='<b>your friend</b><br>'+s};
 if(k==='piano'){girl.pose='recv';girl.body.rotation.z=Math.sin(t*3)*.05;const i=Math.floor((t-1)/.62);
@@ -251,16 +251,22 @@ if(t>=c.dur)eaEnd();}
 
 zooInit();
 const referenceItems={};for(const [id,v]of Object.entries(PLAYMAT_REFERENCE)){const object=id==='castle'?EP.zoo.g:id==='cars'?EP.carG:id==='lego'?EP.lego:id==='fruit'?EP.cut.g:P.children.find(o=>o.position.distanceTo(V(...v))<.00001);if(!object)throw Error('Missing Schoolbus reference prop: '+id);object.name='Schoolbus '+id;object.userData.referenceProp=id;referenceItems[id]=object;}
-// Keep the source routines in their original local frames. Moving wrappers carry
-// their full native meshes/dependencies; actor, camera and effects use the same offset.
-const offsets=Object.fromEntries(Object.keys(PLAYMAT_REFERENCE).map(id=>[id,V(...PLAYMAT_LAYOUT[id]).sub(V(...PLAYMAT_REFERENCE[id]))]));offsets.zoo=offsets.castle;offsets.teach=V(0,0,0);
-const frames={};const frame=id=>{if(!frames[id]){const g=new THREE.Group();g.name='Fence activity '+id;g.position.copy(offsets[id]||V(0,0,0));P.add(g);frames[id]=g;}return frames[id];};
+// The surface/fence use the enlarged perimeter; each native activity retains
+// its original mesh size. Transform its own frame, actors, camera and effects together.
+const spacing=PLAYMAT_PLACEMENT.scale,propFactor=PLAYMAT_PLACEMENT.propScale/spacing;
+const anchors={...PLAYMAT_REFERENCE,teach:[-1.8,0,.4]};
+const aliases={zoo:'castle'},frames={};
+const anchor=id=>V(...anchors[aliases[id]||id]).setY(0);
+const actionPoint=(id,v)=>{const a=anchor(id);return a.add(v.clone().sub(a).multiplyScalar(propFactor));};
+const actionOffset=id=>actionPoint(id,V(0,0,0));
+const frame=id=>{if(!frames[id]){const a=anchor(id),g=new THREE.Group();g.name='Original-size activity '+id;g.position.copy(a).multiplyScalar(1-propFactor);g.scale.setScalar(propFactor);P.add(g);frames[id]=g;}return frames[id];};
 const originals=[...P.children].filter(o=>o!==expandedMat&&!o.userData.playmatFence&&!EP.fx.some(p=>p.s===o));
 const explicit=new Map([...Object.entries(referenceItems).map(([id,o])=>[o,id]),[EP.spoon,'kitchen'],[EP.kit2,'fruit'],...EP.plush.map(p=>[p.g,'teach'])]);
 for(const o of originals){let id=explicit.get(o);if(!id){const c=o.position;id=Object.keys(PLAYMAT_REFERENCE).sort((a,b)=>c.distanceTo(V(...PLAYMAT_REFERENCE[a]))-c.distanceTo(V(...PLAYMAT_REFERENCE[b])))[0];}frame(id).add(o);}
-const actionOffset=id=>(offsets[id]||V(0,0,0)).clone();
+// Effects are generated in original source coordinates by the native routines.
+for(const fx of EP.fx){const id=Object.keys(anchors).sort((a,b)=>fx.s.position.distanceTo(anchor(a))-fx.s.position.distanceTo(anchor(b)))[0];fx.frame=id;}
 const focusObjects=id=>id==='kitchen'?[referenceItems.kitchen,EP.spoon]:id==='teach'?EP.plush.map(p=>p.g):id==='cars'?EP.cars:id==='lego'?[EP.legoTw]:id==='fruit'?[EP.cut.g]:id==='zoo'?[EP.zoo.g]:[referenceItems.piano];
-const EACT=Object.fromEntries(Object.entries(HOME_ACTIVITIES).filter(([id])=>PLAYMAT_IDS.includes(id)));return {root:G.E,extras:EP,animal:zooAnimal,activities:Object.fromEntries(Object.entries(EACT).map(([id,c])=>{const o=actionOffset(id),v=a=>[a[0]+o.x,a[1],a[2]+o.z];return[id,{...c,sp:v(c.sp),face:[c.face[0]+o.x,c.face[1]+o.z],cam:v(c.cam),look:v(c.look)}];})),actionOffset,frames,camera:HCAM,referenceItems,focusObjects,
+const EACT=Object.fromEntries(Object.entries(HOME_ACTIVITIES).filter(([id])=>PLAYMAT_IDS.includes(id)));return {root:G.E,extras:EP,animal:zooAnimal,activities:Object.fromEntries(Object.entries(EACT).map(([id,c])=>{const v=a=>actionPoint(id,V(...a)).toArray(),face=actionPoint(id,V(c.face[0],0,c.face[1]));return[id,{...c,sp:v(c.sp),face:[face.x,face.z],cam:v(c.cam),look:v(c.look)}];})),actionOffset,actionPoint,frames,camera:HCAM,referenceItems,focusObjects,
 start(id,actor){const cfg=EACT[id];if(!cfg||EA.on)return false;girl=actor;Object.assign(EA,{on:true,id,cfg,t:0,sb:0,ni:-1,ht:0,pt:0,kt:[0,0,0,0,0,0,0,0],cn:-1});done=false;caption=cfg.txt;Object.assign(girl,{mv:0,pose:null,waveT:0,lean:0,sit:false});girl.pos.set(...cfg.sp);girl.yaw=Math.atan2(cfg.face[0]-cfg.sp[0],cfg.face[1]-cfg.sp[2]);HCAM.base.set(...cfg.cam);HCAM.pos.copy(HCAM.base);HCAM.tgt.set(...cfg.look);
 if(['lego','cars','fruit'].includes(id)){girl.sit=true;girl.pos.y=.012+.12-.5*girl.g.scale.x;girl.lean=id==='cars'?.28:.3;}
 EP.spoon.visible=id==='kitchen';EP.cut.g.visible=id==='fruit';EP.cut.kn.visible=id==='fruit';EP.cut.ap.visible=true;EP.cut.sb.visible=true;EP.cut.aL.position.x=EP.cut.aR.position.x=0;EP.cut.sL.position.x=EP.cut.sR.position.x=0;EP.cut.aL.rotation.z=EP.cut.aR.rotation.z=0;EP.cut.ba.position.y=.08;EP.cut.bw.visible=true;EP.cut.bs.forEach(q=>q.forEach(o=>o.visible=false));EP.plush.forEach(p=>{p.pop=0;p.g.visible=false;p.g.scale.setScalar(.001);});EP.legoT.forEach(b=>b.visible=false);EP.carReset();if(id==='zoo')zooStart();return true;},

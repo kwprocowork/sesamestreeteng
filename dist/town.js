@@ -1,12 +1,13 @@
-import {CHAPTER_INTROS} from './chapter-intros.js?v=84a';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=84a';
-import {placedHouseBlocks} from './home-goods.js?v=84a';
+import {finishTown} from './schoolbus/environment-finish.js?v=87a';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=87a';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=87a';
+import {placedHouseBlocks} from './home-goods.js?v=87a';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=84a';
-export {ROOM} from './town-house.js?v=84a';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=84a';
-import {findWorldRoute} from './town-navigation.js?v=84a';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=87a';
+export {ROOM} from './town-house.js?v=87a';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=87a';
+import {findWorldRoute} from './town-navigation.js?v=87a';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-110,110];
@@ -115,7 +116,7 @@ export class TownWorld {
     this.water=[];this.kites=[];this.blocks=[];
     this.facilityEffects=new Map();
     this.bounds=townBounds(places);
-    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildFantasyTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});
+    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildFantasyTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});finishTown(this,places,g);
     this.blockGrid=new Map();for(const block of this.blocks){for(let x=Math.floor(block[0]/12);x<=Math.floor(block[1]/12);x++)for(let z=Math.floor(block[2]/12);z<=Math.floor(block[3]/12);z++){const key=x+','+z;if(!this.blockGrid.has(key))this.blockGrid.set(key,[]);this.blockGrid.get(key).push(block);}}
   }
   findRoute(start,destination){const key=start.join(',')+':'+destination.id+':'+destination.x+':'+destination.lane+':'+destination.doorZ;if(this.routeCache?.has(key))return this.routeCache.get(key);const route=mainRoadRoute(start,destination,this.places,this.bounds,(x,z)=>this.canWalk(x,z,'town'));if(this.routeCache){if(this.routeCache.size>=32)this.routeCache.delete(this.routeCache.keys().next().value);this.routeCache.set(key,route);}return route;}
