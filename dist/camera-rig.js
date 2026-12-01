@@ -1,6 +1,6 @@
 // Five active-play seconds between gentle returns to the follow view.
 export const CAMERA_INTERVAL=5;
-export const STORY_DISTANCE=1.26;
+export const STORY_DISTANCE=1.38;
 export const DETAIL_DISTANCE=1.14;
 export class AutoCamera {
  constructor(){this.manual();}

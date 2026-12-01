@@ -38,7 +38,7 @@ const finale = {
 };
 
 export const STATIONERY = {
- id:'mac-02e90911c657d5ac',title:'What’s This? · Stationery Studio',setting:'playroom',adventure:true,
+ id:'mac-02e90911c657d5ac',title:'Stationery Club',setting:'playroom',adventure:true,
  intro:'Help Pip get the classroom ready for a stationery show-and-tell.',
  ending:'The artwork and sticker poster are ready. Thanks for helping Pip and Clover!',
  beats:[...workshop,...stickers,finale]
@@ -87,13 +87,13 @@ export function makeSupply(parent,word,{cube,orb,rod}){
  return {node};
 }
 
-export function makeClassmate(parent,teacher,kit){
+export function makeClassmate(parent,teacher,kit,appearance={}){
  const {orb,cube}=kit,node=group(parent);
- const coat=teacher?0x9860a4:0x395875,cream=0xfff4df;
+ const coat=appearance.coat??(teacher?0x9860a4:0x395875),cream=0xfff4df;
  const body=group(node);
  orb(coat,0,.75,0,.55,.65,.39,body);
  orb(cream,0,.77,.25,.38,.45,.20,body);
- for(const side of [-1,1])orb(0xed9b55,side*.26,.18,.17,.26,.115,.33,body);
+ const feet=[];for(const side of [-1,1])feet.push(orb(0xed9b55,side*.26,.18,.17,.26,.115,.33,body));
  const face=group(body,0,1.42,0);
  orb(coat,0,0,0,.51,.48,.40,face);
  orb(cream,0,-.035,.266,.40,.34,.19,face);
@@ -115,7 +115,7 @@ export function makeClassmate(parent,teacher,kit){
   orb(coat,side*.06,-.22,.015,.127,.34,.15,arm);
   return arm;
  });
- return {node,body,arms};
+ node.userData.arms=arms;node.userData.spec={name:appearance.name||'Classmate'};node.name=appearance.name||'Classmate';if(appearance.hat){cube(appearance.hat,0,1.96,0,1.05,.12,.75,node);orb(appearance.hat,0,2.1,0,.38,.22,.32,node);}return {node,body,arms,feet};
 }
 
 const STATIONS = {

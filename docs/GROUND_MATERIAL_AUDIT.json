@@ -1,0 +1,74 @@
+{
+  "resolution": 768,
+  "maps": [
+    "sRGB colour",
+    "linear OpenGL tangent normal",
+    "linear roughness"
+  ],
+  "paving_source": "https://polyhaven.com/a/cobblestone_floor_02",
+  "paving_author": "Rob Tuytel / Poly Haven",
+  "paving_license": "CC0-1.0",
+  "other_materials": "Original seeded Mac-generated road, grass and wood",
+  "files": [
+    {
+      "file": "paving-color.jpg",
+      "sha256": "77a1ad0af418eaa0b997d0377dd6f76cc2e58ca4717e6362a74a86e17ea47e45",
+      "bytes": 86461
+    },
+    {
+      "file": "paving-normal.jpg",
+      "sha256": "30c49b7bc9294d419c6931d189d9b03324ff2275d77b3bbc28bb96eac800b6c8",
+      "bytes": 155289
+    },
+    {
+      "file": "paving-rough.jpg",
+      "sha256": "154c2b9ecda458dd53cc730293f2ee6872e58e697e9254f16d328c51220cbace",
+      "bytes": 91728
+    },
+    {
+      "file": "road-color.jpg",
+      "sha256": "644e9c6a8679449cfe8d59b627025a0f29f5ac998989fd8312bd306b62e6d3ae",
+      "bytes": 41120
+    },
+    {
+      "file": "road-normal.jpg",
+      "sha256": "811471ee34221dcc71bbb14cb6e4196c065c6636e16d53eb5a382f67006cbe5d",
+      "bytes": 339414
+    },
+    {
+      "file": "road-rough.jpg",
+      "sha256": "a08c17c6f3cae577b323ffeba9f2ca1a7a64c41a3f8adc1e324fd83b0e2680d0",
+      "bytes": 88281
+    },
+    {
+      "file": "grass-color.jpg",
+      "sha256": "b336ee1369ccb88ea834408359675f53824cdda1bd689b480c76653d44cf88cb",
+      "bytes": 133743
+    },
+    {
+      "file": "grass-normal.jpg",
+      "sha256": "1e591c05118f72a456772fb1dc64f9ef1e4b6717ece983c98d188ba83a4c6117",
+      "bytes": 322750
+    },
+    {
+      "file": "grass-rough.jpg",
+      "sha256": "95f44fc34ce225f966114957500c9dbc23407f30063078860aa3362b8a35e38d",
+      "bytes": 69090
+    },
+    {
+      "file": "wood-color.jpg",
+      "sha256": "3419111b16e74b70b5ef9005eec4ac88e7472090bf257b6c1fe067d047259c18",
+      "bytes": 33087
+    },
+    {
+      "file": "wood-normal.jpg",
+      "sha256": "25634bf3b81128a011a3a1427d81d8c6509539ee17e786fcff98d8d2978c2285",
+      "bytes": 68394
+    },
+    {
+      "file": "wood-rough.jpg",
+      "sha256": "b5dc97816f280e5ffbc0a1ebb6796d12309d1c9d6b5718558edf9929b167cc0f",
+      "bytes": 57503
+    }
+  ]
+}

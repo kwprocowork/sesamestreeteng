@@ -1,5 +1,5 @@
-import {PHONICS_WORDS,phonicsPicture} from './phonics.js?v=87a';
-import {BODY_WORDS,bodyPicture} from './body.js?v=87a';
+import {PHONICS_WORDS,phonicsPicture} from './phonics.js?v=94';
+import {BODY_WORDS,bodyPicture} from './body.js?v=94';
 import {shuffled} from './learning.js';
 export const VOCABULARY={
  apple:{word:'apple',sameStart:'airplane',others:['cat','sun']},
@@ -13,6 +13,9 @@ export const VOCABULARY={
  juice:{word:'juice',sameStart:'jacket',others:['dog','hat'],sourceGame:'What do you want?'},
  milk:{word:'milk',sameStart:'moon',others:['car','sun'],sourceGame:'What do you want?'}
 };
+for(const word of ['rubber','ruler','pencil','crayon'])VOCABULARY[word]??={word,sourceGame:'Stationery Club',sameStart:word[0]==='r'?'rainbow':word[0]==='p'?'pear':'cat',others:['dog','sun']};
+for(const word of ['train','bus','bicycle','boat','airplane'])VOCABULARY[word]??={word,sourceGame:'Transportation Museum',sameStart:word[0]==='b'?'ball':word[0]==='t'?'tree':'apple',others:['cat','sun']};
+for(const word of ['heavy','light'])VOCABULARY[word]??={word,sourceGame:'Abby’s Magic Show',sameStart:word==='heavy'?'house':'lion',others:['cat','sun']};
 const defs='<defs><linearGradient id="red" x2=".8" y2="1"><stop stop-color="#ff8a67"/><stop offset="1" stop-color="#c42c35"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#9edee1"/><stop offset="1" stop-color="#4b9eae"/></linearGradient><linearGradient id="purple" x2="1" y2="1"><stop stop-color="#deb8e7"/><stop offset="1" stop-color="#a67bbb"/></linearGradient><radialGradient id="ball"><stop stop-color="#ffa76c"/><stop offset="1" stop-color="#df573d"/></radialGradient></defs>';
 for(const word of BODY_WORDS){const sameStart=({a:'airplane',c:'car',e:'elephant',f:'fish',h:'house',k:'kite',l:'lion',m:'moon',n:'nest',s:'sun',t:'tree',w:'wagon'})[word[0]];VOCABULARY[word]={word,sourceGame:'Body Boogie',sameStart,others:['dog','cat','book'].filter(w=>w[0]!==word[0]).slice(0,2)};}
 for(const word of PHONICS_WORDS)if(!VOCABULARY[word])VOCABULARY[word]={word,sourceGame:'Sound Safari Phonics'};

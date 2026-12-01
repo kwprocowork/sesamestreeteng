@@ -9,7 +9,7 @@ for(const text of publicVoiceLines())for(const part of speechSegments(text)){
  if(!clip){missing.add(key);continue;}
  assert(/^assets\/narration\/[a-f0-9]{20}\.m4a$/.test(clip.src));const bytes=fs.readFileSync('dist/'+clip.src);assert(bytes.length>1000&&bytes.toString('ascii',4,8)==='ftyp');
 }
-assert(missing.size===0||TEMPORARY_DEVICE_VOICE,'Missing recordings require the explicitly authorized temporary voice');
+assert.equal(missing.size,0,'Every public segment must have an af_heart recording');assert.equal(TEMPORARY_DEVICE_VOICE,false);
 if(missing.size)console.log('TEMPORARY VOICE: '+missing.size+' public segments await Mac recordings.');
 for(const key of ['yes, please!','no, thank you.','no!','what?','i picked milk.','the turtle is slow.',"it's a book.",'this is the left hand.'])assert(manifest.clips[key],key);
 console.log('PASS: '+checked.size+' public segments checked: '+(checked.size-missing.size)+' recorded in '+NARRATOR_VOICE+', '+missing.size+' temporary device-voice segments.');

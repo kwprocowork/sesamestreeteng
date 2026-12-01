@@ -23,7 +23,7 @@ const finale = {word:'toy parade', icon:'🎉', x:0, z:-2.5, action:'Start the t
   sentence:'I like the yellow school bus. It has four wheels. It goes to school.'};
 
 export const TRANSPORTATION = {
-  id:'mac-e5ffd6e65424dd64', title:'Transportation Toy Parade', setting:'playroom',
+  id:'mac-e5ffd6e65424dd64', title:'Transportation Museum', setting:'playroom',
   intro:'The toys are getting ready for a parade. Will you help clear their routes?',
   ending:'You got every toy moving. Thanks for making the parade happen!',
   beats:[...stops, finale], adventure:true

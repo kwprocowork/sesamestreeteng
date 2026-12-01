@@ -1,8 +1,8 @@
-import {findWorldRoute} from './town-navigation.js?v=87a';
+import {findWorldRoute} from './town-navigation.js?v=94';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-export function onMainRoad(x,z,places,{spine=10,loop=[-110,110],margin=3.15}={}){const rows=places.map(p=>p.lane),lo=Math.min(...rows),hi=Math.max(...rows);return rows.some(row=>Math.abs(z-row)<=margin)||z>=lo&&z<=hi&&[spine,...loop].some(col=>Math.abs(x-col)<=margin);}
+export function onMainRoad(x,z,places,{spine=5,loop=[-55,55],margin=3.15}={}){const rows=places.map(p=>p.lane),lo=Math.min(...rows),hi=Math.max(...rows);return rows.some(row=>Math.abs(z-row)<=margin)||z>=lo&&z<=hi&&[spine,...loop].some(col=>Math.abs(x-col)<=margin);}
 // A small road graph preserves right-angle turns; only the first/last venue approach may leave the road.
-export function mainRoadRoute(start,destination,places,bounds,walk,{spine=10,loop=[-110,110]}={}){
+export function mainRoadRoute(start,destination,places,bounds,walk,{spine=5,loop=[-55,55]}={}){
  const rows=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b),cols=[...loop,spine].sort((a,b)=>a-b);if(!rows.length||!Number.isFinite(destination.lane))return null;
  const clear=(a,b)=>{const n=Math.max(1,Math.ceil(distance(a,b)/.25));for(let i=0;i<=n;i++){const u=i/n;if(!walk(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false;}return true;};
  const nodes=[],links=[],node=(p)=>{const old=nodes.findIndex(q=>distance(p,q)<.001);if(old>=0)return old;nodes.push(p);links.push([]);return nodes.length-1;},connect=(a,b)=>{if(a===b||!clear(nodes[a],nodes[b]))return;const d=distance(nodes[a],nodes[b]);links[a].push([b,d]);links[b].push([a,d]);};

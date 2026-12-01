@@ -1,6 +1,7 @@
+import {cc0Model} from './schoolbus/cc0-models.js?v=94';
 import * as THREE from './assets/three.module.js';
 import {shuffled} from './learning.js';
-import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=87a';
+import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=94';
 export const WANT_ITEMS=['cookies','bread','rice','ice cream','juice','milk'];
 export const wantQuestion=word=>`Do you want the ${word}?`;
 export function wantOptions(word,random=Math.random){if(!WANT_ITEMS.includes(word))throw Error('Unknown food');return shuffled([word,...shuffled(WANT_ITEMS.filter(w=>w!==word),random).slice(0,3)],random);}
@@ -37,7 +38,7 @@ export class WantWorld{
   this.reset(createWantRound());
  }
  label(text,width,priority=0){const label=createHouseLabel(text,width,{height:.28,compact:true,pixelHeight:25,priority});this.labels.push(label);return label;}
- makeFood(word){const {orb,cube,cyl,rod}=this.kit,g=new THREE.Group();
+ makeFood(word){const asset={bread:['food-bread',.48],cookies:['food-cookie',.14],'ice cream':['food-ice-cream',1.0],milk:['food-carton',.8],apple:['food-apple',.45],egg:['food-egg',.4]}[word];if(asset){const g=cc0Model(...asset);g.name='Detailed food · '+word;return g;}const {orb,cube,cyl,rod}=this.kit,g=new THREE.Group();
   if(word==='cookies'){cyl(0xd5e0d0,0,.03,0,.49,.06,g);for(let i=0;i<3;i++){const x=(i-1)*.23,z=i%2?.1:-.1;cyl(0xd7ae6c,x,.12,z,.2,.08,g);for(let j=0;j<5;j++){const a=j*2.4;orb(0x786044,x+Math.cos(a)*.12,.165,z+Math.sin(a)*.1,.025,.014,.025,g)}}}
   if(word==='bread'){orb(0xce9b54,0,.25,0,.48,.25,.32,g);for(let i=0;i<3;i++)cube(0xefce8e,(i-1)*.2,.46,0,.045,.04,.36,g);}
   if(word==='rice'){const bowl=orb(0x9fbdb7,0,.2,0,.42,.24,.42,g);orb(0xfff3d6,0,.33,0,.37,.1,.37,g);for(let i=0;i<38;i++){const a=i*2.4,r=.3*Math.sqrt((i+.5)/38);const grain=orb(0xfdf7e4,Math.cos(a)*r,.41-(r*.13),Math.sin(a)*r,.025,.018,.046,g);grain.rotation.y=a}}

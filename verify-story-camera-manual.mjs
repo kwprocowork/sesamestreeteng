@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import {SchoolTHREE as T} from './dist/schoolbus/core.js';import {constrainActivityGoal} from './dist/schoolbus/activity-bounds.js';import {AutoCamera} from './dist/camera-rig.js';
+const source=fs.readFileSync('dist/game.js','utf8'),begin=source.indexOf('function tickAutoCamera('),end=source.indexOf('function setupCameraDrag(',begin);
+const orbit={yaw:.7,pitch:.1,zoom:1.2},ctx={cameraOrbit:orbit,autoCamera:new AutoCamera(),storyFestival:{root:{visible:true}},taskCamera:{active:false},speakingPhase:()=>false,phase:'explore',lesson:'cat',TRANSPORTATION:{id:'transport'},STATIONERY:{id:'stationery'},FAMILY_GALLERY:{id:'gallery'},$:()=>({hidden:true}),document:{hidden:false},cameraDrag:null,reducedTownMotion:{matches:false}};
+vm.createContext(ctx);vm.runInContext(source.slice(begin,end)+';for(let i=0;i<200;i++)tickAutoCamera(.1)',ctx);assert.equal(orbit.yaw,.7);assert.equal(orbit.zoom,1.2,'story does not erase manual camera after five seconds');
+const b=new T.Box3(new T.Vector3(-40,0,-40),new T.Vector3(40,9,40)),camera=new T.PerspectiveCamera(55,1.6,.1,600),player=new T.Group();let prior=null;
+for(const angle of[0,.2,.4,.6]){const look=new T.Vector3(0,1.4,0),pos=look.clone().add(new T.Vector3(Math.sin(angle)*12,9,Math.cos(angle)*12));constrainActivityGoal(camera,pos,look,b,player);if(prior)assert(pos.distanceTo(prior)>.2,'bounds cache must not swallow a manual orbit');prior=pos.clone();}
+console.log('PASS: manual story orbit/zoom persists past auto-return, changes the bounded camera, and shares the all-story path.');

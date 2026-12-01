@@ -1,0 +1,1 @@
+export function allowedStories(lessons,settings,completed=[]){const all=Object.keys(lessons),chosen=Array.isArray(settings.storyChoices)?settings.storyChoices.filter(id=>all.includes(id)):all,eligible=chosen.length?chosen:all,fresh=eligible.filter(id=>!completed.includes(id));return fresh.length?fresh:eligible;}

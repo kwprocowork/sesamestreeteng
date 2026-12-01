@@ -22,9 +22,9 @@ export function avatarObstruction(camera,box,focus){
 // A selected interaction uses a horizontal two-shot. Characters are never removed.
 export class TaskCamera {
  constructor(){this.active=false;this.selected=null;this.elapsed=0;this.lastPhase='explore';this.participants=[];}
- select(focus){if(!focus)return;if(this.selected?.key!==focus.key)this.shotSide=null;this.selected=focus;this.elapsed=0;this.active=true;}
+ select(focus){if(!focus)return;if(this.manualLock&&this.manualKey===focus.key)return;this.manualLock=false;this.lastKey=focus.key;if(this.selected?.key!==focus.key)this.shotSide=null;this.selected=focus;this.elapsed=0;this.active=true;}
  clear(){this.shotSide=null;this.selected=null;this.active=false;this.participants=[];}
- manual(){this.clear();}
+ manual(){this.manualKey=this.selected?.key||this.lastKey;this.manualLock=true;this.clear();}
  frame(dt,{focus,player,camera,position,look,moving=false,dragging=false,paused=false,phase='explore'}){
   if(paused)return false;
   const changed=phase!==this.lastPhase,previous=this.lastPhase;this.lastPhase=phase;
@@ -52,7 +52,7 @@ export class TaskCamera {
   const side=new THREE.Vector3(-axis.z,0,axis.x);if(side.z<0)side.negate();
   if(Math.abs(side.z)<.4)side.z=.4;side.normalize();
   if(task.frontView)side.set(1.25,0,1).normalize();
-  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/camera.zoom;
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
   const horizontal=Math.abs(side.z)*size.x+Math.abs(side.x)*size.z;
   const depth=Math.abs(side.x)*size.x+Math.abs(side.z)*size.z;
   const distance=Math.max(6.8,horizontal/(2*tan*camera.aspect*.78),size.y/(2*tan*.78))+depth*.5;

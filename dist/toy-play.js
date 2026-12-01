@@ -1,8 +1,8 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=87a';
-import {HOME_ITEM} from './home-goods.js?v=87a';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=87a';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=87a';
+import {homeModel} from './home-models.js?v=94';
+import {HOME_ITEM} from './home-goods.js?v=94';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=94';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=94';
 export const MAT_SLOTS=[[-3.9,6.4],[-1.8,6.4],[.3,6.4],[2.4,6.4],[-3.9,4.2],[-1.8,4.2],[-3.9,2],[-1.8,2]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);

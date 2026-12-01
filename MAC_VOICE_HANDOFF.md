@@ -25,3 +25,9 @@ Mac follow-up:
 5. Package the tested pushed commit, save/deploy the existing private Site, then use Mac install_synced_game.py / github_mirror.py --check and confirm public Pages deployment per AGENTS.md. Do not report the public game updated before confirmation.
 
 The upgrade is being published through the existing Site. The separate public GitHub Pages mirror has not been verified from Interface. Audio recordings, private reference files, Mac voice models and private runtime data were not changed or published.
+
+## Transportation Museum follow-up
+The museum now uses randomized covered train/bus/bicycle/boat/airplane exhibits, sound clues, a parent-confirmed guess and a describing turn. `MUSEUM_LINES` in `dist/schoolbus/transport-museum.js` is included in the public recording catalog. After the new transport vocabulary entries, coverage currently reports 39 public segments using the authorized temporary English fallback; bake the complete catalog to replace them. The compact town and shared manual-camera changes are included in the same source update.
+
+
+Release 90 adds MAGIC_LINES, five comparison question/answer pairs, four left/right card-pair instructions, and Bert/Ernie anatomy demonstrations to tools/voice-lines.mjs. Re-run the catalog and bake missing af_heart clips before replacing the temporary default voice. Publish the matching source on the Mac mirror after verification.

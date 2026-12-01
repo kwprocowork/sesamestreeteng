@@ -1,2 +1,2 @@
-import {SchoolTHREE as THREE} from './core.js?v=87a';
+import {SchoolTHREE as THREE} from './core.js?v=94';
 export function campusBed(kit){const g=new THREE.Group(),{cube,cyl,orb}=kit;for(const x of[-1.2,1.2])for(const z of[-.95,.95])cyl(0xa27b56,x,.48,z,.09,.96,g);cube(0xb99168,0,.83,0,2.7,.2,2.3,g);cube(0xefe9d5,0,1.02,0,2.65,.2,2.2,g);cube(0xb5c9c6,0,1.18,.25,2.6,.15,1.6,g);orb(0xf5efda,0,1.2,-.75,.9,.16,.3,g);for(let i=0;i<5;i++)cube(0x93b4af,-1.1+i*.54,1.27,.25,.08,.025,1.6,g);return g;}

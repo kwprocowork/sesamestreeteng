@@ -145,8 +145,8 @@ assert.equal(world.houseObstacles.length,HOUSE_SLOTS.length);
 world.show('house');
 scene.updateMatrixWorld(true);
 const shell=['left','right','front','back','ceiling'].map(face=>world.house.getObjectByName('house '+face));
-assert(shell.filter(face=>face.name!=='house ceiling').every(face=>face.visible));assert(!world.house.getObjectByName('house ceiling').visible,'cutaway ceiling keeps playmat visible');
-assert.equal(HOUSE_CAMERA_ZOOM,.5);
+assert(shell.filter(face=>face.name!=='house ceiling').every(face=>face.visible));assert(world.house.getObjectByName('house ceiling').visible,'enclosed ceiling contains freely adjusted interior views');
+assert.equal(HOUSE_CAMERA_ZOOM,.58);
 const clamped=clampHouseCamera(new THREE.Vector3(100,50,100));
 assert(clamped.x<19.65&&clamped.y<10.75&&clamped.z<14.88);
 const inside=new THREE.Vector3(0,1.8,0);
@@ -208,3 +208,11 @@ assert.deepEqual(moves,[
  ['houseControls','townHud','townToolbar'],['topNotices','targetLabel']
 ]);
 console.log('PASS: furniture and gate collision, all house station routes, exterior-wall door, posters, rotating Sesame Street collectibles, all word shelf pages, bedtime route, enclosed shell, shop purchases, rotation, storage, and bedding persistence.');
+
+// An interior camera must see actual house geometry in every viewport corner.
+const roomCamera=new THREE.PerspectiveCamera(55,1.78,.1,600),roomRay=new THREE.Raycaster();
+roomCamera.zoom=HOUSE_CAMERA_ZOOM;roomCamera.updateProjectionMatrix();
+for(const yaw of[-1.2,-.6,0,.6,1.2])for(const pitch of[-.3,0,.3])for(const zoom of[.65,1,1.4]){
+ const target=new THREE.Vector3(0,2.5,0),sphere=new THREE.Spherical().setFromVector3(new THREE.Vector3(2.05,6.4,14.12));sphere.theta+=yaw;sphere.phi+=pitch;sphere.radius*=zoom;roomCamera.position.copy(clampHouseCamera(target.clone().add(new THREE.Vector3().setFromSpherical(sphere))));roomCamera.lookAt(target);roomCamera.updateMatrixWorld(true);for(const x of[-1,1])for(const y of[-1,1]){roomRay.setFromCamera(new THREE.Vector2(x,y),roomCamera);assert(roomRay.intersectObject(world.house,true).some(h=>{for(let n=h.object;n;n=n.parent)if(!n.visible)return false;return true;}),'enclosed house fills the viewport');}
+}
+console.log('PASS: all viewport corners hit real house geometry across 45 interior camera poses.');

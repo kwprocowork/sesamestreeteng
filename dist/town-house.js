@@ -1,7 +1,7 @@
-import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=87a';
-import {detailTexture} from './graphics.js?v=87a';
-import {HOME_ITEM,slotById} from './home-goods.js?v=87a';
-import {homeModel} from './home-models.js?v=87a';
+import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=94';
+import {detailTexture} from './graphics.js?v=94';
+import {HOME_ITEM,slotById} from './home-goods.js?v=94';
+import {homeModel} from './home-models.js?v=94';
 import * as THREE from './assets/three.module.js';
 
 const SHELL={left:-19.65,right:19.65,back:-13.42,front:14.88,ceiling:10.75};
@@ -46,7 +46,7 @@ const HOUSE_BLOCKS=[
   ...PLAYMAT_BLOCKS,...ROUTINE_BLOCKS,[-18.8,-17.2,-13.1,-11.6],[17.7,19.1,-7.9,-6.5],
 ];
 
-export const HOUSE_CAMERA_ZOOM=.5;
+export const HOUSE_CAMERA_ZOOM=.58;
 export function clampHouseCamera(position){
   position.x=THREE.MathUtils.clamp(position.x,SHELL.left+.4,SHELL.right-.4);
   position.y=THREE.MathUtils.clamp(position.y,1.25,SHELL.ceiling-.48);

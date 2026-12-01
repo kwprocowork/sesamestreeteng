@@ -1,10 +1,10 @@
-import {cc0Model} from './cc0-models.js?v=87a';
+import {cc0Model,cc0Motion} from './cc0-models.js?v=94';
 // Original procedural scenery inspired by privately reviewed reference motifs.
 // No reference photographs, stock textures, watermarks or OCR are published.
-import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=87a';
-import {parkKit} from './park-kit.js?v=87a';
-import {createSchoolPlaymat} from './playmat.js?v=87a';
-import {buildTownFacade} from '../town-architecture.js?v=87a';
+import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=94';
+import {parkKit} from './park-kit.js?v=94';
+import {createSchoolPlaymat} from './playmat.js?v=94';
+import {buildTownFacade} from '../town-architecture.js?v=94';
 export const REFERENCE_THEMES={ball:{name:'Starlight Adventure Playground',refs:[1,2,12],sky:0xc9dce5},cat:{name:'Cosy Country Cottage',refs:[12,13]},wants:{name:'Sunny Family Playhouse',refs:[14,12]},letters:{name:'Secret Apple Orchard',refs:[16]},phonics:{name:'Woodland River Camp',refs:[6,15]},body:{name:'Rainbow Music Festival',refs:[9,10]},comparison:{name:'Cloud and Starlight Puppet Theatre',refs:[4]},'mac-c9e229cf29d0c0d0':{name:'Riverside Delivery Farm',refs:[11,13]},'mac-02e90911c657d5ac':{name:'Forest Art Classroom',refs:[5,6]},'mac-e5ffd6e65424dd64':{name:'Hilltop Transport Discovery Fair',refs:[3,7,8]},'mac-4b9930fabacb03a0':{name:'Storybook Family Museum',refs:[9,10]}};
 let native;
 function starGeometry(){const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.42:1;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2,steps:1});}
@@ -39,7 +39,7 @@ export function addReferenceScenery(root,id,kit,plan){const theme=REFERENCE_THEM
   const g=group('Hilltop school bus campus',30,0);buildTownFacade({id:'school-bus-campus',name:'School bus campus',x:0,z:0,width:10,depth:4,color:0xe6c890,style:'rowhouse'},g,kit.cube);for(const x of[-8,8]){parkKit(g).tree(x,-1,1.1);flowers(g,x,1,8);}poi(g,'People travel in different ways. Watch the wheels turn.',30,5);
  }
  // Finished CC0 meshes complement the inspected Schoolbus architecture.
- const model=(asset,x,z,height=1,parent=root,y=0)=>{const g=cc0Model(asset,height),spacing=id==='mac-e5ffd6e65424dd64'?1:.82;g.position.set(x*spacing,y,z*spacing);parent.add(g);return g;};
+ const model=(asset,x,z,height=1,parent=root,y=0)=>{const g=cc0Model(asset,height),spacing=id==='mac-e5ffd6e65424dd64'?1:.82;g.position.set(x*spacing,y,z*spacing);parent.add(g);if(/flower-|plant|grass-/.test(asset))motions.push({kind:'foliage',g,base:g.rotation.z,phase:x+z});return g;};
  if(['cat','wants'].includes(id)){
   const g=group('Fitted kitchen and family entry details',0,0);
   for(const [asset,x]of[['kitchenstove',11],['kitchensink',14],['kitchencabinetupper',17]])model(asset,x,-33,asset==='kitchencabinetupper'?1.2:2.1,g,asset==='kitchencabinetupper'?2.9:0);
@@ -58,6 +58,15 @@ export function addReferenceScenery(root,id,kit,plan){const theme=REFERENCE_THEM
   const g=group('Playground sensory planting',0,0);for(const side of[-1,1])for(let n=0;n<5;n++){model('plant-bushdetailed',side*21,-4-n*5,1.0,g);model('flower-yellowa',side*20,-3-n*5,.7,g);}
  }else if(id==='mac-e5ffd6e65424dd64'){
   const g=group('Terminal passenger comfort',30,-48);for(const x of[-5,5])model('pottedplant',x,0,2,g);model('coatrackstanding',5,5,2.4,g);
+ }
+ // Finished, palette-coloured native pets keep their authored node animations.
+ if(['letters','phonics','mac-c9e229cf29d0c0d0'].includes(id)){
+  const g=group('Little garden companions',0,0);
+  const pet=model(id==='letters'?'animal-bee':id==='phonics'?'animal-bunny':'animal-chick',id==='letters'?-17:17,-20,id==='letters'?.65:.85,g,id==='letters'?2.4:0);
+  const motion=cc0Motion(pet,id==='letters'?'walk':'eat');motion.home=pet.position.clone();motion.flying=id==='letters';motions.push(motion);
+ }
+ if(['wants','cat'].includes(id)){
+  const g=group('Family snack presentation',0,0);model('food-plate',10,-32,.09,g,2.15);model('food-banana',10,-32,.35,g,2.25);model('food-apple',11,-32,.38,g,2.18);
  }
  return {theme,landmarks,motions,interactions,noWalk};
 }

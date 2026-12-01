@@ -1,5 +1,4 @@
-import {DeviceEnglishVoice} from './device-voice.js?v=87a';
-// Prefer Mac recordings; missing/failed lines temporarily use the device English voice.
+// Every spoken line uses Mac-prepared af_heart; missing audio keeps captions and retry.
 export const NARRATOR_VOICE='af_heart';
 export function normalizeSpeech(text){return String(text??'').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/\s+/g,' ').trim();}
 export function speechSegments(text){return normalizeSpeech(text).match(/[^.!?]+(?:[.!?]+|$)/g)?.map(s=>s.trim()).filter(s=>/[A-Za-z0-9]/.test(s))||[];}
@@ -10,8 +9,7 @@ export function voiceDelivery(text){
  return {mood:'warm',rate:.96,pitch:1};
 }
 export class StoryNarrator {
- constructor({audio,fetcher,deviceVoice,onUnavailable=()=>{},delay=(fn,ms)=>globalThis.setTimeout(fn,ms),clearDelay=id=>globalThis.clearTimeout(id)}={}){
-  this.deviceVoice=deviceVoice??new DeviceEnglishVoice();
+ constructor({audio,fetcher,onUnavailable=()=>{},delay=(fn,ms)=>globalThis.setTimeout(fn,ms),clearDelay=id=>globalThis.clearTimeout(id)}={}){
   this.audio=audio??(typeof Audio!=='undefined'?new Audio():null);this.fetcher=fetcher??globalThis.fetch?.bind(globalThis);
   this.delay=delay;this.clearDelay=clearDelay;this.onUnavailable=onUnavailable;this.serial=0;this.clips={};this.current=null;this.loaded=false;
   if(this.audio)this.audio.preload='auto';
@@ -41,7 +39,7 @@ export class StoryNarrator {
   this.audio.play()?.then(()=>{this.unlocked=true;}).catch(()=>{});
  }
  stop(){
-  ++this.serial;this.clearDelay(this.timer);this.deviceVoice.stop();this.current=null;
+  ++this.serial;this.clearDelay(this.timer);this.current=null;
   if(this.audio){this.audio.onended=this.audio.onerror=this.audio.onloadedmetadata=null;this.audio.pause();}
  }
  say(text,done){
@@ -52,18 +50,11 @@ export class StoryNarrator {
   const next=()=>{
    if(!live())return;this.clearDelay(this.timer);
    if(index>=parts.length){finish();return;}
-   const line=parts[index++],clip=this.clipFor(line);let settled=false,usingDevice=false;
+   const line=parts[index++],clip=this.clipFor(line);let settled=false;
    const advance=()=>{if(settled||!live())return;settled=true;this.clearDelay(this.timer);next();};
-   const fallback=()=>{
-    if(settled||!live()||usingDevice)return;usingDevice=true;this.clearDelay(this.timer);
-    if(this.audio){this.audio.onended=this.audio.onerror=this.audio.onloadedmetadata=null;this.audio.pause();}
-    const fail=()=>{if(settled||!live())return;settled=true;this.deviceVoice.stop();unavailable();};
-    this.timer=this.delay(fail,Math.max(15000,line.length*300));
-    if(!this.deviceVoice.say(line,advance,fail))fail();
-   };
-   const failed=()=>{if(settled||!live())return;fallback();};
-   if(!clip||!this.audio){fallback();return;}
-   this.audio.onended=()=>{if(!usingDevice)advance();};this.audio.onerror=failed;
+   const failed=()=>{if(settled||!live())return;settled=true;unavailable();};
+   if(!clip||!this.audio){failed();return;}
+   this.audio.onended=()=>{advance();};this.audio.onerror=failed;
    this.audio.onloadedmetadata=()=>{if(!live()||settled||!Number.isFinite(this.audio.duration)||this.audio.duration<=0)return;this.clearDelay(this.timer);this.timer=this.delay(failed,Math.max(10000,(this.audio.duration+4)*1000));};
    this.audio.src=new URL(clip.src,import.meta.url).href;this.timer=this.delay(failed,Math.max(10000,line.length*170));
    try{this.audio.play()?.then(()=>{this.unlocked=true;}).catch(failed);}catch{failed();}

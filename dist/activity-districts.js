@@ -9,7 +9,7 @@ export const DISTRICTS={
  comparison:{title:'Abby’s Toy Theatre',setting:'theatre',tint:0xeee0e9,accent:0xd1a4ba,school:true,roles:['dance','paint','read','deliver']},
  'mac-c9e229cf29d0c0d0':{title:'Rabbit’s Farm',setting:'farm',tint:0xe6edcb,accent:0xd4af72,cottages:true,roles:['water','deliver','sweep','read']},
  'mac-02e90911c657d5ac':{title:'Stationery Studio',setting:'art',tint:0xe7ebd9,accent:0x9bbfc7,school:true,roles:['paint','read','deliver','water']},
- 'mac-e5ffd6e65424dd64':{title:'Transportation Toy Parade',setting:'travel',tint:0xe3e8dc,accent:0x8ab9d6,traffic:true,roles:['deliver','sweep','read','water']},
+ 'mac-e5ffd6e65424dd64':{title:'Transportation Museum',setting:'travel',tint:0xe3e8dc,accent:0x8ab9d6,traffic:true,roles:['deliver','sweep','read','water']},
  'mac-4b9930fabacb03a0':{title:"What’s your name?",setting:'family',tint:0xe9e6d9,accent:0xd3b2be,school:true,roles:['read','paint','deliver','water']}
 };
 export const DEFAULT_DISTRICT={title:'Story Garden',setting:'garden',tint:0xe4edda,accent:0x96c6b4,school:true,roles:['water','read','deliver','paint']};

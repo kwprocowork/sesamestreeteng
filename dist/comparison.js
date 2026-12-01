@@ -1,7 +1,8 @@
 import * as THREE from './assets/three.module.js';
-import {PhonicsWorld} from './phonics-world.js?v=87a';
+import {PhonicsWorld} from './phonics-world.js?v=94';
 
 export const PARADES={
+ weight:{animals:['elephant','cat'],words:['heavy','light'],intro:'Watch the elephant lift the cat.',clue:'Who is light?',action:'Watch the magical lift',prop:'trunk'},
  speed:{animals:['turtle','rabbit'],words:['slow','fast'],prop:'drum',action:'Beat the drum',intro:'Beat the drum to start the toy race!',clue:'Watch how each toy moves.'},
  size:{animals:['mouse','elephant'],words:['small','big'],prop:'gate',action:'Open the parade doors',intro:'Open the little door and the big gate. Who fits through each one?',clue:'Look at the two doorways.'},
  height:{animals:['giraffe','penguin'],words:['tall','short'],prop:'curtain',action:'Lower the curtain',intro:'Who can peek over the theatre curtain? Lower it to see both friends!',clue:'Look from their feet up to their heads.'},
@@ -21,7 +22,7 @@ export function toy(name,kit){
  const {orb,rod}=kit,g=new THREE.Group();
  const oval=(c,x,y,z,w,h,d)=>orb(c,x,y,z,w,h,d,g);
  const eyes=(y,z,space)=>{for(const s of [-1,1]){oval(0x30343b,s*space,y,z,.041,.054,.031);oval(0xffffff,s*space-.013,y+.016,z+.025,.012,.013,.009);}};
- if(name==='elephant'){const elephant=PhonicsWorld.prototype.model.call({kit},name);elephant.scale.setScalar(1.33);g.add(elephant);return g;}
+ if(name==='cat'){return PhonicsWorld.prototype.model.call({kit},'cat');}if(name==='elephant'){const elephant=PhonicsWorld.prototype.model.call({kit},name);elephant.scale.setScalar(1.33);g.add(elephant);return g;}
  if(name==='snake'||name==='caterpillar'){
   const snake=name==='snake',count=snake?15:5,step=snake?.18:.16;
   for(let i=0;i<count;i++)oval(snake?0x39ac95:i%2?0xa3bc58:0xe3b85c,i*step,.22,Math.sin(i*.7)*.12,.22,.19,.20);

@@ -1,5 +1,5 @@
-// Temporary, user-authorized fallback. Mac-baked af_heart clips take priority.
-export const TEMPORARY_DEVICE_VOICE=true;
+// Retired compatibility adapter. af_heart-only narration does not import or call it.
+export const TEMPORARY_DEVICE_VOICE=false;
 export class DeviceEnglishVoice{
  constructor({engine=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance}={}){this.engine=engine;this.Utterance=Utterance;this.serial=0;}
  get available(){return TEMPORARY_DEVICE_VOICE&&!!this.engine&&!!this.Utterance;}

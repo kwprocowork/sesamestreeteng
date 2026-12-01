@@ -1,4 +1,4 @@
-import {SchoolTHREE as THREE} from './core.js?v=87a';
+import {SchoolTHREE as THREE} from './core.js?v=94';
 export function campusPath(start,end,walk){const size=2,key=(x,z)=>x+','+z,cell=v=>[Math.round(v.x/size),Math.round(v.z/size)],a=cell(start),b=cell(end),open=[a],from=new Map([[key(...a),null]]);let found=null;for(let h=0;h<open.length&&h<5500;h++){const [x,z]=open[h];if(Math.abs(x-b[0])+Math.abs(z-b[1])<=1){found=[x,z];break;}for(const [dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[x+dx,z+dz],k=key(...n);if(from.has(k)||n[0]<-31||n[0]>31||n[1]<-43||n[1]>11||!walk(n[0]*size,n[1]*size)||!walk((x+dx*.5)*size,(z+dz*.5)*size))continue;from.set(k,[x,z]);open.push(n);}}
  if(!found)return null;const out=[];for(let n=found;n;n=from.get(key(...n)))out.push(new THREE.Vector3(n[0]*size,0,n[1]*size));out.reverse();const last=out.at(-1);if(walk(end.x,end.z)&&Array.from({length:8},(_,i)=>last.clone().lerp(end,(i+1)/8)).every(p=>walk(p.x,p.z)))out.push(end.clone().setY(0));else return null;return out.slice(1);}
 

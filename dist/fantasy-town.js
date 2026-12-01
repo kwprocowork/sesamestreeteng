@@ -1,9 +1,9 @@
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial} from './schoolbus/core.js?v=87a';
-import {homeModel} from './home-models.js?v=87a';
-import {TERRAIN} from './town-terrain.js?v=87a';
-import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=87a';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial} from './schoolbus/core.js?v=94';
+import {homeModel} from './home-models.js?v=94';
+import {TERRAIN} from './town-terrain.js?v=94';
+import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=94';
 const BOX=new THREE.BoxGeometry(1,1,1),LEAF=new THREE.SphereGeometry(1,8,6),TRUNK=new THREE.CylinderGeometry(1,1,1,9),CONE=new THREE.ConeGeometry(1,1,10),MAT=new Map();
-export const CANAL={x:-8,half:5};
+export const CANAL={x:-4,half:2.5};
 export function townWaterBlocked(x,z,places,cachedLanes=null){if(Math.abs(x-CANAL.x)>=CANAL.half)return false;const lanes=cachedLanes||places.map(p=>p.lane);if(z>Math.max(...lanes)+5||z<Math.min(...lanes)-6)return false;return !lanes.some(lane=>Math.abs(z-lane)<4.65);}
 export const DISTRICT_PALETTES={ 'Friendship Harbour':0xf4d5a1,'Discovery Quarter':0x95d9d5,'Enchanted Gardens':0xdab4dc,'Adventure Heights':0xacd49d,'Storybook Village':0xb7bee8 };
 export function buildFantasyTown(world,places,g,{spine,loop}){

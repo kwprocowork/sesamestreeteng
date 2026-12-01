@@ -1,5 +1,5 @@
 // KW Schoolbus v223 source coordinates. Only one uniform transform fits the V69 play zone.
-export const PLAYMAT_PLACEMENT={x:0,y:.14,z:2.55,scale:2.1,propScale:1};
+export const PLAYMAT_PLACEMENT={x:0,y:.14,z:2.55,scale:1.68,propScale:1};
 export const PLAYMAT_REFERENCE={kitchen:[-1.7,0,-3.8],canopy:[1.65,0,-3.35],tower:[-2.7,0,-1.2],treehouse:[2.25,0,-.35],piano:[2.55,0,1.55],cars:[.74,.012,.12],lego:[1.25,.012,-1.95],fruit:[-2,0,-2.8],castle:[1.62,.012,-2.55]};
 export const HOME_ROUTINES={fridge:{x:-18.8,z:-7.6,yaw:Math.PI/2,approach:[-16.6,0,-7.6]},wash:{x:-18.74,z:-3.9,yaw:Math.PI/2,approach:[-16.6,0,-3.9]}};
 const t=PLAYMAT_PLACEMENT;

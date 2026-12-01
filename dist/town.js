@@ -1,18 +1,19 @@
-import {finishTown} from './schoolbus/environment-finish.js?v=87a';
-import {CHAPTER_INTROS} from './chapter-intros.js?v=87a';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=87a';
-import {placedHouseBlocks} from './home-goods.js?v=87a';
+import {buildCompactTown} from './compact-town.js?v=94';
+import {finishTown} from './schoolbus/environment-finish.js?v=94';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=94';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=94';
+import {placedHouseBlocks} from './home-goods.js?v=94';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=87a';
-export {ROOM} from './town-house.js?v=87a';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=87a';
-import {findWorldRoute} from './town-navigation.js?v=87a';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=94';
+export {ROOM} from './town-house.js?v=94';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=94';
+import {findWorldRoute} from './town-navigation.js?v=94';
 
 export const TOWN_NAME = 'Sesame Street Town';
-export const TOWN_LOOP = [-110,110];
-export const HOME = {id:'house',name:'My House',icon:'🏠',swatch:'#ffca60',x:28,z:68,lane:84,
-  doorZ:72.8,color:0xe85459,width:10,depth:8.8,district:'Friendship Harbour'};
+export const TOWN_LOOP = [-55,55];
+export const HOME = {id:'house',name:'My House',icon:'🏠',swatch:'#ffca60',x:14,z:34,lane:44,
+  doorZ:38.8,color:0xe85459,width:10,depth:8.8,district:'Friendship Harbour'};
 const districts = [
   ['ball','Discovery Playroom','🔴','#ff995d',-48,-8,0xef654f,'rotunda','Discovery Quarter'],
   ['letters','Letter Garden','🌼','#fadc6c',-76,-65,0x73ae67,'garden','Enchanted Gardens'],
@@ -32,7 +33,7 @@ const facilities = [
   ['wheel','Skywheel','🎡','#a6e9ff',24,-65,0x4b97bb,'wheel','Enchanted Gardens','Spin the Skywheel'],
   ['train','Rainbow Station','🚂','#ffd88c',-88,-123,0xdd7970,'station','Adventure Heights','Send off the train'],
 ];
-export const TOWN_SPINE = 10;
+export const TOWN_SPINE = 5;
 export const PLAY_LIMIT = 600000;
 export const TRAVEL_TIME = 3000;
 const dayFormat = new Intl.DateTimeFormat('en-CA',{
@@ -49,18 +50,18 @@ export function playBudget(record, now = Date.now()) {
 }
 export function townDestinations(lessons) {
   const fixed = [...districts,...facilities].map(([id,name,icon,swatch,x,z,color,style,district,action])=>{
-    const depth=style==='wheel'?7:9.4;
-    return {id,name,icon,swatch,x,z,color,style,district,action,width:13.8,depth,lane:z+16,doorZ:z+depth/2+.55};
+    x*=.5;z*=.5;const depth=style==='wheel'?7:9.4;
+    return {id,name,icon,swatch,x,z,color,style,district,action,width:13.8,depth,lane:z+10,doorZ:z+depth/2+.55};
   });
   const extras = Object.keys(lessons).filter(id=>id.startsWith('mac-') && !fixed.some(place=>place.id===id));
   return [HOME,...fixed.filter(place=>place.action||lessons[place.id]),...extras.map((id,index)=>{
-    const x = [-88,-55,-25,25,55,88][index%6], z = -180 - 36*Math.floor(index/6);
-    return {id,name:CHAPTER_INTROS[id]?.title||lessons[id].title,icon:'📚',swatch:'#e6b6f8',x,z,lane:z+16,doorZ:z+5.25,
+    const x = [-44,-27.5,-12.5,12.5,27.5,44][index%6], z = -90 - 18*Math.floor(index/6);
+    return {id,name:CHAPTER_INTROS[id]?.title||lessons[id].title,icon:'📚',swatch:'#e6b6f8',x,z,lane:z+10,doorZ:z+5.25,
       color:0xaf7ac6,style:'rowhouse',district:'Storybook Village',width:11,depth:9.4};
   })];
 }
 export function townBounds(places) {
-  return {left:-118,right:118,top:Math.min(-145,...places.map(p=>p.z-18)),bottom:104};
+  return {left:-59,right:59,top:Math.min(-72.5,...places.map(p=>p.z-9)),bottom:52};
 }
 export function routeTo(start, destination, fromHome = false) {
   const end = [destination.x,destination.doorZ];
@@ -115,8 +116,8 @@ export class TownWorld {
     const g=new THREE.Group();s.add(g);
     this.water=[];this.kites=[];this.blocks=[];
     this.facilityEffects=new Map();
-    this.bounds=townBounds(places);
-    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildFantasyTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});finishTown(this,places,g);
+    this.bounds=townBounds(places);this.cameraBounds=new THREE.Box3(new THREE.Vector3(this.bounds.left,0,this.bounds.top),new THREE.Vector3(this.bounds.right,8,this.bounds.bottom));
+    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildCompactTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});finishTown(this,places,g);
     this.blockGrid=new Map();for(const block of this.blocks){for(let x=Math.floor(block[0]/12);x<=Math.floor(block[1]/12);x++)for(let z=Math.floor(block[2]/12);z<=Math.floor(block[3]/12);z++){const key=x+','+z;if(!this.blockGrid.has(key))this.blockGrid.set(key,[]);this.blockGrid.get(key).push(block);}}
   }
   findRoute(start,destination){const key=start.join(',')+':'+destination.id+':'+destination.x+':'+destination.lane+':'+destination.doorZ;if(this.routeCache?.has(key))return this.routeCache.get(key);const route=mainRoadRoute(start,destination,this.places,this.bounds,(x,z)=>this.canWalk(x,z,'town'));if(this.routeCache){if(this.routeCache.size>=32)this.routeCache.delete(this.routeCache.keys().next().value);this.routeCache.set(key,route);}return route;}
@@ -172,7 +173,7 @@ export class TownWorld {
     this.batchStreet(this.route);
   }
   show(view,night=false) {
-    this.house.visible=view==='house';const ceiling=this.house.getObjectByName('house ceiling');if(ceiling)ceiling.visible=false; // Open cutaway keeps playmat and routines unobstructed.
+    this.house.visible=view==='house';const ceiling=this.house.getObjectByName('house ceiling');if(ceiling)ceiling.visible=true; // Camera remains inside the complete room shell.
 
     this.street.visible=view==='town';
     this.night.visible=night;

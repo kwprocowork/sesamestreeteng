@@ -1,6 +1,6 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=87a';
-import {poseToy} from './toy-play.js?v=87a';
+import {homeModel} from './home-models.js?v=94';
+import {poseToy} from './toy-play.js?v=94';
 export const CHAPTER_INTROS={
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
@@ -10,9 +10,9 @@ export const CHAPTER_INTROS={
  cat:{title:'Cat’s Hideaway',lines:['Cat has a very sneaky hiding place!','Look under, on and behind things. Can you find our playful friend?'],toy:'toy-duck',kind:'cat'},
  comparison:{title:'Abby’s Toy Theatre',lines:['The toy actors are waiting behind the curtain!','Start their show, discover how they move, and choose your favourite.'],toy:'toy-train',kind:'theatre'},
  'mac-c9e229cf29d0c0d0':{title:'Rabbit’s Farm',lines:['Little Rabbit has a very big gift for Grandma!','Grow it, carry it safely, and meet one surprise animal on the way.'],toy:'toy-bus',kind:'carrot'},
- 'mac-02e90911c657d5ac':{title:'Stationery Studio',lines:['Pip’s class is getting ready for show-and-tell.','Make a picture and play Clover’s sticker game.'],toy:'toy-bus',kind:'stationery'},
+ 'mac-02e90911c657d5ac':{title:'Stationery Club',lines:['Pip’s class is getting ready for show-and-tell.','Make a picture and play Clover’s sticker game.'],toy:'toy-bus',kind:'stationery'},
  'mac-4b9930fabacb03a0':{title:'What’s your name?',lines:['Milo and Pippa are waiting in the family gallery.','Say hello, take a smiling photo, and make a pretty frame.'],toy:'toy-blocks',kind:'family'},
- 'mac-e5ffd6e65424dd64':{title:'Transportation Toy Parade',lines:['The toy vehicles are ready for an adventure!','Help them travel by road, water and air, then choose your own ride.'],toy:'toy-rocket',kind:'travel'}
+ 'mac-e5ffd6e65424dd64':{title:'Transportation Museum',lines:['Welcome to our transportation museum.','Explore freely to learn more about transportation.'],toy:'toy-rocket',kind:'travel'}
 };
 export class ChapterIntro{
  constructor(scene,kit){this.kit=kit;this.root=new THREE.Group();this.root.visible=false;scene.add(this.root);this.active=false;}

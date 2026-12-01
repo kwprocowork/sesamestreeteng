@@ -5,9 +5,47 @@
   "source_commit": "e5bd31ec8b339b25d66dd5816a21dd517bd1ae87",
   "official_packs": [
     "https://kenney.nl/assets/furniture-kit",
-    "https://kenney.nl/assets/nature-kit"
+    "https://kenney.nl/assets/nature-kit",
+    "https://kenney.nl/assets/food-kit",
+    "https://kenney.nl/assets/cube-pets"
   ],
   "assets": [
+    {
+      "id": "animal-bee",
+      "sha256": "63c8415e2bb83852a5b2ab7abdfcf3453eb60488ccf96da58e5a28511bdcc0b1",
+      "bytes": 172972,
+      "triangles": 742,
+      "mesh_count": 7,
+      "external_references": 0,
+      "animations": 8,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified native node animation"
+    },
+    {
+      "id": "animal-bunny",
+      "sha256": "685d16dc62f51f06ad5cb295b5aecd6d98efb08b147be3db5967b64babbdb6d4",
+      "bytes": 140744,
+      "triangles": 575,
+      "mesh_count": 5,
+      "external_references": 0,
+      "animations": 8,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified native node animation"
+    },
+    {
+      "id": "animal-chick",
+      "sha256": "9986a882d8fff9feb345696af0009da4f9ae4693db0f40e2eb22ef57b0683f82",
+      "bytes": 134576,
+      "triangles": 490,
+      "mesh_count": 5,
+      "external_references": 0,
+      "animations": 8,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified native node animation"
+    },
     {
       "id": "books",
       "sha256": "b8dc56e5d29f6fc1f4727fccb1b9642627fee9942c48060a00034e98df02701c",
@@ -17,6 +55,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -28,6 +67,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -39,6 +79,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -50,6 +91,139 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-apple",
+      "sha256": "80617eb699d267f4bc377415aff8e5397de4184b88d43974501b11bc3b5f33a1",
+      "bytes": 25120,
+      "triangles": 136,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-banana",
+      "sha256": "0f2595f0bb6104efec928581180817a9b46a858f3b011d08e485c0b2c4691466",
+      "bytes": 23088,
+      "triangles": 104,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-bowl-cereal",
+      "sha256": "9b32feac99e01c3769f713ad492354cf18a3e6cc4a2256e280263ab045c4c64c",
+      "bytes": 23212,
+      "triangles": 120,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-bread",
+      "sha256": "f21bd08e3bf28bec12dce82278e32fbd0cbcd92c6afd54f8031a4d960ead70ab",
+      "bytes": 20204,
+      "triangles": 116,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-carrot",
+      "sha256": "6fe79d7fe695c035de72190b23269a151390025175479560f034bbed5e51465c",
+      "bytes": 27108,
+      "triangles": 148,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-carton",
+      "sha256": "46837f723ee6fcc6c8ec573094c75e3228b67c2c20cd8d3d385781e1f65ee947",
+      "bytes": 20096,
+      "triangles": 94,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-cookie",
+      "sha256": "cd82fd2b99abf81e417292121ba508df4e73fbb8509f03a98627ff13de9497ec",
+      "bytes": 18276,
+      "triangles": 68,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-cupcake",
+      "sha256": "084ea2ba2ad001f48f46ff36db4d729dab4ae025fd28393ff8ede551b2429f01",
+      "bytes": 33420,
+      "triangles": 204,
+      "mesh_count": 3,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-egg",
+      "sha256": "e790fdab4fb5c3c839192df32cc52bdaf4ed0435f3a41b2b19ddf7617dd548e9",
+      "bytes": 16784,
+      "triangles": 44,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-ice-cream",
+      "sha256": "b351b5251bdde91671746fdba645e9ae496c884b1aa9a716c57c6fe1e5dbb06e",
+      "bytes": 20844,
+      "triangles": 80,
+      "mesh_count": 2,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
+      "status": "verified static prop"
+    },
+    {
+      "id": "food-plate",
+      "sha256": "3181b14d2ee0fd67e3320097d56f8aad75caa94dab0fba828187445b1945245a",
+      "bytes": 19216,
+      "triangles": 140,
+      "mesh_count": 1,
+      "external_references": 0,
+      "animations": 0,
+      "skeletons": 0,
+      "palette_baked": true,
       "status": "verified static prop"
     },
     {
@@ -61,6 +235,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -72,6 +247,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -83,6 +259,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -94,6 +271,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -105,6 +283,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -116,6 +295,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -127,6 +307,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -138,6 +319,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -149,6 +331,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     },
     {
@@ -160,6 +343,7 @@
       "external_references": 0,
       "animations": 0,
       "skeletons": 0,
+      "palette_baked": false,
       "status": "verified static prop"
     }
   ]
