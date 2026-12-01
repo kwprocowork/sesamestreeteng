@@ -1,5 +1,5 @@
 import * as THREE from './assets/three.module.js';
-import { HOME_ITEM } from './home-goods.js?v=95';
+import { HOME_ITEM } from './home-goods.js?v=96';
 
 export function homeModel(id,{cube:box,cyl,orb}){
   const item=HOME_ITEM.get(id);
@@ -85,7 +85,7 @@ export function homeModel(id,{cube:box,cyl,orb}){
       const body=[c,0xa4d6aa,0x92c5e9][i];
       b(body,x,.23,0,count===1?.8:.39,.26,.33);
       b(cream,x-.03,.37,0,count===1?.63:.23,.15,.29);
-      for(const side of [-1,1])o(ink,x+side*(count===1?.26:.11),.095,.177,.069,.069,.036);
+      for(const side of [-1,1]){const wheel=o(ink,x+side*(count===1?.26:.11),.095,.177,.069,.069,.036);wheel.userData.blenderWheel=true;}
     }
   }else if(id==='toy-rocket'){
     o(c,0,.36,0,.21,.35,.17);

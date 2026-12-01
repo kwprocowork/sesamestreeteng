@@ -1,9 +1,9 @@
-import {motionEase} from './schoolbus/motion-curves.js?v=95';
+import {poseBlenderToy} from './schoolbus/blender-motion.js?v=96';
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=95';
-import {HOME_ITEM} from './home-goods.js?v=95';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=95';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=95';
+import {homeModel} from './home-models.js?v=96';
+import {HOME_ITEM} from './home-goods.js?v=96';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=96';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=96';
 export const MAT_SLOTS=[[-3.9,6.4],[-1.8,6.4],[.3,6.4],[2.4,6.4],[-3.9,4.2],[-1.8,4.2],[-3.9,2],[-1.8,2]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);
@@ -16,12 +16,8 @@ export function canPlaceMatItem(s,id,x,z,turn=0){if(!ownedToy(s,id)||!Number.isF
 export function placeMatToy(s,point=null){normalizeToyPlay(s);if(!s.carriedToy)return false;let p=point;if(!p){const candidates=MAT_SLOTS.map(([x,z])=>({x,z}));for(let z=MAT_WORLD.front-1;z>MAT_WORLD.back+1;z-=.8)for(let x=MAT_WORLD.left+1;x<MAT_WORLD.right-1;x+=.8)candidates.push({x,z});p=candidates.find(p=>canPlaceMatItem(s,s.carriedToy,p.x,p.z,s.carriedTurn));}if(!p||!canPlaceMatItem(s,s.carriedToy,p.x,p.z,s.carriedTurn))return false;const id=s.carriedToy;s.playmatToys.push(id);s.playmatPositions[id]={x:p.x,z:p.z,turn:s.carriedTurn};delete s.houseLayout?.[id];if(s.houseSheets===id)s.houseSheets=null;if(s.housePlush===id)s.housePlush=null;if(s.equippedItem===id)s.equippedItem=null;s.carriedToy=null;s.carriedTurn=0;return true;}
 export function putAwayToy(s,id){normalizeToyPlay(s);if(!ownedToy(s,id))return false;const at=s.playmatToys.indexOf(id);if(at>=0){s.playmatToys.splice(at,1);delete s.playmatPositions[id];}else if(s.carriedToy===id)s.carriedToy=null;else return false;return true;}
 export function purchasedModel(id,kit){const it=catalog.get(id);if(!it)return new THREE.Group();if(HOME_ITEM.has(id)){const g=homeModel(id,kit);if(it.kind==='sheet'){for(let i=0;i<3;i++)kit.cube(it.color?new THREE.Color(it.color).getHex():0xb6cbdc,0,.08+i*.09,0,1.1,.09,.8,g);}return g;}const dummy=new THREE.Group();dummy.userData.spec={name:'Elmo'};dummy.userData.arms=[];const accessory=attachAccessory(dummy,id);if(!accessory)return new THREE.Group();accessory.removeFromParent();accessory.position.set(0,0,0);const b=new THREE.Box3().setFromObject(accessory),c=b.getCenter(new THREE.Vector3());accessory.position.set(-c.x,-b.min.y,-c.z);const g=new THREE.Group();g.add(accessory);return g;}
-export function poseToy(model,id,u,reduced=false){u=motionEase(u);const wave=reduced?0:Math.sin(u*Math.PI),turn=reduced?0:Math.sin(u*Math.PI*2);model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1);
- if(id==='toy-train'||id==='toy-bus'){model.position.x=turn*1.15;model.rotation.y=turn*.18;}
- if(id==='toy-rocket'){model.position.y=wave*2;model.rotation.z=turn*.12;}
- if(id==='toy-blocks'){model.children.forEach((o,i)=>{o.userData.playBase??=o.position.clone();o.position.copy(o.userData.playBase);o.position.y+=wave*(i+1)*.15;o.rotation.z=turn*(i%2?.2:-.2);});}
- if(id==='toy-duck'){model.position.y=Math.abs(turn)*.35;model.rotation.z=turn*.18;model.rotation.y=turn*.35;}
- if(id==='toy-drum'){model.scale.y=1-Math.abs(turn)*.13;model.children.slice(-2).forEach((o,i)=>o.rotation.z=turn*(i?1:-1)*.6);}
+export function poseToy(model,id,u,reduced=false){
+ if(!poseBlenderToy(model,id,u,reduced)){model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1);}
 }
 export class ToyPlayWorld{
  constructor(house,kit){this.root=new THREE.Group();this.root.name='Owned playmat toys';house.add(this.root);this.kit=kit;this.toys=new Map();this.signature='';this.effect=null;this.carried=null;}

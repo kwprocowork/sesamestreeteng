@@ -1,5 +1,5 @@
 import * as THREE from './assets/three.module.js';
-import {PhonicsWorld} from './phonics-world.js?v=95';
+import {PhonicsWorld} from './phonics-world.js?v=96';
 
 export const PARADES={
  weight:{animals:['elephant','cat'],words:['heavy','light'],intro:'Watch the elephant lift the cat.',clue:'Who is light?',action:'Watch the magical lift',prop:'trunk'},

@@ -1,21 +1,21 @@
-import {addReferenceScenery} from './reference-scenery.js?v=95';
-import {episodeGround} from './episode-ground.js?v=95';
-import {campusFridge} from './campus-scenery.js?v=95';
-import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=95';
-import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=95';
-import {PORTRAITS} from '../family-gallery.js?v=95';
-import {createGalleryPerson} from '../gallery-people.js?v=95';
-import {createSchoolBicycle} from './bicycle.js?v=95';
-import {PhonicsWorld} from '../phonics-world.js?v=95';
-import {buildTownFacade} from '../town-architecture.js?v=95';
-import {campusBed} from './interior-furniture.js?v=95';
+import {addReferenceScenery} from './reference-scenery.js?v=96';
+import {episodeGround} from './episode-ground.js?v=96';
+import {campusFridge} from './campus-scenery.js?v=96';
+import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=96';
+import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=96';
+import {PORTRAITS} from '../family-gallery.js?v=96';
+import {createGalleryPerson} from '../gallery-people.js?v=96';
+import {createSchoolBicycle} from './bicycle.js?v=96';
+import {PhonicsWorld} from '../phonics-world.js?v=96';
+import {buildTownFacade} from '../town-architecture.js?v=96';
+import {campusBed} from './interior-furniture.js?v=96';
 // Invented supporting environments; factual story props and routes remain intact.
 // Architecture uses the inspected v223 bevel/material kit, ballet floor treatment,
 // source park furnishings and the existing Sesame furniture/toy meshes.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=95';
-import {parkKit} from './park-kit.js?v=95';
-import {homeModel} from '../home-models.js?v=95';
-import {createSchoolPlaymat} from './playmat.js?v=95';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=96';
+import {parkKit} from './park-kit.js?v=96';
+import {homeModel} from '../home-models.js?v=96';
+import {createSchoolPlaymat} from './playmat.js?v=96';
 export const PLACE_LINES={catHelp:'Let us look carefully. Where shall we look for our little cat?',babyHelp:'Baby needs our help. Look around and choose what to try.',welcome:'Make yourself at home! Explore the things around you. When you are ready, walk to your story friend.',guide:'Would you like to help? We can play together and practise our sentence.',ready:'Our adventure is ready. Choose something to try, or keep exploring.',books:'These books have pictures and stories. We can read together.',sofa:'This is a cosy place to sit and rest.',kitchen:'This is the kitchen. We prepare tasty food here.',table:'This is the dining table. We share our food here.',wash:'We wash our hands before we eat.',toys:'These toys are ready for play. Let us put them away afterwards.',flowers:'The flowers need sunshine and water. Watch them sway.',tree:'Trees give us shade. Listen to the birds.',pond:'The pond is a home for little animals. Look at the water.',music:'Music makes us move. Listen and dance along.',stage:'This is the stage. The performers are getting ready.',paint:'We use colours to make a picture. Look at the bright paint.',farm:'Vegetables grow in these beds. The farmer takes care of them.',travel:'People travel in different ways. Watch the wheels turn.',bicycle:'The bicycle has two wheels. I can pedal it.',family:'Families can look different. We help and care for each other.'};
 export const GALLERY_SCENERY_LINES=Object.fromEntries(Object.entries(PORTRAITS).map(([id,p])=>[id,p.pronoun+' is Milo’s '+p.role+'. '+p.description]));
 export const PLACE_KIND={wants:'house',ball:'adventure',cat:'hideaway',letters:'garden',phonics:'safari',body:'music',comparison:'theatre','mac-c9e229cf29d0c0d0':'farm','mac-02e90911c657d5ac':'studio','mac-e5ffd6e65424dd64':'transport','mac-4b9930fabacb03a0':'gallery'};

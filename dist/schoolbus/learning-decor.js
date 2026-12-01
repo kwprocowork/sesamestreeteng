@@ -1,6 +1,6 @@
 // Original room designs inspired by the private theatre/classroom/meadow references.
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=95';
-import {cc0Model} from './cc0-models.js?v=95';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=96';
+import {cc0Model} from './cc0-models.js?v=96';
 function box(p,c,x,y,z,w,h,d){const m=new T.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;}
 function star(p,x,y,z,r=.3){const shape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,rr=i%2?r*.44:r;i?shape.lineTo(Math.sin(a)*rr,Math.cos(a)*rr):shape.moveTo(0,r);}shape.closePath();const m=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}),schoolMaterial(0xf4cb69));m.position.set(x,y,z);p.add(m);return m;}
 export function decorateMagic(root,kit){const g=new T.Group();g.name='Abby’s moonlit storybook classroom';root.add(g);const landmarks=[],motions=[];

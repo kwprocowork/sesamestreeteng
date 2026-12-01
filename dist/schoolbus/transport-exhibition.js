@@ -1,7 +1,7 @@
-import {surfaceTexture} from '../environment.js?v=95';
-import {SchoolTHREE as T,schoolMaterial} from './core.js?v=95';
-import {parkKit} from './park-kit.js?v=95';
-import {episodePlan} from './episode-plan.js?v=95';
+import {surfaceTexture} from '../environment.js?v=96';
+import {SchoolTHREE as T,schoolMaterial} from './core.js?v=96';
+import {parkKit} from './park-kit.js?v=96';
+import {episodePlan} from './episode-plan.js?v=96';
 export const TRANSPORT_EXHIBIT_LINES=['Welcome to our transportation museum. Explore freely to learn more about transportation.','Four covered exhibits have sounds and clues. What could they be?'];
 export const TRANSPORT_STAFF=Array.from({length:4},(_,i)=>({name:i?'Exhibit guide':'Museum tour guide',job:'read',point:[0,0,-6],lines:TRANSPORT_EXHIBIT_LINES}));
 export function buildTransportExhibition(root,kit){

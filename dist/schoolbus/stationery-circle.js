@@ -1,6 +1,6 @@
-import {decorateStationery} from './learning-decor.js?v=95';
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=95';
-import {makeClassmate} from '../stationery.js?v=95';
+import {decorateStationery} from './learning-decor.js?v=96';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=96';
+import {makeClassmate} from '../stationery.js?v=96';
 export const CIRCLE_ID='mac-02e90911c657d5ac';
 export const SCHOOL_ITEMS=['rubber','pencil','crayon','ruler'];
 export const CIRCLE_LINES=['Three friends are sharing stationery in their classroom. Take turns with your pencil cases.','Choose one thing from your pencil case. Ask your friends if they have it.','Find the same thing in your pencil case and take it out.','Lovely sharing! Now it is the next friend’s turn.',...SCHOOL_ITEMS.flatMap(w=>['Do you have a '+w+'?','I have it. This is my '+w+'.','This is my '+w+'.','Look for the '+w+'.'])];

@@ -1,5 +1,5 @@
-import {wordPicture} from '../vocabulary.js?v=95';
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=95';
+import {wordPicture} from '../vocabulary.js?v=96';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=96';
 const DISTRACTORS=['cat','dog','egg','fish','goat','hat','kite','lion','moon','nest','orange','pig','sun','train','umbrella','van','whale','zebra'];
 export function gardenScatter(words,random=Math.random){
  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
