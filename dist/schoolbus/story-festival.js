@@ -1,18 +1,18 @@
-import {campusPath} from './campus-navigation.js?v=94';
-import {VISIT_LINES} from './activity-visit.js?v=94';
-import {SceneTour} from './scene-tour.js?v=94';
-import {animateActivityActor} from '../native-neighbours.js?v=94';
-import {tickLivingFacilities} from './living-facilities.js?v=94';
-import {createActivityDistrict} from './activity-district.js?v=94';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=94';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=94';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=94';
-import {createSchoolActor} from './actor.js?v=94';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=94';
-import {homeModel} from '../home-models.js?v=94';
-import {poseToy} from '../toy-play.js?v=94';
-import {ForegroundGuard} from './foreground-guard.js?v=94';
-import {ActivityCamera} from './activity-camera.js?v=94';
+import {campusPath} from './campus-navigation.js?v=95';
+import {VISIT_LINES} from './activity-visit.js?v=95';
+import {SceneTour} from './scene-tour.js?v=95';
+import {animateActivityActor} from '../native-neighbours.js?v=95';
+import {tickLivingFacilities} from './living-facilities.js?v=95';
+import {createActivityDistrict} from './activity-district.js?v=95';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=95';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=95';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=95';
+import {createSchoolActor} from './actor.js?v=95';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=95';
+import {homeModel} from '../home-models.js?v=95';
+import {poseToy} from '../toy-play.js?v=95';
+import {ForegroundGuard} from './foreground-guard.js?v=95';
+import {ActivityCamera} from './activity-camera.js?v=95';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.foreground=new ForegroundGuard();this.time=0;this.reaction=null;this.originals=[];this.hiddenRoots=[];}
  start(id,toy='toy-blocks'){

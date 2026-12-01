@@ -1,25 +1,26 @@
-import {scatterGarden} from './garden-scatter.js?v=94';
-import {magicLessons,pointBody,clearPoint} from './learning-revision.js?v=94';
-import {CIRCLE_ID,circleLessons,circleDummy} from './stationery-circle.js?v=94';
-import {MUSEUM_ID,museumLessons,museumExhibit,animateMuseum} from './transport-museum.js?v=94';
-import {createDestinationMarker} from './destination-marker.js?v=94';
-import {ActivityVisit} from './activity-visit.js?v=94';
-import {episodePlan} from './episode-plan.js?v=94';
-import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=94';
-import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=94';
-import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=94';
-import {STAGE_SECONDS} from './lesson-stages.js?v=94';
-import {campusBed} from './interior-furniture.js?v=94';
-import {PLACE_LINES} from './themed-places.js?v=94';
-import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=94';
-import {dressCampusStation,connectCampus} from './campus-scenery.js?v=94';
-import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=94';
-import {WantWorld,wantQuestion} from '../wants.js?v=94';
-import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=94';
-import {SchoolTHREE as THREE} from './core.js?v=94';
-import {parkKit} from './park-kit.js?v=94';
-import {PhonicsWorld} from '../phonics-world.js?v=94';
-import {homeModel} from '../home-models.js?v=94';
+import {motionEase} from './motion-curves.js?v=95';
+import {scatterGarden} from './garden-scatter.js?v=95';
+import {magicLessons,pointBody,clearPoint} from './learning-revision.js?v=95';
+import {CIRCLE_ID,circleLessons,circleDummy} from './stationery-circle.js?v=95';
+import {MUSEUM_ID,museumLessons,museumExhibit,animateMuseum} from './transport-museum.js?v=95';
+import {createDestinationMarker} from './destination-marker.js?v=95';
+import {ActivityVisit} from './activity-visit.js?v=95';
+import {episodePlan} from './episode-plan.js?v=95';
+import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=95';
+import {addSearchMotion,tickSearchMotion} from './search-motions.js?v=95';
+import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=95';
+import {STAGE_SECONDS} from './lesson-stages.js?v=95';
+import {campusBed} from './interior-furniture.js?v=95';
+import {PLACE_LINES} from './themed-places.js?v=95';
+import {missionLabel,missionSentence,missionQuestion} from '../body-world.js?v=95';
+import {dressCampusStation,connectCampus} from './campus-scenery.js?v=95';
+import {letterForWord,phonicsSpeakingTarget} from '../phonics.js?v=95';
+import {WantWorld,wantQuestion} from '../wants.js?v=95';
+import {createFamilyCharacter,setFamilyHappy} from '../playhouse-design.js?v=95';
+import {SchoolTHREE as THREE} from './core.js?v=95';
+import {parkKit} from './park-kit.js?v=95';
+import {PhonicsWorld} from '../phonics-world.js?v=95';
+import {homeModel} from '../home-models.js?v=95';
 export const CAMPUS_LINES={welcome:PLACE_LINES.welcome,near:'Walk a little closer, or tap a place to walk there together.',choose:'Follow four yellow spots. Watch, play, and try your sentence.',again:'You have already played here. You can explore another place.',turn:'Listen to your sentence. Then say it out loud. You can try or skip.',done:'Four lovely stages! Tell your grown-up one thing about your adventure.',home:'Your bicycle is back outside your house, ready for your next journey.'};
 export const CAMPUS_SUPPORTED=new Set([...STORY_STAGE_IDS,'ball','letters','phonics','body','comparison','cat','wants']);
 const POS=[[-19.2,-12],[19.2,-12],[-22.4,-36.8],[22.4,-36.8]];
@@ -58,7 +59,7 @@ const prop=new THREE.Group();g.add(prop);let model;
 
  chooseFood(s,word){s.model.removeFromParent();s.word=word;s.sentence=wantQuestion(word);s.model=WantWorld.prototype.makeFood.call({kit:this.kit},word);s.model.position.set(0,1.4,0);s.prop.add(s.model);s.home=s.model.position.clone();}
  start(index,player){const s=this.stations[index];if(!s||this.active||!this.available(s)||this.completed.has(index)||s.point.distanceTo(player.position)>4.6)return false;this.active=s;this.time=0;this.showResult=false;if(s.baby)s.baby.visible=true;if(this.guideBaby)this.guideBaby.visible=false;s.model.visible=s.kind!=='search'&&!s.empty;return true;}
- tick(dt,{paused=false,reduced=false,player}={}){if(paused||!this.active)return false;this.time+=dt;const s=this.active,u=Math.min(1,this.time/STAGE_SECONDS),wave=reduced?0:Math.sin(u*Math.PI);s.model.position.copy(s.home);tickSearchMotion(s,u,reduced);if(s.kind==='demonstrate')pointBody(s,u,this.kit,this.showResult);else if(s.kind==='museum')animateMuseum(s.model,u,{reduced,result:this.showResult});else if(s.kind==='contrast')tickComparisonStage(s.model,u,reduced);else if(s.kind==='story')tickStoryProp(s.model,u,{result:this.showResult,reduced});else if(s.kind==='food'){s.model.position.x=u*1.3;s.model.position.y+=wave*.5;if(this.showResult&&u>.7){setFamilyHappy(s.baby,s.word==='milk');s.baby.rotation.y=s.word==='milk'?0:Math.sin(u*20)*.2;}}else if(s.kind==='launch')s.model.position.y+=wave*4;else if(s.kind==='ride')s.model.position.z+=Math.sin(u*Math.PI*2)*2;else if(s.kind==='build')s.model.scale.y=2.5+wave;else if(s.kind==='search'){if(this.id==='cat'&&this.showResult&&!s.empty){s.model.position.z+=Math.sin(u*Math.PI)*.6;s.model.rotation.y=Math.sin(u*Math.PI)*.3;}else if(!this.showResult)s.model.position.y+=wave*.12;}else if(s.kind==='reveal'){s.model.rotation.y=u*Math.PI*2;s.model.position.y+=wave*.7;}else if(s.kind==='dance'){s.model.userData.arms?.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.5+wave));s.model.userData.legs?.forEach((a,i)=>a.rotation.x=(i?1:-1)*Math.sin(u*Math.PI*4)*.3);if(!reduced)s.model.position.y=Math.abs(Math.sin(u*Math.PI*3))*.2;}
+ tick(dt,{paused=false,reduced=false,player}={}){if(paused||!this.active)return false;this.time+=dt;const s=this.active,u=motionEase(Math.min(1,this.time/STAGE_SECONDS)),wave=reduced?0:Math.sin(u*Math.PI);s.model.position.copy(s.home);tickSearchMotion(s,u,reduced);if(s.kind==='demonstrate')pointBody(s,u,this.kit,this.showResult);else if(s.kind==='museum')animateMuseum(s.model,u,{reduced,result:this.showResult});else if(s.kind==='contrast')tickComparisonStage(s.model,u,reduced);else if(s.kind==='story')tickStoryProp(s.model,u,{result:this.showResult,reduced});else if(s.kind==='food'){s.model.position.x=u*1.3;s.model.position.y+=wave*.5;if(this.showResult&&u>.7){setFamilyHappy(s.baby,s.word==='milk');s.baby.rotation.y=s.word==='milk'?0:Math.sin(u*20)*.2;}}else if(s.kind==='launch')s.model.position.y+=wave*4;else if(s.kind==='ride')s.model.position.z+=Math.sin(u*Math.PI*2)*2;else if(s.kind==='build')s.model.scale.y=2.5+wave;else if(s.kind==='search'){if(this.id==='cat'&&this.showResult&&!s.empty){s.model.position.z+=Math.sin(u*Math.PI)*.6;s.model.rotation.y=Math.sin(u*Math.PI)*.3;}else if(!this.showResult)s.model.position.y+=wave*.12;}else if(s.kind==='reveal'){s.model.rotation.y=u*Math.PI*2;s.model.position.y+=wave*.7;}else if(s.kind==='dance'){s.model.userData.arms?.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.5+wave));s.model.userData.legs?.forEach((a,i)=>a.rotation.x=(i?1:-1)*Math.sin(u*Math.PI*4)*.3);if(!reduced)s.model.position.y=Math.abs(Math.sin(u*Math.PI*3))*.2;}
  for(const m of s.model.campusMotions||[]){if(m.blades)m.blades.rotation.z=reduced?0:Math.sin(u*Math.PI*8)*.3;if(m.shovel)m.shovel.rotation.z=reduced?0:Math.sin(u*Math.PI*6)*.4;if(m.fin)m.fin.rotation.z=reduced?0:Math.sin(u*Math.PI*6)*.2;if(m.door)m.door.rotation.y=reduced?-1:-Math.sin(u*Math.PI)*1.5;}if(player&&!reduced&&s.kind==='dance'){player.userData.arms?.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.5+wave));player.position.y=Math.abs(Math.sin(u*Math.PI*3))*.1;}return this.time>=STAGE_SECONDS;}
  finish(){if(!this.active)return;const s=this.active;if(s.kind==='demonstrate')clearPoint(s.model);this.completed.add(s.index);if(this.id==='cat'&&!s.empty)this.catFound=true;s.ring.material.color.setHex(0x81be78);s.model.position.copy(s.home);s.model.rotation.y=0;this.showResult=false;if(s.baby)s.baby.visible=false;if(this.guideBaby)this.guideBaby.visible=true;this.active=null;if(this.id==='comparison')this.stations.forEach((s,i)=>s.g.visible=i===this.completed.size);}
  focus(){const s=this.active||this.foodSelecting||this.pending;return s?{key:'campus-'+s.index,point:(this.foodSelecting&&s.g.campusFridge?s.g.campusFridge:s.model).getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,this.foodSelecting?1.5:s.kind==='dance'?1.4:.4,0)),approach:s.point,width:this.id==='cat'?3.3:5,height:3.5,force:true,hold:true,avoidObjects:this.cast?.filter(e=>e.g.visible).map(e=>e.g)||[],subjects:[s.model,...(this.cast?.filter(e=>e.g.visible&&e.lessonStation===s.index&&e.pos.distanceTo(s.point)<9).map(e=>e.g)||[]),...(this.foodSelecting&&s.g.campusFridge?[s.g.campusFridge]:[])]}:null;}
@@ -73,4 +74,4 @@ export function campusBasket(kit){const g=new THREE.Group();kit.cyl(0xc99e62,0,.
 
 export function campusWordModel(word,kit,id){if(id==='letters'&&kit.wordModel){const model=kit.wordModel(word);if(model)return model;}const g=new THREE.Group(),{orb,rod}=kit;if(word==='apple'){orb(0xdd3a36,-.15,.4,0,.34,.4,.34,g);orb(0xe74c36,.15,.4,0,.34,.4,.34,g);rod(0x795c34,[0,.7,0],[.06,1,0],.045,g);orb(0x689b58,.2,.9,0,.23,.08,.1,g).rotation.z=.35;return g;}if(word==='butterfly'){orb(0x455f72,0,.7,0,.075,.36,.075,g);for(const side of[-1,1]){const wing=new THREE.Group();wing.position.set(0,.7,0);orb(side<0?0x7ebbc5:0xc39ed5,side*.28,.12,0,.32,.37,.06,wing);orb(side<0?0xe1b3cf:0x96c8c7,side*.24,-.22,0,.26,.25,.06,wing);orb(0xf2d69c,side*.3,.15,.065,.1,.12,.02,wing);g.add(wing);rod(0x455f72,[0,1,0],[side*.14,1.22,0],.018,g);}return g;}const motions=[],model=PhonicsWorld.prototype.model.call({kit,animations:motions},word);if(id==='cat'&&word==='cat'){model.traverse(o=>{if(o.isMesh&&o.material.color?.getHex()===0xd3a37e)o.material.color.set(0xe8a442);});for(let i=0;i<4;i++)kit.cube(0xb7762d,0,.78,-.35+i*.20,.53,.035,.065,model);}model.campusMotions=motions;return model;}
 
-export {campusPath} from './campus-navigation.js?v=94';
+export {campusPath} from './campus-navigation.js?v=95';

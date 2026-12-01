@@ -1,4 +1,4 @@
-import {LivingEnvironment} from './environment.js?v=94';
+import {LivingEnvironment} from './environment.js?v=95';
 import * as THREE from './assets/three.module.js';
 import {shuffled} from './learning.js';
 // Palette, silhouette, clothes and accessories follow the family's supplied photo references.
