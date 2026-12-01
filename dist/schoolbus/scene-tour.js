@@ -1,6 +1,6 @@
-import {motionEase} from './motion-curves.js?v=96';
-import {refreshSkinnedBounds} from './actor-bounds.js?v=96';
-import {SchoolTHREE as THREE} from './core.js?v=96';
+import {motionEase} from './motion-curves.js?v=97';
+import {refreshSkinnedBounds} from './actor-bounds.js?v=97';
+import {SchoolTHREE as THREE} from './core.js?v=97';
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 export function contentBounds(roots,fallback){const box=new THREE.Box3();for(const root of roots.filter(Boolean)){refreshSkinnedBounds(root);root.traverse(o=>{if(!o.isMesh||!visible(o))return;const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(s.y<.35&&o.name!=='Story pond'||Math.max(s.x,s.z)>90)return;box.union(b);});}return box.isEmpty()?fallback.clone():box;}
 // Port of v223 SUNTOUR_U / sunTour: six authored landmark shots, timed smoothstep

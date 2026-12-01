@@ -1,4 +1,4 @@
-import {BLENDER_MOTION} from './blender-motion-data.js?v=96';
+import {BLENDER_MOTION} from './blender-motion-data.js?v=97';
 // Blender evaluates the Bezier curves on the Mac. The browser only interpolates
 // compact baked samples, without a runtime service, video or model download.
 const states=new WeakMap();

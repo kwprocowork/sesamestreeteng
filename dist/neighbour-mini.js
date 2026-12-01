@@ -1,7 +1,7 @@
-import {actorBounds} from './schoolbus/actor-bounds.js?v=96';
+import {actorBounds} from './schoolbus/actor-bounds.js?v=97';
 import * as THREE from './assets/three.module.js';
-import {PhonicsWorld} from './phonics-world.js?v=96';
-import {schoolBox,schoolMaterial} from './schoolbus/core.js?v=96';
+import {PhonicsWorld} from './phonics-world.js?v=97';
+import {schoolBox,schoolMaterial} from './schoolbus/core.js?v=97';
 export const MINI_LINES={retry:'Have another look. We can try together.',done:'Thank you! You helped our neighbour. You earned a bonus sticker.',join:'Would you like a turn? Raise your hand, and come and join me.',play:'Your turn! Use your finger to play with the real objects.',demo:'Watch me first. Then it will be your turn.'};
 export const MINI_TASKS={
  letters:{title:'Letter helpers',instruction:'Look at the object. Drag its starting letter onto it.',model:'Apple begins with A.',kind:'drag'},
