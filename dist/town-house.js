@@ -1,7 +1,7 @@
-import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=99';
-import {detailTexture} from './graphics.js?v=99';
-import {HOME_ITEM,slotById} from './home-goods.js?v=99';
-import {homeModel} from './home-models.js?v=99';
+import {PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=102';
+import {detailTexture} from './graphics.js?v=102';
+import {HOME_ITEM,slotById} from './home-goods.js?v=102';
+import {homeModel} from './home-models.js?v=102';
 import * as THREE from './assets/three.module.js';
 
 const SHELL={left:-19.65,right:19.65,back:-13.42,front:14.88,ceiling:10.75};

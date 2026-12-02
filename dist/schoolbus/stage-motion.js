@@ -1,4 +1,4 @@
-import {STAGE_MOTION} from './stage-motion-data.js?v=99';
+import {STAGE_MOTION} from './stage-motion-data.js?v=102';
 export function stageBeat(name,u){const a=STAGE_MOTION.curves[name];if(!a)throw Error('Unknown choreography: '+name);const t=Math.max(0,Math.min(1,Number.isFinite(u)?u:0))*(a.length-1),i=Math.floor(t),j=Math.min(i+1,a.length-1);return a[i]+(a[j]-a[i])*(t-i);}
 const remembered=new WeakMap();
 export function rememberStagePose(g){if(!remembered.has(g))remembered.set(g,{position:g.position.clone(),rotation:g.rotation.clone(),scale:g.scale.clone()});return remembered.get(g);}

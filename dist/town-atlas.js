@@ -1,4 +1,4 @@
-import {CANAL,DISTRICT_PALETTES} from './fantasy-town.js?v=99';
+import {CANAL,DISTRICT_PALETTES} from './fantasy-town.js?v=102';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function atlasProject(bounds,x,z){return [50+700*(x-bounds.left)/(bounds.right-bounds.left),52+680*(z-bounds.top)/(bounds.bottom-bounds.top)];}
 export function atlasSVG(places,bounds,here,selection=null,route=[]){const project=(x,z)=>atlasProject(bounds,x,z),point=(x,z)=>project(x,z).join(','),lanes=[...new Set(places.map(p=>p.lane))];const parks='';const riverX=project(CANAL.x,0)[0],riverW=700*(CANAL.half*2)/(bounds.right-bounds.left);

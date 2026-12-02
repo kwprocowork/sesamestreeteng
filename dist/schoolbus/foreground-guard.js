@@ -1,6 +1,6 @@
 // Exact visible-triangle checks for town conversations/mini games. Large batched
 // facades cannot be handled by a single world-wide bounding rectangle.
-import {SchoolTHREE as T} from './core.js?v=99';
+import {SchoolTHREE as T} from './core.js?v=102';
 const visible=o=>{for(let n=o;n;n=n.parent)if(!n.visible)return false;return true;};
 const inside=(o,root)=>{for(let n=o;n;n=n.parent)if(n===root)return true;return false;};
 const actor=o=>{for(let n=o;n;n=n.parent)if(n.userData.spec||n.userData.arms||n.userData.neighbour!==undefined)return true;return false;};

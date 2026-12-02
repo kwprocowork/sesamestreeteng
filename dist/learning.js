@@ -17,7 +17,7 @@ export function createVocabularyRound(random=Math.random){
 
 LESSONS.body={id:'body',number:'04',type:'story',title:'Ready for the Body Boogie?',setting:'The park stage',targets:['head','nose','hand','foot'],minutes:3};
 
-LESSONS.phonics={id:'phonics',number:'05',type:'story',title:'Sound Safari Parade',setting:'The parade park',targets:['Two letters','Initial sounds','Four word missions'],minutes:3};
+LESSONS.phonics={id:'phonics',number:'05',type:'story',title:'Sound Safari: Letter Lookout',setting:'The Letter Lookout',targets:['A and B','Four picture matches','Show and tell'],minutes:3};
 
 LESSONS.cat={id:'cat',number:'06',type:'story',title:'Can you see the cat?',setting:'The hide-and-seek house',targets:['cat','bed','chair','basket','under','on','in'],minutes:3};
 

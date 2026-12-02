@@ -1,9 +1,9 @@
-import {poseBlenderToy} from './schoolbus/blender-motion.js?v=99';
+import {poseBlenderToy} from './schoolbus/blender-motion.js?v=102';
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=99';
-import {HOME_ITEM} from './home-goods.js?v=99';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=99';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=99';
+import {homeModel} from './home-models.js?v=102';
+import {HOME_ITEM} from './home-goods.js?v=102';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=102';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=102';
 export const MAT_SLOTS=[[-3.9,6.4],[-1.8,6.4],[.3,6.4],[2.4,6.4],[-3.9,4.2],[-1.8,4.2],[-3.9,2],[-1.8,2]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);

@@ -1,5 +1,5 @@
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=99';
-import {stageBeat} from './stage-motion.js?v=99';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=102';
+import {stageBeat} from './stage-motion.js?v=102';
 export const PERFORMANCE_THEMES={ball:'stars',letters:'petals',phonics:'sound',body:'music',wants:'hearts',cat:'paws',comparison:'magic','mac-c9e229cf29d0c0d0':'leaves','mac-02e90911c657d5ac':'ink','mac-e5ffd6e65424dd64':'travel','mac-4b9930fabacb03a0':'photo'};
 const cache=new Map();
 function shape(kind){if(cache.has(kind))return cache.get(kind);let g;
