@@ -1,14 +1,14 @@
-import {buildCompactTown} from './compact-town.js?v=102';
-import {finishTown} from './schoolbus/environment-finish.js?v=102';
-import {CHAPTER_INTROS} from './chapter-intros.js?v=102';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=102';
-import {placedHouseBlocks} from './home-goods.js?v=102';
+import {buildCompactTown} from './compact-town.js?v=103';
+import {finishTown} from './schoolbus/environment-finish.js?v=103';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=103';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=103';
+import {placedHouseBlocks} from './home-goods.js?v=103';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=102';
-export {ROOM} from './town-house.js?v=102';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=102';
-import {findWorldRoute} from './town-navigation.js?v=102';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=103';
+export {ROOM} from './town-house.js?v=103';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=103';
+import {findWorldRoute} from './town-navigation.js?v=103';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-55,55];

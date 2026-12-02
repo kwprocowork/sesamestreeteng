@@ -1,10 +1,10 @@
 // OpenArt-assisted composition, rebuilt as real Schoolbus-style game meshes.
 // The private concept image is a design reference, never a flat gameplay backdrop.
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=102';
-import {cc0Model} from './cc0-models.js?v=102';
-import {makeClassmate} from '../stationery.js?v=102';
-import {parkKit} from './park-kit.js?v=102';
-import {finishGround} from './ground-materials.js?v=102';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=103';
+import {cc0Model} from './cc0-models.js?v=103';
+import {makeClassmate} from '../stationery.js?v=103';
+import {parkKit} from './park-kit.js?v=103';
+import {finishGround} from './ground-materials.js?v=103';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 function box(p,c,x,y,z,w,h,d){const m=new T.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;}
 function cylinder(p,c,r,h,x,y,z){const m=new T.Mesh(new T.CylinderGeometry(r,r,h,32),schoolMaterial(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;}

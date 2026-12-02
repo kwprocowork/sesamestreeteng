@@ -182,3 +182,7 @@ Use the Mac-baked `stage-motion` controls for anticipation, reveal, travel, reac
 
 ## Safari Letter Lookout reconstruction — December 2026
 The phonics identity now uses a dedicated A/B lookout: ten active seconds of three-friend dialogue, then four picture-to-word drawn matches (apple, ant, ball, butterfly), then one chosen held picture and parent-accepted show-and-tell. This supersedes its old four walking missions/campus. Preserve optional explicit pronunciation help, no answer autoplay, af_heart recordings, rewards and saved legacy sound settings. Touch tap-pair and keyboard alternatives remain; errors retry without penalties. The self-contained world restores scene visibility/actors/FOV on exit. Activity automatic camera transitions follow a bounded spherical arc; manual orbit remains authoritative. Foreground lookout foliage clears only the view, never actors or the held picture.
+
+
+## Boogie Bandstand — red-arrow teaching cue
+Use a camera-facing red arrow with a pale outline, its tip anchored to the actual selected anatomical zone. Keep both of Bert/Ernie's original arms visible; do not construct surrogate pointing fingers/limbs or cover the target with a yellow sphere. Reuse one arrow per teacher and hide it on finish/cancel. Left/right belongs to the character. The shared warm timber stage uses pastel tubular arches, musical sculptures, speakers, warm bulbs and flush piano-key inlays; keep approaches clear. Preserve four turns, sentence practice, af_heart, manual camera priority, final parent acceptance and saves.

@@ -1,20 +1,20 @@
-import {ContextEffects} from './context-effects.js?v=102';
-import {tickGardenMotion} from './garden-design.js?v=102';
-import {poseBlenderResponse} from './blender-motion.js?v=102';
-import {campusPath} from './campus-navigation.js?v=102';
-import {VISIT_LINES} from './activity-visit.js?v=102';
-import {SceneTour} from './scene-tour.js?v=102';
-import {animateActivityActor} from '../native-neighbours.js?v=102';
-import {tickLivingFacilities} from './living-facilities.js?v=102';
-import {createActivityDistrict} from './activity-district.js?v=102';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=102';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=102';
-import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=102';
-import {createSchoolActor} from './actor.js?v=102';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=102';
-import {homeModel} from '../home-models.js?v=102';
-import {ForegroundGuard} from './foreground-guard.js?v=102';
-import {ActivityCamera} from './activity-camera.js?v=102';
+import {ContextEffects} from './context-effects.js?v=103';
+import {tickGardenMotion} from './garden-design.js?v=103';
+import {poseBlenderResponse} from './blender-motion.js?v=103';
+import {campusPath} from './campus-navigation.js?v=103';
+import {VISIT_LINES} from './activity-visit.js?v=103';
+import {SceneTour} from './scene-tour.js?v=103';
+import {animateActivityActor} from '../native-neighbours.js?v=103';
+import {tickLivingFacilities} from './living-facilities.js?v=103';
+import {createActivityDistrict} from './activity-district.js?v=103';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=103';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=103';
+import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=103';
+import {createSchoolActor} from './actor.js?v=103';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=103';
+import {homeModel} from '../home-models.js?v=103';
+import {ForegroundGuard} from './foreground-guard.js?v=103';
+import {ActivityCamera} from './activity-camera.js?v=103';
 export class StoryFestival{
  constructor(scene,kit){this.scene=scene;this.kit=kit;this.root=new THREE.Group();this.root.name='Schoolbus story district';this.root.visible=false;scene.add(this.root);this.effects=new ContextEffects(this.root);this.cache=new Map();this.castFactory=createSchoolActor(scene);this.guard=new ActivityCamera();this.foreground=new ForegroundGuard();this.time=0;this.reaction=null;this.originals=[];this.hiddenRoots=[];}
  start(id,toy='toy-blocks'){

@@ -1,21 +1,22 @@
-import {addReferenceScenery} from './reference-scenery.js?v=102';
-import {episodeGround} from './episode-ground.js?v=102';
-import {campusFridge} from './campus-scenery.js?v=102';
-import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=102';
-import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=102';
-import {PORTRAITS} from '../family-gallery.js?v=102';
-import {createGalleryPerson} from '../gallery-people.js?v=102';
-import {createSchoolBicycle} from './bicycle.js?v=102';
-import {PhonicsWorld} from '../phonics-world.js?v=102';
-import {buildTownFacade} from '../town-architecture.js?v=102';
-import {campusBed} from './interior-furniture.js?v=102';
+import {decorateBandstand} from './bandstand-design.js?v=103';
+import {addReferenceScenery} from './reference-scenery.js?v=103';
+import {episodeGround} from './episode-ground.js?v=103';
+import {campusFridge} from './campus-scenery.js?v=103';
+import {episodePlan,EPISODE_SCALE} from './episode-plan.js?v=103';
+import {RabbitDeliveryWorld} from '../rabbit-delivery.js?v=103';
+import {PORTRAITS} from '../family-gallery.js?v=103';
+import {createGalleryPerson} from '../gallery-people.js?v=103';
+import {createSchoolBicycle} from './bicycle.js?v=103';
+import {PhonicsWorld} from '../phonics-world.js?v=103';
+import {buildTownFacade} from '../town-architecture.js?v=103';
+import {campusBed} from './interior-furniture.js?v=103';
 // Invented supporting environments; factual story props and routes remain intact.
 // Architecture uses the inspected v223 bevel/material kit, ballet floor treatment,
 // source park furnishings and the existing Sesame furniture/toy meshes.
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=102';
-import {parkKit} from './park-kit.js?v=102';
-import {homeModel} from '../home-models.js?v=102';
-import {createSchoolPlaymat} from './playmat.js?v=102';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=103';
+import {parkKit} from './park-kit.js?v=103';
+import {homeModel} from '../home-models.js?v=103';
+import {createSchoolPlaymat} from './playmat.js?v=103';
 export const PLACE_LINES={catHelp:'Let us look carefully. Where shall we look for our little cat?',babyHelp:'Baby needs our help. Look around and choose what to try.',welcome:'Make yourself at home! Explore the things around you. When you are ready, walk to your story friend.',guide:'Would you like to help? We can play together and practise our sentence.',ready:'Our adventure is ready. Choose something to try, or keep exploring.',books:'These books have pictures and stories. We can read together.',sofa:'This is a cosy place to sit and rest.',kitchen:'This is the kitchen. We prepare tasty food here.',table:'This is the dining table. We share our food here.',wash:'We wash our hands before we eat.',toys:'These toys are ready for play. Let us put them away afterwards.',flowers:'The flowers need sunshine and water. Watch them sway.',tree:'Trees give us shade. Listen to the birds.',pond:'The pond is a home for little animals. Look at the water.',music:'Music makes us move. Listen and dance along.',stage:'This is the stage. The performers are getting ready.',paint:'We use colours to make a picture. Look at the bright paint.',farm:'Vegetables grow in these beds. The farmer takes care of them.',travel:'People travel in different ways. Watch the wheels turn.',bicycle:'The bicycle has two wheels. I can pedal it.',family:'Families can look different. We help and care for each other.'};
 export const GALLERY_SCENERY_LINES=Object.fromEntries(Object.entries(PORTRAITS).map(([id,p])=>[id,p.pronoun+' is Milo’s '+p.role+'. '+p.description]));
 export const PLACE_KIND={wants:'house',ball:'adventure',cat:'hideaway',letters:'garden',phonics:'safari',body:'music',comparison:'theatre','mac-c9e229cf29d0c0d0':'farm','mac-02e90911c657d5ac':'studio','mac-e5ffd6e65424dd64':'transport','mac-4b9930fabacb03a0':'gallery'};
@@ -80,7 +81,7 @@ export function buildThemedPlace(root,id,kit,profile){
    const pond=new T.Mesh(new T.CircleGeometry(3.6,48),M(0x9bd5df,{roughness:.2}));pond.rotation.x=-Math.PI/2;pond.position.set(0,.01,-21);root.add(pond);poi('Wildlife pond',pond,'pond',0,-16);motions.push({g:pond,kind:'water'});
    for(const [i,word]of['elephant','bear','goose'].entries()){const a=PhonicsWorld.prototype.model.call({kit,animations:[]},word);a.position.set([-18,0,18][i],0,-33);a.scale.setScalar(1.3);root.add(a);poi('Animal habitat',a,'tree',a.position.x,-29);motions.push({g:a,kind:'animal',home:a.position.clone()});}
   }else if(kind==='music'){
-   const deck=k.box(34,.2,17,0,-.04,-24,0xdcc7ae);deck.name='Shared bandstand performance deck';deck.material.map=placeTexture('wood',34,17);deck.material.color.set(0xd2ccbf);const piano=ref('piano',0,-31,2);poi('Bandstand piano',piano,'music',0,-27);for(const x of[-18,18])item('toy-drum','Rhythm instruments',x,-18,'music',2);for(const x of[-17,17])k.box(.2,5,.2,x,2.5,-33,0xbda580);k.box(w-10,.25,4,0,5,-33,0xe5c9df);for(let i=0;i<16;i++)k.box(.5,.02,.12,-14+i*1.8,.01,-12,0xe7c5c7);
+   const deck=k.box(34,.2,26,0,-.04,-22,0xe6cfac);deck.name='Shared bandstand performance deck';deck.material.map=placeTexture('wood',34,26);deck.material.color.set(0xfff1dc);const piano=ref('piano',0,-31,2);poi('Bandstand piano',piano,'music',0,-27);for(const x of[-18,18])item('toy-drum','Rhythm instruments',x,-18,'music',2);for(const x of[-17,17])k.box(.2,5,.2,x,2.5,-33,0xbda580);k.box(w-10,.25,4,0,5,-33,0xe5c9df);for(let i=0;i<16;i++)k.box(.5,.02,.12,-14+i*1.8,.01,-12,0xe7c5c7);decorateBandstand(root);
   }
  }
  if(kind==='gallery')Object.keys(PORTRAITS).forEach((pid,i)=>{const person=createGalleryPerson(kit,root,pid),x=[-19,-6,6,19][i%4],z=i<4?-32:4;person.position.set(x,0,z);poi('Meet Milo’s '+PORTRAITS[pid].role,person,GALLERY_SCENERY_LINES[pid],x,z+2.5);});

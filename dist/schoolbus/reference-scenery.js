@@ -1,10 +1,10 @@
-import {cc0Model,cc0Motion} from './cc0-models.js?v=102';
+import {cc0Model,cc0Motion} from './cc0-models.js?v=103';
 // Original procedural scenery inspired by privately reviewed reference motifs.
 // No reference photographs, stock textures, watermarks or OCR are published.
-import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=102';
-import {parkKit} from './park-kit.js?v=102';
-import {createSchoolPlaymat} from './playmat.js?v=102';
-import {buildTownFacade} from '../town-architecture.js?v=102';
+import {SchoolTHREE as T,schoolMaterial as M,schoolBox} from './core.js?v=103';
+import {parkKit} from './park-kit.js?v=103';
+import {createSchoolPlaymat} from './playmat.js?v=103';
+import {buildTownFacade} from '../town-architecture.js?v=103';
 export const REFERENCE_THEMES={ball:{name:'Starlight Adventure Playground',refs:[1,2,12],sky:0xc9dce5},cat:{name:'Cosy Country Cottage',refs:[12,13]},wants:{name:'Sunny Family Playhouse',refs:[14,12]},letters:{name:'Secret Apple Orchard',refs:[16]},phonics:{name:'Woodland River Camp',refs:[6,15]},body:{name:'Rainbow Music Festival',refs:[9,10]},comparison:{name:'Cloud and Starlight Puppet Theatre',refs:[4]},'mac-c9e229cf29d0c0d0':{name:'Riverside Delivery Farm',refs:[11,13]},'mac-02e90911c657d5ac':{name:'Forest Art Classroom',refs:[5,6]},'mac-e5ffd6e65424dd64':{name:'Hilltop Transport Discovery Fair',refs:[3,7,8]},'mac-4b9930fabacb03a0':{name:'Storybook Family Museum',refs:[9,10]}};
 let native;
 function starGeometry(){const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.42:1;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y);}s.closePath();return new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2,steps:1});}

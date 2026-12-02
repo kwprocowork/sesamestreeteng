@@ -1,76 +1,76 @@
-import {smoothActivityCamera} from './schoolbus/smooth-camera.js?v=102';
-import {SafariWorld} from './safari-world.js?v=102';
-import {SafariBoard,SAFARI_WORDS,SAFARI_LINES,SAFARI_MODELS} from './safari-match.js?v=102';
+import {smoothActivityCamera} from './schoolbus/smooth-camera.js?v=103';
+import {SafariWorld} from './safari-world.js?v=103';
+import {SafariBoard,SAFARI_WORDS,SAFARI_LINES,SAFARI_MODELS} from './safari-match.js?v=103';
 let safariSession=null,safariReport=null;
-import {poseFriendlyDance,resetStagePose,stageBeat} from './schoolbus/stage-motion.js?v=102';
-import {faceGardenCards} from './schoolbus/garden-scatter.js?v=102';
-import {bindSceneGestures} from './scene-gestures.js?v=102';
-import {allowedStories} from './story-settings.js?v=102';
-import {MAGIC_LINES} from './schoolbus/learning-revision.js?v=102';
-import {CIRCLE_ID,SCHOOL_ITEMS,circleAnimate,circleReset} from './schoolbus/stationery-circle.js?v=102';
-import {MUSEUM_ID,MUSEUM_WELCOME,MuseumSounds} from './schoolbus/transport-museum.js?v=102';
-import {constrainActivityGoal} from './schoolbus/activity-bounds.js?v=102';
-import {VISIT_LINES,taskDirection} from './schoolbus/activity-visit.js?v=102';
-import {tidyHomeToys} from './toy-play.js?v=102';
-import {createDestinationMarker} from './schoolbus/destination-marker.js?v=102';
-import {ForegroundGuard} from './schoolbus/foreground-guard.js?v=102';
-import {HappyFeedback} from './schoolbus/happy-feedback.js?v=102';
-import {STAGE_LINES,STAGE_SECONDS} from './schoolbus/lesson-stages.js?v=102';
-import {createFamilyCharacter} from './playhouse-design.js?v=102';
-import {PLACE_LINES} from './schoolbus/themed-places.js?v=102';
-import {connectCampus} from './schoolbus/campus-scenery.js?v=102';
-import {CampusExplorer,CAMPUS_SUPPORTED,CAMPUS_LINES,campusPath} from './schoolbus/campus-explorer.js?v=102';
-import {createNativeNeighbour,animateActivityActor} from './native-neighbours.js?v=102';
-import {FAMILY_CHATS,FAMILY_LINES} from './home-family.js?v=102';
-import {ArrivalTrigger} from './arrival-trigger.js?v=102';
-import {foodPictureButtons,FOOD_PICTURE_LINES} from './food-picture-menu.js?v=102';
-import {oralGuidance,ORAL_GUIDANCE_LINES} from './oral-guidance.js?v=102';
-import {foodChoices} from './playhouse-choice.js?v=102';
-import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=102';
-import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=102';
-import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=102';
-import {StoryFestival} from './schoolbus/story-festival.js?v=102';
-import {HOME_SECONDS,StepClock,ACTION_SECONDS,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=102';
-import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=102';
-import {SchoolGraphics} from './schoolbus/graphics.js?v=102';
-import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=102';
-import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=102';
-import {TaskCamera} from './task-camera.js?v=102';
-import {StoryNarrator} from './narrator.js?v=102';
-import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=102';
-import {atlasSVG,atlasProject} from './town-atlas.js?v=102';
-import {ChapterIntro,CHAPTER_INTROS} from './chapter-intros.js?v=102';
-import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=102';
-import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=102';
-import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=102';
-import {SceneGraphics} from './graphics.js?v=102';
-import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=102';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=102';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=102';
-import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=102';
-import {STATIONERY,StationeryWorld} from './stationery.js?v=102';
+import {poseFriendlyDance,resetStagePose,stageBeat} from './schoolbus/stage-motion.js?v=103';
+import {faceGardenCards} from './schoolbus/garden-scatter.js?v=103';
+import {bindSceneGestures} from './scene-gestures.js?v=103';
+import {allowedStories} from './story-settings.js?v=103';
+import {MAGIC_LINES} from './schoolbus/learning-revision.js?v=103';
+import {CIRCLE_ID,SCHOOL_ITEMS,circleAnimate,circleReset} from './schoolbus/stationery-circle.js?v=103';
+import {MUSEUM_ID,MUSEUM_WELCOME,MuseumSounds} from './schoolbus/transport-museum.js?v=103';
+import {constrainActivityGoal} from './schoolbus/activity-bounds.js?v=103';
+import {VISIT_LINES,taskDirection} from './schoolbus/activity-visit.js?v=103';
+import {tidyHomeToys} from './toy-play.js?v=103';
+import {createDestinationMarker} from './schoolbus/destination-marker.js?v=103';
+import {ForegroundGuard} from './schoolbus/foreground-guard.js?v=103';
+import {HappyFeedback} from './schoolbus/happy-feedback.js?v=103';
+import {STAGE_LINES,STAGE_SECONDS} from './schoolbus/lesson-stages.js?v=103';
+import {createFamilyCharacter} from './playhouse-design.js?v=103';
+import {PLACE_LINES} from './schoolbus/themed-places.js?v=103';
+import {connectCampus} from './schoolbus/campus-scenery.js?v=103';
+import {CampusExplorer,CAMPUS_SUPPORTED,CAMPUS_LINES,campusPath} from './schoolbus/campus-explorer.js?v=103';
+import {createNativeNeighbour,animateActivityActor} from './native-neighbours.js?v=103';
+import {FAMILY_CHATS,FAMILY_LINES} from './home-family.js?v=103';
+import {ArrivalTrigger} from './arrival-trigger.js?v=103';
+import {foodPictureButtons,FOOD_PICTURE_LINES} from './food-picture-menu.js?v=103';
+import {oralGuidance,ORAL_GUIDANCE_LINES} from './oral-guidance.js?v=103';
+import {foodChoices} from './playhouse-choice.js?v=103';
+import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=103';
+import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=103';
+import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=103';
+import {StoryFestival} from './schoolbus/story-festival.js?v=103';
+import {HOME_SECONDS,StepClock,ACTION_SECONDS,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=103';
+import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=103';
+import {SchoolGraphics} from './schoolbus/graphics.js?v=103';
+import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=103';
+import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=103';
+import {TaskCamera} from './task-camera.js?v=103';
+import {StoryNarrator} from './narrator.js?v=103';
+import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=103';
+import {atlasSVG,atlasProject} from './town-atlas.js?v=103';
+import {ChapterIntro,CHAPTER_INTROS} from './chapter-intros.js?v=103';
+import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=103';
+import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=103';
+import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=103';
+import {SceneGraphics} from './graphics.js?v=103';
+import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=103';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=103';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=103';
+import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=103';
+import {STATIONERY,StationeryWorld} from './stationery.js?v=103';
 import {TRANSPORTATION,TransportationWorld} from './transportation.js';
-import {FAMILY_GALLERY,FAMILY_GALLERY_INTRO,VENUE_BOUNDS,createFamilyGalleryRound,FamilyGalleryWorld} from './family-gallery.js?v=102';
-import {createHouseLabel} from './playhouse-design.js?v=102';
-import {RABBIT_STORY,DELIVERY_STEPS,createRabbitRoute,RabbitDeliveryWorld} from './rabbit-delivery.js?v=102';
-import {PARADES,ParadeHome,visitParades} from './comparison.js?v=102';
-import {CatStoryWorld,CAT_TURNS} from './cat-story.js?v=102';
-import {SOUND_MODELS} from './sound-models.js?v=102';
-import {LivingEnvironment} from './environment.js?v=102';
-import {PHONICS,PHONICS_LETTERS,PHONICS_WORDS,PHONICS_TAGS,validPhonicsPool,choosePhonicsPair,phonicsWords,createPhonicsTasks,phonicsMatches,phonicsSpeakingTarget} from './phonics.js?v=102';
-import {PhonicsWorld} from './phonics-world.js?v=102';
-import {addSignatureHair,chooseGuideName,replaceGuideText} from './character-design.js?v=102';
-import {BODY_GROUPS,BODY_WORDS,BODY_START,validBodyWords,NOTE_CATEGORIES,noteMatches,reviewTags} from './body.js?v=102';
-import {BodyMissionWorld,FACE_PARTS,createBodyMissions,missionLabel,missionSentence,missionQuestion,matchesBodyPart} from './body-world.js?v=102';
-import {SchoolTHREE as THREE} from './schoolbus/core.js?v=102';
-import {ART,artPath,loadArt} from './character-art.js?v=102';
-import {LESSONS,ALPHABET_STEPS,letterMatches,shuffled,grantExperience,mysteryCandidates,claimMystery} from './learning.js?v=102';
-import {VOCABULARY,wordPicture,reviewChoices,rememberWord,saveWordSet} from './vocabulary.js?v=102';
-import {GardenMusic} from './music.js?v=102';
-import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=102';
-import {ParkTrailer,TRAILER_DURATION,parkShotAt,ACTION_TITLES} from './park-trailer.js?v=102';
-import {createVocabularyRound} from './learning.js?v=102';
-import {WANT_ITEMS,wantQuestion,wantOptions,wantAnswer,createWantRound,WantWorld} from './wants.js?v=102';
+import {FAMILY_GALLERY,FAMILY_GALLERY_INTRO,VENUE_BOUNDS,createFamilyGalleryRound,FamilyGalleryWorld} from './family-gallery.js?v=103';
+import {createHouseLabel} from './playhouse-design.js?v=103';
+import {RABBIT_STORY,DELIVERY_STEPS,createRabbitRoute,RabbitDeliveryWorld} from './rabbit-delivery.js?v=103';
+import {PARADES,ParadeHome,visitParades} from './comparison.js?v=103';
+import {CatStoryWorld,CAT_TURNS} from './cat-story.js?v=103';
+import {SOUND_MODELS} from './sound-models.js?v=103';
+import {LivingEnvironment} from './environment.js?v=103';
+import {PHONICS,PHONICS_LETTERS,PHONICS_WORDS,PHONICS_TAGS,validPhonicsPool,choosePhonicsPair,phonicsWords,createPhonicsTasks,phonicsMatches,phonicsSpeakingTarget} from './phonics.js?v=103';
+import {PhonicsWorld} from './phonics-world.js?v=103';
+import {addSignatureHair,chooseGuideName,replaceGuideText} from './character-design.js?v=103';
+import {BODY_GROUPS,BODY_WORDS,BODY_START,validBodyWords,NOTE_CATEGORIES,noteMatches,reviewTags} from './body.js?v=103';
+import {BodyMissionWorld,FACE_PARTS,createBodyMissions,missionLabel,missionSentence,missionQuestion,matchesBodyPart} from './body-world.js?v=103';
+import {SchoolTHREE as THREE} from './schoolbus/core.js?v=103';
+import {ART,artPath,loadArt} from './character-art.js?v=103';
+import {LESSONS,ALPHABET_STEPS,letterMatches,shuffled,grantExperience,mysteryCandidates,claimMystery} from './learning.js?v=103';
+import {VOCABULARY,wordPicture,reviewChoices,rememberWord,saveWordSet} from './vocabulary.js?v=103';
+import {GardenMusic} from './music.js?v=103';
+import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=103';
+import {ParkTrailer,TRAILER_DURATION,parkShotAt,ACTION_TITLES} from './park-trailer.js?v=103';
+import {createVocabularyRound} from './learning.js?v=103';
+import {WANT_ITEMS,wantQuestion,wantOptions,wantAnswer,createWantRound,WantWorld} from './wants.js?v=103';
 const $=id=>document.getElementById(id);
 const narrator=new StoryNarrator({onUnavailable:()=>toast('Voice unavailable on this device. Read the caption or tap Repeat to retry.')});
 window.addEventListener('pointerdown',()=>narrator.unlock(),{once:true});
@@ -872,7 +872,7 @@ function sessionWords(){if(lesson==='phonics'&&(safariSession||safariReport))ret
 function VOCABULARY_WORDS(){return [...new Set(ALPHABET_STEPS.map(x=>x.word))];}
 function openJournal(filters={}){const entries=data.journal.filter(e=>noteMatches(e,filters));showModal('journal',`${closeHTML}<div class="eyebrow">PARENT LEARNING JOURNAL</div><h2 id="modalTitle">Small steps worth remembering</h2><p>Observations and game feedback, organized for the next adventure. Notes stay in this browser; export a copy to keep or share.</p><div class="journal-filters"><label>Chapter<select id="journalLesson"><option value="">All chapters</option>${Object.entries(LESSONS).map(([id,l])=>`<option value="${id}" ${filters.lesson===id?'selected':''}>${l.title}</option>`).join('')}</select></label><label>Category<select id="journalCategory"><option value="">All categories</option>${Object.entries(NOTE_CATEGORIES).map(([id,label])=>`<option value="${id}" ${filters.category===id?'selected':''}>${label}</option>`).join('')}</select></label><label>Word or phrase<input id="journalQuery" value="${escapeHTML(filters.query||'')}" placeholder="e.g. nose or pronunciation"></label></div><button id="filterNotes" class="secondary">Filter notes</button><button id="exportNotes" class="secondary">Download all notes (JSON)</button><p>${entries.length} matching sessions · ${data.journal.length} total</p>${entries.map(e=>`<article class="journal-entry"><strong>${escapeHTML(LESSONS[e.lesson]?.title||e.sentence)}</strong><small>${new Date(e.date).toLocaleString('en-HK',{timeZone:'Asia/Hong_Kong'})} · ${escapeHTML(e.character||'Friend')} · +${e.xp} XP</small><p>${escapeHTML((e.words||[]).join(' · ')||e.sentence)}</p>${Object.entries(e.categories||{}).filter(([,v])=>v).map(([k,v])=>`<h3>${NOTE_CATEGORIES[k]||escapeHTML(k)}</h3><p>${escapeHTML(v)}</p>`).join('')}${e.note?`<h3>${reviewTags(e.note).map(key=>NOTE_CATEGORIES[key]).join(' · ')}</h3><p>${escapeHTML(e.note)}</p>`:''}${!e.note&&!Object.values(e.categories||{}).some(Boolean)?'<p>No parent note added.</p>':''}${e.phonics?`<details><summary>Phonics session details</summary><p>Letters: ${escapeHTML(e.phonics.pair.join(' / '))} · Guide: ${escapeHTML(e.phonics.guide)}<br>${escapeHTML(e.phonics.tags.join(' · '))}</p></details>`:''}${e.bodyResults?`<details><summary>In-game body word observations</summary><p>${Object.entries(e.bodyResults).map(([w,r])=>`${escapeHTML(w)}: ${r.misses||0} identification retries; ${r.confirmed??(r.speakingConfirmed?1:0)} spoken missions confirmed by parent${r.sentences?.length?'; '+r.sentences.map(escapeHTML).join(' / '):''}`).join('<br>')}</p></details>`:''}</article>`).join('')||'<p>No sessions match these filters.</p>'}`,true);wireClose();$('filterNotes').onclick=()=>openJournal({lesson:$('journalLesson').value,category:$('journalCategory').value,query:$('journalQuery').value.trim()});$('exportNotes').onclick=()=>{const blob=new Blob([JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),timezone:'Asia/Hong_Kong',sessions:data.journal.map(entry=>({...entry,reviewCategories:reviewTags(entry.note)}))},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='little-street-parent-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};}
 function bodyTitle(){selected=null;if(player)player.visible=false;$('chapterPage').innerHTML=`<button id="titleBack" class="chapter-back">← Choose another adventure</button><div class="chapter-content"><span class="chapter-number">CHAPTER 04 · THE PARK STAGE</span><h1 id="chapterTitle">Ready for the<br><em>Body Boogie?</em></h1><p>The friends need a body-part detective!<br>Explore the park, visit your friends, and get the show ready.</p><div class="chapter-targets">${bodyWords.map(w=>`<span>${w}</span>`).join('')}</div><button id="bodyChooseWords" class="secondary">Parent: choose today’s words (${bodyWords.length})</button><button id="chapterContinue" class="front-start" ${bodyWords.length?'':'disabled'}>Choose your friend →</button><small>Walk → tap a part on a friend → speak → next mission.<br>About 3–5 minutes with four words; extra speaking time is welcome.</small></div>`;$('titleBack').onclick=showChapter;$('bodyChooseWords').onclick=()=>bodyPlan(true);$('chapterContinue').onclick=openCharacterSelect;}
-function bodyPlan(fromTitle=false){let draft=new Set(bodyWords);showModal('body-plan',`${closeHTML}<div class="eyebrow">PARENT SETUP · BODY BOOGIE</div><h2 id="modalTitle">Choose today’s body words</h2><p>Pick words from your poster. Your child will walk between Sesame Street friends, tap the part directly on the 3D character, and practise speaking. A second mission relay revises the same words. Four words keeps this short; more words means a longer adventure.</p><div class="choice-row"><button id="bodyStarter">Starter four</button><button id="bodyClear">Clear all</button></div>${Object.entries(BODY_GROUPS).map(([group,words])=>`<fieldset class="body-word-group"><legend>${group}</legend>${words.map(w=>`<label><input type="checkbox" data-body-word="${w}" ${draft.has(w)?'checked':''}> ${w}</label>`).join('')}</fieldset>`).join('')}<label class="body-side-setting"><input id="bodySides" type="checkbox" ${data.bodySides!==false?'checked':''}> Include left and right for paired parts</label><p class="note-caption">“Left” and “right” belong to the friend, not the screen. When facing you, their left is on your right. Examples: “This is the left hand.” or “This is the nose.” Small parts use a closer view of the same 3D character.</p><p id="bodySelectionInfo" role="status"></p><button id="bodyPlanSave" class="primary">${fromTitle?'Save words & return':'Approve words & start →'}</button>`,true);wireClose();const paint=()=>{$('bodySelectionInfo').textContent=draft.size?`${draft.size} words · ${draft.size*2} walking missions${draft.size>6?' · Longer adventure':''}`:'Select at least one word to continue.';$('bodyPlanSave').disabled=!draft.size;document.querySelectorAll('[data-body-word]').forEach(c=>c.checked=draft.has(c.dataset.bodyWord));};document.querySelectorAll('[data-body-word]').forEach(c=>c.onchange=()=>{c.checked?draft.add(c.dataset.bodyWord):draft.delete(c.dataset.bodyWord);paint();});$('bodyStarter').onclick=()=>{draft=new Set(BODY_START);paint()};$('bodyClear').onclick=()=>{draft.clear();paint()};$('bodyPlanSave').onclick=()=>{bodyWords=validBodyWords([...draft]);data.bodyWords=bodyWords;data.bodySides=$('bodySides').checked;save();if(fromTitle){closeModal();bodyTitle();}else beginBody();};paint();}
+function bodyPlan(fromTitle=false){let draft=new Set(bodyWords);showModal('body-plan',`${closeHTML}<div class="eyebrow">PARENT SETUP · BODY BOOGIE</div><h2 id="modalTitle">Choose today’s body words</h2><p>Pick words from your poster. Your child approaches Bert and Ernie, follows a clear red arrow to a body part, and practises a simple sentence. Each visit has four short turns using your chosen words.</p><div class="choice-row"><button id="bodyStarter">Starter four</button><button id="bodyClear">Clear all</button></div>${Object.entries(BODY_GROUPS).map(([group,words])=>`<fieldset class="body-word-group"><legend>${group}</legend>${words.map(w=>`<label><input type="checkbox" data-body-word="${w}" ${draft.has(w)?'checked':''}> ${w}</label>`).join('')}</fieldset>`).join('')}<label class="body-side-setting"><input id="bodySides" type="checkbox" ${data.bodySides!==false?'checked':''}> Include left and right for paired parts</label><p class="note-caption">“Left” and “right” belong to the friend, not the screen. When facing you, their left is on your right. Examples: “This is the left hand.” or “This is the nose.” Small parts use a closer view of the same 3D character.</p><p id="bodySelectionInfo" role="status"></p><button id="bodyPlanSave" class="primary">${fromTitle?'Save words & return':'Approve words & start →'}</button>`,true);wireClose();const paint=()=>{$('bodySelectionInfo').textContent=draft.size?`${draft.size} words available · 4 short red-arrow turns`:'Select at least one word to continue.';$('bodyPlanSave').disabled=!draft.size;document.querySelectorAll('[data-body-word]').forEach(c=>c.checked=draft.has(c.dataset.bodyWord));};document.querySelectorAll('[data-body-word]').forEach(c=>c.onchange=()=>{c.checked?draft.add(c.dataset.bodyWord):draft.delete(c.dataset.bodyWord);paint();});$('bodyStarter').onclick=()=>{draft=new Set(BODY_START);paint()};$('bodyClear').onclick=()=>{draft.clear();paint()};$('bodyPlanSave').onclick=()=>{bodyWords=validBodyWords([...draft]);data.bodyWords=bodyWords;data.bodySides=$('bodySides').checked;save();if(fromTitle){closeModal();bodyTitle();}else beginBody();};paint();}
 function currentBodyMission(){return bodyOrder[bodyIndex];}
 function bodyMissionTarget(){return bodyReturning?bodyWorld.finishTarget.clone():bodyWorld.target(currentBodyMission().actorIndex);}
 function bodyTools(html=''){if(!html.includes('world-task')&&$('bodyMissionTools').classList.contains('world-task-tools')){$('bodyMissionTools').classList.remove('world-task-tools');$('quest').append($('bodyMissionTools'));}$('bodyMissionTools').innerHTML=html;$('bodyMissionTools').hidden=!html;}
@@ -2060,7 +2060,7 @@ function schoolKitchenTools(place){const choices=foodChoices(wantRound,wantUsed,
 // Shared overview, task pacing and visible consequences for every chapter.
 let campus=null,campusNearest=null,campusMove=null,campusOriginalStart=null;
 let storyFestival=null,stepClock=new StepClock(),storyPromptKey='',storyPromptReady=false,oralContinuation=null;
-function schoolStartFestival(key){happyFeedback?.clear();if(typeof refreshGuide==='function')refreshGuide();if(!storyFestival)storyFestival=new StoryFestival(scene,{orb,cube,cyl,rod,labelBoard,originalNPC:i=>createNativeNeighbour(i,{puppet,orb,cube}),titleFor:id=>CHAPTER_INTROS[id]?.title||familyShelf.get(id)?.title||LESSONS[id]?.title});storyFestival.start(key,CHAPTER_INTROS[key]?.toy||'toy-blocks');storyFestival.open([...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyProps].filter(Boolean));if(environment){environment.root.visible=false;environment.sky.visible=false;}stepClock.clear();storyPromptKey='';storyPromptReady=false;oralContinuation=null;if(CAMPUS_SUPPORTED.has(key)){const words=key==='phonics'?phonicsWords(phonicsPair):key==='letters'?ALPHABET_STEPS.map(s=>s.word):key==='body'?bodyOrder:key==='wants'?wantRound.map(s=>s.word):key===RABBIT_STORY.id?[rabbitRoute.animal||'cat']:[];campus=new CampusExplorer(storyFestival.root,key,{orb,cube,cyl,rod,labelBoard,practiceFriend:mission=>{const spec=CHARACTERS.find(c=>c.name===(mission.actorIndex%2?'Ernie':'Bert')),actor=puppet(spec),station={actor,spec,zones:[]};bodyWorld.addAnatomy(station);const zone=station.zones.find(z=>matchesBodyPart(z.userData.part,mission));if(zone){zone.material=new THREE.MeshBasicMaterial({color:0xffd465,transparent:true,opacity:.4,depthWrite:false});actor.campusZone=zone;}return actor;},wordModel:word=>gardenItems.find(e=>e.word===word)?.thing.clone(true)},words);storyFestival.hiddenRoots=[...scene.children.filter(o=>o.isMesh&&o!==player&&o!==rosita&&o!==ball),helperCast,...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root].filter(r=>r?.visible);for(const r of storyFestival.hiddenRoots)r.visible=false;storyFestival.learningRoots=[campus.root];campus.enabled=true;campus.onPerformance=(id,subject)=>storyFestival.cue(id,subject);if(campus.isCircle){campus.classroom=storyFestival.venue.data;campus.storyGuide=campus.classroom.students[0];}const storyFriend=campus.storyGuide||(key==='wants'?createFamilyCharacter('baby'):rosita);if(campus.storyGuide){campus.root.add(storyFriend);rosita.visible=false;}else if(key==='wants'){campus.guideBaby=storyFriend;campus.root.add(storyFriend);rosita.visible=false;}storyFriend.visible=true;storyFriend.position.set(0,0,-6);campus.guide={index:-1,isGuide:true,name:campus.storyGuide?.name||(key==='wants'?'Baby':guideName),g:storyFriend,point:new THREE.Vector3(0,0,-2),action:'Talk to '+(campus.storyGuide?.name||(key==='wants'?'Baby':guideName))};storyFestival.campus=campus;campus.cast=storyFestival.venue.cast;campus.venueData=storyFestival.venue.data;connectCampus(campus,(x,z)=>storyFestival.canWalk(x,z),campusPath);}}
+function schoolStartFestival(key){happyFeedback?.clear();if(typeof refreshGuide==='function')refreshGuide();if(!storyFestival)storyFestival=new StoryFestival(scene,{orb,cube,cyl,rod,labelBoard,originalNPC:i=>createNativeNeighbour(i,{puppet,orb,cube}),titleFor:id=>CHAPTER_INTROS[id]?.title||familyShelf.get(id)?.title||LESSONS[id]?.title});storyFestival.start(key,CHAPTER_INTROS[key]?.toy||'toy-blocks');storyFestival.open([...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyProps].filter(Boolean));if(environment){environment.root.visible=false;environment.sky.visible=false;}stepClock.clear();storyPromptKey='';storyPromptReady=false;oralContinuation=null;if(CAMPUS_SUPPORTED.has(key)){const words=key==='phonics'?phonicsWords(phonicsPair):key==='letters'?ALPHABET_STEPS.map(s=>s.word):key==='body'?bodyOrder:key==='wants'?wantRound.map(s=>s.word):key===RABBIT_STORY.id?[rabbitRoute.animal||'cat']:[];campus=new CampusExplorer(storyFestival.root,key,{orb,cube,cyl,rod,labelBoard,practiceFriend:mission=>{const spec=CHARACTERS.find(c=>c.name===(mission.actorIndex%2?'Ernie':'Bert')),actor=puppet(spec),station={actor,spec,zones:[]};bodyWorld.addAnatomy(station);const zone=station.zones.find(z=>matchesBodyPart(z.userData.part,mission));if(zone){actor.campusZone=zone;}return actor;},wordModel:word=>gardenItems.find(e=>e.word===word)?.thing.clone(true)},words);storyFestival.hiddenRoots=[...scene.children.filter(o=>o.isMesh&&o!==player&&o!==rosita&&o!==ball),helperCast,...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root].filter(r=>r?.visible);for(const r of storyFestival.hiddenRoots)r.visible=false;storyFestival.learningRoots=[campus.root];campus.enabled=true;campus.onPerformance=(id,subject)=>storyFestival.cue(id,subject);if(campus.isCircle){campus.classroom=storyFestival.venue.data;campus.storyGuide=campus.classroom.students[0];}const storyFriend=campus.storyGuide||(key==='wants'?createFamilyCharacter('baby'):rosita);if(campus.storyGuide){campus.root.add(storyFriend);rosita.visible=false;}else if(key==='wants'){campus.guideBaby=storyFriend;campus.root.add(storyFriend);rosita.visible=false;}storyFriend.visible=true;storyFriend.position.set(0,0,-6);campus.guide={index:-1,isGuide:true,name:campus.storyGuide?.name||(key==='wants'?'Baby':guideName),g:storyFriend,point:new THREE.Vector3(0,0,-2),action:'Talk to '+(campus.storyGuide?.name||(key==='wants'?'Baby':guideName))};storyFestival.campus=campus;campus.cast=storyFestival.venue.cast;campus.venueData=storyFestival.venue.data;connectCampus(campus,(x,z)=>storyFestival.canWalk(x,z),campusPath);}}
 function schoolCelebrateOral(){if(typeof campus!=='undefined'&&campus?.enabled&&campus.active&&phase==='campus-say'){campusBeginResult();return;}if(!storyFestival?.root.visible){acceptAnswer();return;}const prior=phase,token=sessionToken;closeModal();stopInput();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');phase='story-applause';oralContinuation={phase:prior,token};storyFestival.celebrate(player);setCharacterPose(player,'joy');dialogue('Look what you made happen!',ADVENTURE_LINES.reward);speak(ADVENTURE_LINES.reward);}
 function schoolTaskKey(){if(['comparison','letters'].includes(lesson))return ''; if(campus?.isCircle)return ''; if(phase==='explore'&&(typeof campus!=='undefined'&&campus?.enabled||typeof scenicMove!=='undefined'&&scenicMove||storyFestival?.inspection))return '';if(phase==='campus-task')return sessionToken+':campus-action:'+campus.pending.index;if(phase==='campus-say')return sessionToken+':campus:'+campus.active.index+':'+campus.active.sentence;if(!storyFestival?.root.visible||townView||phase==='easy-show')return '';const oral=speakingPhase(),action=['explore','alpha-letter','body-find','phonics-detail','want-preference','vocab-review'].includes(phase);if(!oral&&!action)return '';return [sessionToken,phase,alphaIndex,bodyIndex,catIndex,familyIndex,paradeRound,paradeTurn,wantStage,wantIndex,step,$('dialogue').textContent].join(':');}
 function schoolTickFestival(dt){
@@ -2261,13 +2261,13 @@ function revisedFree(initial=false){
  if(lesson==='comparison'){
   if(initial){c.showStage='invite';player.position.set(0,.56,8);player.rotation.y=Math.PI;setCharacterPose(player,'sit');rosita.position.set(6,0,-12);rosita.visible=true;phase='show-invite';$('playControls').hidden=true;beacon.visible=false;dialogue('A magical show','Who would like to come on stage and help?');speak(MAGIC_LINES[0]+' '+MAGIC_LINES[1]);bodyTools('<button id="raiseHand" class="primary">Raise my hand</button>');$('raiseHand').onclick=()=>{if(phase!=='show-invite')return;stopSpeech();setCharacterPose(player,'file');player.userData.arms?.forEach(a=>a.rotation.x=-2.5);c.showTime=0;c.showStage='walk';phase='show-walk';bodyTools();speak(MAGIC_LINES[2]);};}
   else magicAct();
- }else{phase='explore';$('playControls').hidden=false;if(lesson==='body'){rosita.visible=false;const target=c.next();if(target){c.stations.forEach(s=>{if(s.index%2===target.index%2)s.g.visible=s===target;});beacon.position.copy(target.point);beacon.visible=true;}dialogue('Bert and Ernie','Approach the yellow spot and watch your friend point.');speak('Watch our friend point to a body part. Then have a try with your voice.');}
+ }else{phase='explore';$('playControls').hidden=false;if(lesson==='body'){rosita.visible=false;const target=c.next();if(target){c.stations.forEach(s=>{if(s.index%2===target.index%2)s.g.visible=s===target;});beacon.position.copy(target.point);beacon.visible=true;}dialogue('Bert and Ernie','Approach the yellow spot and follow the red arrow.');speak('Look at the red arrow on our friend. Then have a try with your voice.');}
  else{c.pairLeft=null;c.pairRight=null;const target=c.next();beacon.visible=false;dialogue('Letter Garden','Find '+target.word+'. Bring the object to its word card.');speak('Bring the '+target.word+' to its word card.');}}resize();
 }
 function revisedStart(s){
  const c=campus;if(lesson==='comparison')return;
  if(lesson==='letters'){if(s?.isGuide&&s.point.distanceTo(player.position)<4.6&&c.pairLeft&&c.pairRight){c.active=c.next();phase='campus-say';c.active.sentence='I found '+(['apple','ant'].includes(c.active.word)?'an ':'a ')+c.active.word+'.';schoolLastModel=c.active.sentence;happyFeedback?.burst([player,rosita],{reduced:reducedTownMotion.matches});dialogue('A lovely pair!','Tell our host what you found.');updateSpeakingControls();}return;}
- if(!s||s.isGuide||c.active||s!==c.next()||s.point.distanceTo(player.position)>4.6)return;c.active=s;c.time=0;c.showResult=false;phase='campus-action';stopInput();bodyTools();beacon.visible=false;$('playControls').hidden=true;taskCamera.select(c.focus());dialogue(s.name,'Watch the pointing gesture, then try the sentence.');speak(s.action+'. Can you say: '+s.sentence);
+ if(!s||s.isGuide||c.active||s!==c.next()||s.point.distanceTo(player.position)>4.6)return;c.active=s;c.time=0;c.showResult=false;phase='campus-action';stopInput();bodyTools();beacon.visible=false;$('playControls').hidden=true;taskCamera.select(c.focus());dialogue(s.name,'Look where the red arrow points, then try the sentence.');speak(s.action+'. Can you say: '+s.sentence);
 }
 function magicAct(){const c=campus,s=c.next();c.active=s;c.time=0;c.showStage='act';phase='show-act';c.stations.forEach(t=>t.g.visible=t===s);beacon.visible=false;taskCamera.select(storyTaskFocus());dialogue('Watch the magic!',s.act==='weight'?'The elephant gently lifts the cat.':'Watch both animals carefully.');}
 function revisedTick(dt,paused){

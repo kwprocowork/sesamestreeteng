@@ -1,11 +1,11 @@
-import {stageBeat} from './stage-motion.js?v=102';
+import {stageBeat} from './stage-motion.js?v=103';
 // Four authored macro-stages reuse the public story's real builders and learning facts.
-import {SchoolTHREE as T} from './core.js?v=102';
-import {parkKit} from './park-kit.js?v=102';
-import {makeSupply,makeClassmate} from '../stationery.js?v=102';
-import {RabbitDeliveryWorld,makeRabbitBird} from '../rabbit-delivery.js?v=102';
-import {TransportationWorld,TRANSPORTATION} from '../transportation.js?v=102';
-import {createGalleryPerson,smileForPhoto} from '../gallery-people.js?v=102';
+import {SchoolTHREE as T} from './core.js?v=103';
+import {parkKit} from './park-kit.js?v=103';
+import {makeSupply,makeClassmate} from '../stationery.js?v=103';
+import {RabbitDeliveryWorld,makeRabbitBird} from '../rabbit-delivery.js?v=103';
+import {TransportationWorld,TRANSPORTATION} from '../transportation.js?v=103';
+import {createGalleryPerson,smileForPhoto} from '../gallery-people.js?v=103';
 export const STORY_IDS={rabbit:'mac-c9e229cf29d0c0d0',stationery:'mac-02e90911c657d5ac',transport:TRANSPORTATION.id,gallery:'mac-4b9930fabacb03a0'};
 export const STORY_STAGE_IDS=new Set(Object.values(STORY_IDS));
 const row=(name,word,sentence,action,narration,effect,extra={})=>({name,word,sentence,action,narration,effect,kind:'story',...extra});

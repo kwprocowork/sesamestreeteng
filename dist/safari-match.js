@@ -1,4 +1,4 @@
-import {wordPicture} from './vocabulary.js?v=102';
+import {wordPicture} from './vocabulary.js?v=103';
 export const SAFARI_WORDS=['apple','ant','ball','butterfly'];
 export const SAFARI_LINES={a:'A is for apple and ant.',b:'B is for ball and butterfly.',try:'I guess I know them. Let me try.',match:'Draw a line from each picture to its word. Look at the colourful first letter.',again:'Have another look. You can try again.',yes:'A lovely match!',choose:'Four lovely matches! Choose a picture for your show and tell.',tell:'Tell your grown-up about your picture. What is it? What is it like?'};
 export const SAFARI_MODELS={apple:'This is an apple. It is red.',ant:'This is an ant. It is small.',ball:'This is a ball. It is round.',butterfly:'This is a butterfly. It is pretty.'};
