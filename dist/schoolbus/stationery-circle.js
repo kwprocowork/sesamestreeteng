@@ -1,6 +1,7 @@
-import {decorateStationery} from './learning-decor.js?v=97';
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=97';
-import {makeClassmate} from '../stationery.js?v=97';
+import {stageBeat} from './stage-motion.js?v=99';
+import {decorateStationery} from './learning-decor.js?v=99';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=99';
+import {makeClassmate} from '../stationery.js?v=99';
 export const CIRCLE_ID='mac-02e90911c657d5ac';
 export const SCHOOL_ITEMS=['rubber','pencil','crayon','ruler'];
 export const CIRCLE_LINES=['Three friends are sharing stationery in their classroom. Take turns with your pencil cases.','Choose one thing from your pencil case. Ask your friends if they have it.','Find the same thing in your pencil case and take it out.','Lovely sharing! Now it is the next friend’s turn.',...SCHOOL_ITEMS.flatMap(w=>['Do you have a '+w+'?','I have it. This is my '+w+'.','This is my '+w+'.','Look for the '+w+'.'])];
@@ -21,5 +22,5 @@ export function buildCircleClassroom(root,kit){const {cube,orb}=kit;cube(0xf2dfb
  students[0].position.set(-4,0,-4.8);students[1].position.set(4,0,-4.8);
  const decor=decorateStationery(root,kit);return {students,cases,floor:root.children[0],interactions:[],motions:[],seats:[],spinners:[],tourFeatures:decor.features,living:[],inside:true,bounds:new T.Box3(new T.Vector3(-16,0,-20),new T.Vector3(16,7,14)),kind:'classroom',circle:true};}
 export function circleDummy(){const g=new T.Group();g.add(new T.Mesh(schoolBox(.1,.1,.1),schoolMaterial(0xffdc8c)));g.visible=false;return g;}
-export function circleAnimate(c,u,player,reduced=false){const a=c.circleAction;if(!a)return;const data=c.classroom;for(const entry of a.items){const pc=data.cases[entry.case],m=pc.items.get(a.word);pc.lid.rotation.x=-Math.min(1,u*3)*1.45;m.visible=true;m.position.copy(m.home);m.position.y+=Math.min(1,u*2)*.7+(reduced?0:Math.sin(u*Math.PI)*.12);}for(const entry of a.items)if(entry.case<2){const child=data.students[entry.case];child.userData.circleArms?.forEach(arm=>arm.rotation.x=-Math.min(1,u*2)*.7);if(child.userData.circleBody)child.userData.circleBody.rotation.x=reduced?0:Math.sin(u*Math.PI)*.07;}if(player&&a.kind==='take')player.userData.arms?.forEach(a=>a.rotation.x=-.65);}
+export function circleAnimate(c,u,player,reduced=false){const a=c.circleAction;if(!a)return;const data=c.classroom;if(!a.presented){a.presented=true;c.onPerformance?.(CIRCLE_ID,data.cases[a.items[0].case].g);}for(const entry of a.items){const pc=data.cases[entry.case],m=pc.items.get(a.word);pc.lid.rotation.x=-(reduced?1:stageBeat('open',Math.min(1,u*1.7)))*1.45;m.visible=true;m.position.copy(m.home);m.position.y+=(reduced?1:stageBeat('reach',Math.max(0,(u-.15)/.85)))*.7;}for(const entry of a.items)if(entry.case<2){const child=data.students[entry.case];child.userData.circleArms?.forEach(arm=>arm.rotation.x=-(reduced?1:stageBeat('reach',u))*.7);if(child.userData.circleBody)child.userData.circleBody.rotation.x=reduced?0:stageBeat('nod',u)*.045;}if(player&&a.kind==='take')player.userData.arms?.forEach(a=>a.rotation.x=-.65);}
 export function circleReset(c){for(const pc of c.classroom.cases){pc.lid.rotation.x=0;for(const m of pc.items.values()){m.position.copy(m.home);m.visible=false;}}for(const child of c.classroom.students){child.userData.circleArms?.forEach(a=>a.rotation.set(0,0,0));child.userData.circleBody?.rotation.set(0,0,0);}c.circleAction=null;}

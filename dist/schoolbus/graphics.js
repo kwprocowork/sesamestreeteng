@@ -1,5 +1,5 @@
-import {SchoolTHREE as THREE,SCHOOL_RENDER} from './core.js?v=97';
-import {createSchoolFX} from './post.js?v=97';
+import {SchoolTHREE as THREE,SCHOOL_RENDER} from './core.js?v=99';
+import {createSchoolFX} from './post.js?v=99';
 // Values come from the Schoolbus v223 rig. r187 needs a photometric conversion.
 export class SchoolGraphics{
  constructor(scene,renderer,camera){this.scene=scene;this.renderer=renderer;this.camera=camera;this.sourceLights=[];this.originalRender=renderer.render.bind(renderer);this.inPass=false;

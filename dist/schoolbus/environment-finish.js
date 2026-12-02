@@ -1,7 +1,7 @@
-import {finishGround} from './ground-materials.js?v=97';
+import {finishGround} from './ground-materials.js?v=99';
 // One warm, detailed material language across V69 home, town and story episodes.
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=97';
-import {cc0Model} from './cc0-models.js?v=97';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=99';
+import {cc0Model} from './cc0-models.js?v=99';
 const images=new Map();
 function surface(kind,w,d){if(typeof document==='undefined')return null;if(!images.has(kind)){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=kind==='road'?'#bacbd0':'#f0dfc1';x.fillRect(0,0,256,256);for(let i=0;i<4500;i++){x.fillStyle=(kind==='road'?['#d4dfe0','#a8bdc5','#c1d0d1']:['#f8ecd4','#d9c5a5','#e8d7b9'])[i%3];x.fillRect(i*53%256,i*97%256,1+i%2,1);}if(kind!=='road'){x.fillStyle='#cdbd9d';for(let row=0;row<8;row++){x.fillRect(0,row*32,256,1.4);for(let col=0;col<5;col++){const xx=col*64+(row%2)*32;x.fillRect(xx,row*32,1.4,32);}}}images.set(kind,c);}const tx=new T.CanvasTexture(images.get(kind));tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(Math.max(1,w/4),Math.max(1,d/4));tx.anisotropy=4;return tx;}
 export function finishTown(world,places,parent){const root=new T.Group();root.name='Detailed Schoolbus-style town gardens';parent.add(root);const box=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;root.add(m);return m;};const model=(id,x,z,h)=>{const g=cc0Model(id,h);g.position.set(x,.12,z);root.add(g);return g;};

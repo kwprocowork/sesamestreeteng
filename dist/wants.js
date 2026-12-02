@@ -1,7 +1,7 @@
-import {cc0Model} from './schoolbus/cc0-models.js?v=97';
+import {cc0Model} from './schoolbus/cc0-models.js?v=99';
 import * as THREE from './assets/three.module.js';
 import {shuffled} from './learning.js';
-import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=97';
+import {createFamilyCharacter,setFamilyHappy,createHouseLabel,faceHouseLabels} from './playhouse-design.js?v=99';
 export const WANT_ITEMS=['cookies','bread','rice','ice cream','juice','milk'];
 export const wantQuestion=word=>`Do you want the ${word}?`;
 export function wantOptions(word,random=Math.random){if(!WANT_ITEMS.includes(word))throw Error('Unknown food');return shuffled([word,...shuffled(WANT_ITEMS.filter(w=>w!==word),random).slice(0,3)],random);}
@@ -25,7 +25,7 @@ export class WantWorld{
 
   const welcomeLabel=this.label('Pretend & Play',2.5);welcomeLabel.position.set(-1,3.8,-5.5);p.add(welcomeLabel);
   const nursery=cyl(0xe9c37d,4.8,.035,1.3,2.35,.04,p);nursery.scale.z=.8;const inner=cyl(0xf0dba5,4.8,.06,1.3,1.95,.02,p);inner.scale.z=.8;
-  const chair=new THREE.Group();chair.position.set(4.7,0,.7);p.add(chair);for(const x of[-.55,.55])for(const z of[-.4,.4])cube(0x84aaa0,x,.7,z,.1,1.4,.1,chair);cube(0x9bbdb0,0,1.1,0,1.3,.17,1,chair);cube(0x9bbdb0,0,1.5,-.42,1.12,.75,.14,chair);cube(0xe6bb72,0,1.52,.5,1.5,.12,.6,chair);
+  const chair=makeBabyChair({cube});chair.position.set(4.7,0,.7);p.add(chair);
   this.baby=createFamilyCharacter('baby');this.baby.position.set(4.7,1.15,.6);p.add(this.baby);
   this.caregiver=createFamilyCharacter('mama');this.caregiver.position.set(6.1,0,2.3);this.caregiver.rotation.y=-.35;p.add(this.caregiver);
   const babyLabel=this.label('Baby',.72);babyLabel.position.set(4.7,2.98,.6);p.add(babyLabel);
@@ -55,3 +55,6 @@ export class WantWorld{
  offer(word){this.carried.clear();this.delivered=word;this.offerTime=0;while(this.delivery.children.length)this.delivery.remove(this.delivery.children[0]);const prop=this.stations.get(word).food.clone(true);prop.position.set(0,0,0);prop.visible=true;this.delivery.add(prop);if(word==='milk'){this.happy=true;setFamilyHappy(this.baby,true);this.milkBottle.visible=true;}}
  tick(time,camera,viewportHeight=600,player=null,paused=false,reduced=false,viewportWidth=0){if(paused){faceHouseLabels(this.labels,camera,viewportHeight,viewportWidth);return;}if(!paused){this.door.rotation.y+=((this.fridgeOpen?-2.65:0)-this.door.rotation.y)*(reduced?1:.13);for(const item of this.round){const station=this.stations.get(item.word);station.label.userData.requestedVisible=station.food.visible&&(item.location==='table'||this.fridgeOpen);}if(player)this.carried.position.copy(player.position).add(new THREE.Vector3(.5,1.1,.3));this.offerTime=(this.offerTime||0)+.016;this.delivery.position.x=3.55+Math.min(1,this.offerTime)*.65;this.delivery.position.y=1.5+(reduced?0:Math.sin(Math.min(1,this.offerTime)*Math.PI)*.3);}this.baby.rotation.z=paused||reduced?0:Math.sin(time*1.4)*(this.happy?.018:.028);this.baby.rotation.y=this.delivered&&!this.happy&&!paused&&!reduced?Math.sin(time*7)*.18:0;this.caregiver.rotation.y=-.35+Math.sin(time*.7)*.02;this.caregiver.userData.arms.forEach((arm,i)=>{arm.rotation.x=this.happy&&i===0?-.22:Math.sin(time*.9+i)*.025});this.milkBottle.rotation.z=.35;faceHouseLabels(this.labels,camera,viewportHeight,viewportWidth);}
 }
+
+// Existing Sesame high-chair builder, shared with the live offering choreography.
+export function makeBabyChair({cube}){const chair=new THREE.Group();for(const x of[-.55,.55])for(const z of[-.4,.4])cube(0x84aaa0,x,.7,z,.1,1.4,.1,chair);cube(0x9bbdb0,0,1.1,0,1.3,.17,1,chair);cube(0x9bbdb0,0,1.5,-.42,1.12,.75,.14,chair);cube(0xe6bb72,0,1.52,.5,1.5,.12,.6,chair);return chair;}

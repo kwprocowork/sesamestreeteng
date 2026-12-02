@@ -1,5 +1,6 @@
-import {SchoolTHREE as T,schoolMaterial,schoolBox} from './core.js?v=97';
-import {TransportationWorld} from '../transportation.js?v=97';
+import {stageBeat} from './stage-motion.js?v=99';
+import {SchoolTHREE as T,schoolMaterial,schoolBox} from './core.js?v=99';
+import {TransportationWorld} from '../transportation.js?v=99';
 export const MUSEUM_ID='mac-e5ffd6e65424dd64';
 export const MUSEUM_WELCOME='Little child. Welcome to our transportation museum. Explore freely to learn more about transportation.';
 export const MUSEUM_TRANSPORTS=[
@@ -17,13 +18,13 @@ export function museumExhibit(data,kit){source??=new TransportationWorld(new T.G
  const base=new T.Mesh(schoolBox(6,.35,6),schoolMaterial(0xd8b773));base.position.y=.18;base.receiveShadow=true;g.add(base);
  const clothGeo=new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2),pos=clothGeo.attributes.position;
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),fold=1+.045*Math.sin(Math.atan2(z,x)*16);pos.setXYZ(i,x*2.8*fold,y*2.5+.35,z*2.8*fold);}clothGeo.computeVertexNormals();
- const cloth=new T.Mesh(clothGeo,new T.MeshStandardMaterial({color:0x171b2c,roughness:.96,side:T.DoubleSide}));cloth.castShadow=cloth.receiveShadow=true;g.add(cloth);g.museum={vehicle,cloth,home:vehicle.position.clone(),revealed:false,data};return g;}
+ const cloth=new T.Mesh(clothGeo,new T.MeshStandardMaterial({color:0x171b2c,roughness:.96,side:T.DoubleSide}));cloth.castShadow=cloth.receiveShadow=true;g.add(cloth);g.museum={vehicle,cloth,clothRest:new Float32Array(clothGeo.attributes.position.array),home:vehicle.position.clone(),revealed:false,data};return g;}
 export function animateMuseum(model,u,{reduced=false,result=false}={}){const m=model.museum;if(!m)return;const {vehicle,cloth,home,data}=m;vehicle.position.copy(home);vehicle.rotation.set(0,0,0);
- if(result){cloth.visible=false;vehicle.visible=true;vehicle.position.y+=reduced?0:Math.sin(u*Math.PI)*.08;return;}
- cloth.visible=u<.3;cloth.position.y=reduced?0:Math.min(1,u/.3)*3.8;cloth.scale.setScalar(1-Math.min(1,u/.3)*.25);vehicle.visible=u>=.18;const t=Math.max(0,(u-.25)/.75),s=Math.sin(t*Math.PI);
- if(data.word==='airplane'){vehicle.position.y+=reduced?.6:s*1.8;vehicle.position.z-=reduced?0:s*1.5;vehicle.rotation.z=reduced?0:Math.sin(t*Math.PI*2)*.12;}
- else if(data.word==='boat'){vehicle.position.x+=reduced?0:s*1.4;vehicle.rotation.z=reduced?0:Math.sin(t*Math.PI*4)*.06;}
- else{vehicle.position.z-=reduced?0:s*2;vehicle.rotation.y=reduced?0:Math.sin(t*Math.PI*2)*.08;}
+ if(result){cloth.visible=false;vehicle.visible=true;vehicle.position.y+=reduced?0:stageBeat('nod',u)*.035;return;}
+ const lift=reduced?1:stageBeat('open',Math.min(1,u*1.5));cloth.visible=lift<.98;cloth.position.y=lift*3.8;cloth.scale.set(1-lift*.12,1,1-lift*.12);cloth.rotation.z=reduced?0:stageBeat('sway',u)*.06;const positions=cloth.geometry.attributes.position;for(let i=0;i<positions.count;i++){const j=i*3,x=m.clothRest[j],y=m.clothRest[j+1],z=m.clothRest[j+2],flutter=reduced?0:Math.sin(Math.atan2(z,x)*8+u*9)*Math.sin(lift*Math.PI)*.09;positions.setXYZ(i,x*(1+flutter),y+flutter*.4,z*(1+flutter));}positions.needsUpdate=true;cloth.geometry.computeVertexNormals();vehicle.visible=lift>=.45;const t=Math.max(0,(u-.3)/.7),s=reduced?0:stageBeat('return',t);
+ if(data.word==='airplane'){vehicle.position.y+=reduced?.6:s*1.8;vehicle.position.z-=reduced?0:s*1.5;vehicle.rotation.z=reduced?0:stageBeat('sway',t)*.07;}
+ else if(data.word==='boat'){vehicle.position.x+=reduced?0:s*1.4;vehicle.rotation.z=reduced?0:stageBeat('sway',t)*.045;}
+ else{vehicle.position.z-=reduced?0:s*2;vehicle.rotation.y=reduced?0:stageBeat('sway',t)*.025;}
  if(u>=1){cloth.visible=false;vehicle.visible=true;vehicle.position.copy(home);vehicle.rotation.set(0,0,0);m.revealed=true;}
 }
 // Original synthesized museum effects; speech remains in the shared narrator.

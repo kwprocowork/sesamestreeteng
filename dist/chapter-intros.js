@@ -1,6 +1,6 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=97';
-import {poseToy} from './toy-play.js?v=97';
+import {homeModel} from './home-models.js?v=99';
+import {poseToy} from './toy-play.js?v=99';
 export const CHAPTER_INTROS={
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},

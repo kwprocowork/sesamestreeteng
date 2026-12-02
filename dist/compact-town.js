@@ -1,6 +1,6 @@
 import * as T from './assets/three.module.js';
-import {LivingEnvironment,surfaceTexture} from './environment.js?v=97';
-import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=97';
+import {LivingEnvironment,surfaceTexture} from './environment.js?v=99';
+import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=99';
 // Half the former town's linear footprint; full-size buildings, actors and props.
 export function buildCompactTown(world,places,g,{spine,loop}){
  const box=world.cube,b=world.bounds,lanes=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b),mid=(b.top+b.bottom)/2,depth=b.bottom-b.top;

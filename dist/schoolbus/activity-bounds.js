@@ -1,4 +1,4 @@
-import {SchoolTHREE as T} from './core.js?v=97';
+import {SchoolTHREE as T} from './core.js?v=99';
 const history=new WeakMap();
 const floor=new T.Plane(new T.Vector3(0,1,0),0);
 // Solve against the authored floor AND the visible player, rather than hiding
