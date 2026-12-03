@@ -1,7 +1,7 @@
 import {LivePractice,voiceMatches} from './live-practice.js?v=111';
 import {rooms as homeRooms,roomClamp} from './home-rooms.js?v=112';
-import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE} from './school-film.js?v=104';
-import {VideoGallery} from './video-gallery.js?v=104';
+import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE} from './school-film.js?v=109';
+import {VideoGallery} from './video-gallery.js?v=109';
 let videoGallery=null,videoGallerySession=null;
 import {smoothActivityCamera} from './schoolbus/smooth-camera.js?v=104';
 import {SafariWorld} from './safari-world.js?v=107';
@@ -2513,7 +2513,7 @@ function leaveVideoGallery(){if(!videoGallerySession)return;const p=videoGallery
 function tickVideoGallery(dt,t){
  const paused=document.hidden||!$('modalShade').hidden;schoolTickAt=performance.now();
  if(!paused){const mx=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0)+joy.x,mz=(keys.has('arrowdown')||keys.has('s')?1:0)-(keys.has('arrowup')||keys.has('w')?1:0)+joy.y;const d=new THREE.Vector3(mx,0,mz);if(d.lengthSq()>.02){d.normalize().multiplyScalar(5*dt);const x=player.position.x+d.x,z=player.position.z+d.z;if(videoGallery.canWalk(x,player.position.z))player.position.x=x;if(videoGallery.canWalk(player.position.x,z))player.position.z=z;player.rotation.y=Math.atan2(d.x,d.z);updateCharacter(player,t,true);}else updateCharacter(player,t,false);}
- const shot=videoGallery.tick(dt,{paused,reduced:reducedTownMotion.matches});$('galleryFilmTitle').textContent=shot.title;$('galleryFilmTime').textContent=Math.floor(videoGallery.time)+' / 28 s';$('galleryFilmProgress').value=videoGallery.time;$('galleryPause').textContent=videoGallery.ended?'Replay':videoGallery.playing?'Pause':'Play';
+ const shot=videoGallery.tick(dt,{paused,reduced:reducedTownMotion.matches});$('galleryFilmTitle').textContent=shot.title;$('galleryFilmTime').textContent=Math.floor(videoGallery.time)+' / '+SCHOOL_FILM_DURATION+' s';$('galleryFilmProgress').value=videoGallery.time;$('galleryPause').textContent=videoGallery.ended?'Replay':videoGallery.playing?'Pause':'Play';
  lookGoal.set(player.position.x*.2,3.3,player.position.z-16.5);cameraGoal.set(player.position.x+2.4,6.7,player.position.z+5.5);applyCameraOrbit(cameraGoal,lookGoal,cameraOrbit);cameraGoal.x=THREE.MathUtils.clamp(cameraGoal.x,-17.4,17.4);cameraGoal.y=THREE.MathUtils.clamp(cameraGoal.y,1.4,10.4);cameraGoal.z=THREE.MathUtils.clamp(cameraGoal.z,-15.4,18.4);camera.position.copy(cameraGoal);lookCurrent.copy(lookGoal);camera.lookAt(lookCurrent);camera.updateMatrixWorld(true);videoGallery.draw(renderer);graphics?.update('house',player);renderer.render(scene,camera);
 }
 $('galleryPause').onclick=()=>{if(!videoGallerySession)return;if(videoGallery.ended)videoGallery.replay();else videoGallery.playing=!videoGallery.playing;};
