@@ -1,25 +1,27 @@
-import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=103';
-import {TownLife} from './town-life.js?v=103';
-import {HomeFamily} from '../home-family.js?v=103';
-import {addHomeDepth} from './home-depth.js?v=103';
-import {addLivingFacilities,tickLivingFacilities} from './living-facilities.js?v=103';
-import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=103';
-import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=103';
-import {MAT_WORLD,PLAYMAT_PLACEMENT,HOME_ROUTINES} from './layout.js?v=103';
-import {ActivityCamera} from './activity-camera.js?v=103';
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=103';
-import {createSchoolPlaymat} from './playmat.js?v=103';
-import {createSchoolBicycle} from './bicycle.js?v=103';
-import {createSchoolActor} from './actor.js?v=103';
-import {ROOM} from '../town-house.js?v=103';
-import {HOME_FOODS} from '../home-meals.js?v=103';
-import {WantWorld} from '../wants.js?v=103';
+import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=104';
+import {TownLife} from './town-life.js?v=104';
+import {HomeFamily} from '../home-family.js?v=109';
+
+import {addLivingFacilities,tickLivingFacilities} from './living-facilities.js?v=104';
+import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=104';
+import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=104';
+import {MAT_WORLD,PLAYMAT_PLACEMENT,HOME_ROUTINES} from './layout.js?v=109';
+import {ActivityCamera} from './activity-camera.js?v=104';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js?v=104';
+import {createSchoolPlaymat} from './playmat.js?v=109';
+import {createSchoolBicycle} from './bicycle.js?v=104';
+import {createSchoolActor} from './actor.js?v=104';
+import {ROOM} from '../town-house.js?v=109';
+import {HOME_FOODS} from '../home-meals.js?v=104';
+import {WantWorld} from '../wants.js?v=104';
 export const SCHOOL_HOME_START=ROOM.start;
 // The V69 map owns every destination; Schoolbus contributes rendering and props only.
 export const SCHOOL_VENUES=[];
 export class SchoolWorld{
  constructor(scene,town,kit){this.scene=scene;this.town=town;this.kit=kit;this.home=createSchoolPlaymat(town.house,{onSound:kit.onPlaymatTone});const layout=PLAYMAT_PLACEMENT;this.home.root.position.set(layout.x,layout.y,layout.z);this.home.root.scale.setScalar(layout.scale);this.view=new ActivityCamera();this.home.root.name='Expanded Schoolbus playmat — V69 home';this.street=new THREE.Group();this.street.name='Town bicycle and neighbours';this.districts=null;this.actorFactory=createSchoolActor(scene);this.activity=null;this.caption='';
- this.actor={g:new THREE.Group(),body:new THREE.Group(),armL:new THREE.Group(),armR:new THREE.Group(),legL:new THREE.Group(),legR:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,pose:null,mv:0,walkT:0,waveT:0};this.actor.g.scale.setScalar(1.6);this.neighbours=[];this.homeDoor=new THREE.Vector3(...[ROOM.door[0],0,ROOM.door[1]]);this.fridgePoint=new THREE.Vector3(...HOME_ROUTINES.fridge.approach);this.washPoint=new THREE.Vector3(...HOME_ROUTINES.wash.approach);this.makeRoutines();this.depth=addHomeDepth(town,kit,this);if(kit.puppet)this.family=new HomeFamily(town,kit);
+ this.actor={g:new THREE.Group(),body:new THREE.Group(),armL:new THREE.Group(),armR:new THREE.Group(),legL:new THREE.Group(),legR:new THREE.Group(),pos:new THREE.Vector3(),yaw:0,pose:null,mv:0,walkT:0,waveT:0};this.actor.g.scale.setScalar(1.6);this.neighbours=[];this.homeDoor=new THREE.Vector3(...[ROOM.door[0],0,ROOM.door[1]]);this.fridgePoint=new THREE.Vector3(...HOME_ROUTINES.fridge.approach);this.washPoint=new THREE.Vector3(...HOME_ROUTINES.wash.approach);this.makeRoutines();this.depth=new THREE.Group();
+ if(town.suite){town.suite.groups.wash.add(this.washRoot,this.brush);}
+if(kit.puppet)this.family=new HomeFamily(town,kit);
  }
  toWorld(v){this.home.root.updateMatrixWorld(true);return this.home.root.localToWorld(v.clone());}
  local(v){this.home.root.updateMatrixWorld(true);return this.home.root.worldToLocal(v.clone());}
@@ -42,7 +44,7 @@ export class SchoolWorld{
  startToyView(id,object){this.toyView={id,object,time:0};this.view.reset();}
  startNeighbour(index,player,kind=null){if(this.neighbourActivity)return false;const n=this.neighbours[index];if(!n)return false;this.neighbourActivity={index,time:0,kind};if(!kind){player.position.copy(n.pos).add(new THREE.Vector3(-2,0,.6));player.rotation.y=Math.PI/2;}return true;}
  nearestHome(position){const choices=[...Object.entries(this.home.activities).map(([id,c])=>({id:'school-'+id,name:c.lab,action:c.lab,point:this.toWorld(new THREE.Vector3(...c.sp))})),{id:'school-fridge',name:'Fridge',action:'Eat some food',point:this.fridgePoint},{id:'school-wash',name:'Washroom',action:'Brush teeth and wash face',point:this.washPoint}];return choices.map(c=>({...c,d:c.point.clone().setY(0).distanceTo(position.clone().setY(0))})).filter(c=>c.d<2).sort((a,b)=>a.d-b.d)[0]||null;}
- setWashStep(visible,player){if(!this.washStep){this.washStep=new THREE.Group();this.washStep.name='Temporary child wash step';for(const [y,h,w,d,z]of [[.08,.16,1.3,.9,.4],[.23,.3,1.3,.7,-.25]]){const m=new THREE.Mesh(schoolBox(w,h,d),schoolMaterial(0xb6d9c7));m.position.set(0,y,z);m.castShadow=m.receiveShadow=true;this.washStep.add(m);}this.town.house.add(this.washStep);}this.washStep.position.copy(this.washPoint);this.washStep.visible=visible;if(!visible&&player)player.position.y=0;}
+ setWashStep(visible,player){if(!this.washStep){this.washStep=new THREE.Group();this.washStep.name='Temporary child wash step';for(const [y,h,w,d,z]of [[.08,.16,1.3,.9,.4],[.23,.3,1.3,.7,-.25]]){const m=new THREE.Mesh(schoolBox(w,h,d),schoolMaterial(0xb6d9c7));m.position.set(0,y,z);m.castShadow=m.receiveShadow=true;this.washStep.add(m);}(this.town.suite?.groups.wash||this.town.house).add(this.washStep);}this.washStep.position.copy(this.washPoint);this.washStep.visible=visible;if(!visible&&player)player.position.y=0;}
  chooseMeal(word){if(!this.fridgeSelecting||!this.fridgeFoods.has(word))return false;this.mealChoice=word;this.fridgeSelecting=false;this.activityTime=0;this.meal.clear();const food=this.fridgeFoods.get(word).clone(true);food.position.set(0,0,0);this.meal.add(food);this.meal.visible=true;return true;}
  start(id,player){if(this.activity)return false;this.setWashStep(id==='wash',player);this.activity=id;this.activityTime=0;this.caption='';this.poseRig(player);this.view.reset();this.actor.pos.copy(this.local(player.position));this.actor.yaw=player.rotation.y;this.actor.g.visible=true;if(['fridge','wash'].includes(id)){player.position.copy(id==='fridge'?this.fridgePoint:this.washPoint);player.rotation.y=-Math.PI/2;this.fridgeDoor.rotation.y=id==='fridge'?-2.5:0;this.brush.visible=id==='wash';this.meal.visible=id==='fridge';this.food.visible=true;}else if(!this.home.start(id,this.actor)){this.activity=null;return false;}if(this.home.activities[id]){player.updateWorldMatrix(true,true);const size=new THREE.Box3().setFromObject(player).getSize(new THREE.Vector3()),extra=Math.max(0,Math.max(size.x,size.z)*.5-.45)+.65,c=this.home.activities[id],away=new THREE.Vector3(c.sp[0]-c.face[0],0,c.sp[2]-c.face[1]).normalize();this.actor.pos.addScaledVector(away,extra);}if(id==='teach'&&player.userData.arms?.[1]){this.pointer=new THREE.Mesh(schoolBox(.03,.7,.03),schoolMaterial(0xb5834a));this.pointer.position.set(0,-.8,0);player.userData.arms[1].add(this.pointer);}return true;}
  tick(dt,t,player,{active=true,reduced=false,riding=false,moving=false,talkingIndex=null}={}){if(!active)return null;tickLivingFacilities(this.living?.motions,t,reduced);this.townLife?.tick(dt,player,{reduced});this.view.restore();if(this.toyView){this.toyView.time+=dt;if(moving||this.toyView.time>=3){this.toyView=null;this.view.reset();}}let finished=null;const gate=this.home.root.userData.gate;if(gate){const centre=gate.getWorldPosition(new THREE.Vector3()),near=player.position.clone().setY(0).distanceTo(centre.setY(0))<2.8;gate.rotation.y+=( (near?-Math.PI/2:0)-gate.rotation.y)*Math.min(1,dt*5);}if(this.activity){if(!this.fridgeSelecting)this.activityTime+=dt;const routine=['fridge','wash'].includes(this.activity);if(routine){const wash=this.activity==='wash';const bite=Math.min(1,this.activityTime/4.8),lift=reduced?0:Math.max(0,Math.sin(this.activityTime*3))*.5;if(!wash&&!this.fridgeSelecting){const turn=player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(Math.PI/4-turn),Math.cos(Math.PI/4-turn))*Math.min(1,dt*4);}this.meal.position.copy(player.position).add(new THREE.Vector3(-.25,(this.mealChoice==='milk'?1.1:1.4)+lift*.5,.9).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y));this.meal.rotation.z=this.mealChoice==='milk'?-.45*lift:0;this.meal.scale.setScalar(this.fridgeSelecting?1:this.mealChoice==='milk'?1:Math.max(.35,1-bite*.6));const rig=player.userData.schoolBody;if(rig&&!wash){rig.rotation.z=reduced?0:Math.sin(this.activityTime*2.2)*.045;rig.rotation.x=reduced?0:Math.sin(this.activityTime*4)*.035;if(this.activityTime>5.1){this.meal.visible=false;rig.position.y=.43+(reduced?0:Math.abs(Math.sin(this.activityTime*4))*.1);}}this.brush.position.copy(player.position).add(new THREE.Vector3(-.2,2.1,.22));this.brush.rotation.z=reduced?0:Math.sin(t*18)*.25;this.water.forEach((d,i)=>{d.visible=wash&&this.activityTime>3;d.position.y=3.05-((t*1.8+i*.1)%.7);});player.userData.arms?.forEach((a,i)=>a.rotation.x=wash?-.9+Math.sin(t*12)*.12:this.activityTime>5.1?-.9+(reduced?0:Math.sin(t*7)*.18):i===0?-1:0);if(wash)player.position.y=.38;if(this.activityTime>=7)finished=this.activity;}else{const out=this.home.tick(dt,t,{reduced});this.caption=out.caption;player.position.copy(this.toWorld(this.home.actionPoint(this.activity,this.actor.pos)));player.position.y=PLAYMAT_PLACEMENT.y+(this.actor.sit?-.30:0);player.rotation.y=this.actor.yaw;this.actorFactory.animate(this.actor,reduced?0:dt,t);const rig=this.poseRig(player);rig.rotation.copy(this.actor.body.rotation);rig.position.y=.43+this.actor.body.position.y;player.userData.legs?.forEach((leg,i)=>leg.rotation.x=(i?this.actor.legR:this.actor.legL).rotation.x);player.userData.arms?.forEach((a,i)=>{const src=i?this.actor.armR:this.actor.armL;a.rotation.x=src.rotation.x;a.rotation.z=src.rotation.z;});if(out.done)finished=this.activity;}player.visible=true;if(finished){this.setWashStep(false,player);this.activity=null;this.brush.visible=false;this.meal.visible=false;this.food.visible=true;this.water.forEach(d=>d.visible=false);this.fridgeDoor.rotation.y=0;player.rotation.z=0;this.finishPose(player);}}

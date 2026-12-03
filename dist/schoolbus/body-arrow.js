@@ -1,4 +1,4 @@
-import {SchoolTHREE as T} from './core.js?v=103';
+import {SchoolTHREE as T} from './core.js?v=104';
 let texture;
 // Screen-facing arrow: its tip stays exactly on the anatomical landmark.
 function arrowTexture(){if(texture)return texture;const w=256,h=128,data=new Uint8Array(w*h*4),points=[[12,44],[136,44],[136,14],[244,64],[136,114],[136,84],[12,84]];

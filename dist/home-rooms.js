@@ -1,0 +1,133 @@
+import * as THREE from './assets/three.module.js';
+
+export const rooms={
+  wash:{name:'Washroom',hallX:-10.65,doorX:-7,bounds:[-19.7,-4,-10,4.6],color:0x26bfc6,wall:0xb7f3e7,floor:0xa3dded,spawn:[-12,.8],blocks:[[-7.7,-5.1,-2.7,.2],[-19.5,-17.7,-5.6,-2.3],[-17.9,-12.6,-9.4,-6.3]]},
+  reading:{name:'Reading Corner',hallX:-5.25,doorX:6,bounds:[-8.6,8.6,-13.42,3],color:0xed7c61,wall:0xffe4a7,floor:0xffcb97,spawn:[0,-.6],blocks:[[-4,4.25,-12.7,-10.4],[-7.75,-5.1,-8.8,-6.5]]},
+  bedroom:{name:'Bedroom',hallX:5.25,doorX:9.9,bounds:[7,24,-14,3.5],color:0x9474da,wall:0xd8d0fa,floor:0xc2b4e8,spawn:[16,.3],blocks:[[7.2,9.9,-7.75,-2.9],[13.52,17.39,-12.82,-8.3],[17.6,19.03,-12.81,-11.18]]},
+  storage:{name:'Storeroom',hallX:10.65,doorX:22.3,bounds:[8,25,0,15],color:0xe48c31,wall:0xffdaa5,floor:0xe5b98c,spawn:[15,10.8],blocks:[[15.3,19.2,.3,2.1],[8.2,11.65,.4,3.2]]}
+};
+export const hallDoors=Object.entries(rooms).map(([key,r])=>({id:'door-'+key,name:r.name,action:'Open '+r.name,point:[r.hallX,-5.65],returnPoint:[r.hallX,-4.92]}));
+export function roomWalk(key,x,z){
+  const {bounds:[l,r,b,f],blocks}=rooms[key];
+  return x>l+.55&&x<r-.55&&z>b+.55&&z<f-.55&&!blocks.some(([l,r,b,f])=>x>l&&x<r&&z>b&&z<f);
+}
+export function roomClamp(key,v){
+  const [l,r,b,f]=rooms[key].bounds;
+  v.x=THREE.MathUtils.clamp(v.x,l+.48,r-.48);v.z=THREE.MathUtils.clamp(v.z,b+.48,f-.48);
+  v.y=THREE.MathUtils.clamp(v.y,1.25,7.48);return v;
+}
+const cream=0xfff5dc;
+function moulding(group,x,y,z,r,thick,color,arc=Math.PI*2){
+  const m=new THREE.Mesh(new THREE.TorusGeometry(r,thick,10,40,arc),new THREE.MeshStandardMaterial({color,roughness:.6}));
+  m.position.set(x,y,z);group.add(m);return m;
+}
+function door(kit,parent,x,z,color,text,key){
+  const {box,orb,board}=kit,g=new THREE.Group();parent.add(g);g.position.set(x,0,z);g.userData.homeDoorKey=key;g.userData.trimColor=color;
+  box(cream,0,2.12,0,3.17,4.24,.34,g);
+  orb(cream,0,4.18,0,1.58,.82,.17,g);
+  box(color,0,2.13,.22,2.78,4.25,.22,g);
+  orb(color,0,4.18,.22,1.39,.62,.11,g);
+  for(const side of [-1,1])box(cream,side*.64,1.16,.36,.93,1.42,.06,g);
+  orb(0x344d67,0,3.43,.37,.57,.57,.07,g);
+  orb(0xb1f4f3,0,3.43,.45,.43,.43,.05,g);
+  orb(0xffcf53,1.02,2.16,.47,.18,.18,.17,g);
+  board(text,0,5.35,.25,4.55,g);
+  return g;
+}
+function modelRoom(kit,key,root){
+  const {box,orb,cyl}=kit,r=rooms[key],[l,e,b,f]=r.bounds,x=(l+e)/2,z=(b+f)/2,w=e-l,d=f-b;
+  for(const [y,c] of [[-.14,r.floor],[8.13,cream]])box(c,x,y,z,w+.5,.30,d+.5,root);
+  for(const at of [b,f]){
+    box(r.wall,x,4,at,w+.28,8.2,.28,root);
+    box(r.color,x,.62,at+(at===b?.19:-.19),w,1.18,.13,root);
+  }
+  for(const at of [l,e]){
+    box(r.wall,at,4,z,.28,8.2,d,root);
+    box(r.color,at+(at===l?.18:-.18),.62,z,.13,1.18,d,root);
+  }
+  // A soft local lamp keeps the colours legible under the solid roof.
+  const lamp=new THREE.PointLight(0xfff3dc,32,24,2);
+  lamp.position.set(x,6.7,z);root.add(lamp);
+  cyl(cream,x,7.64,z,.035,.7,root);
+  orb(r.color,x,7.12,z,.75,.30,.75,root);
+  orb(cream,x,6.95,z,.58,.12,.58,root);
+  root.children.filter(o=>o.isMesh&&o.position.y>=7.9).forEach(roof=>{roof.castShadow=false;});
+  // Inlaid border and arched windows tie the rooms together in their own palettes.
+  const border=cream;
+  for(const dx of [l+.55,e-.55])box(border,dx,.028,z,.15,.025,d-.9,root);
+  for(const dz of [b+.55,f-.55])box(border,x,.028,dz,w-.9,.025,.15,root);
+  const windowZ=z+1.5;
+  orb(cream,e-.19,4.65,windowZ,.14,1.62,1.38,root);
+  orb(0x9bdadf,e-.34,4.65,windowZ,.12,1.39,1.16,root);
+  box(cream,e-.48,4.65,windowZ,.10,2.7,.09,root);
+  box(cream,e-.48,4.65,windowZ,.10,.09,2.22,root);
+  if(key==='wash'){
+    const x=-6.4,z=-1.3;
+    cyl(cream,x,.35,z,.55,.7,root);
+    orb(0xfffaf0,x,.77,z,.72,.41,.89,root);
+    orb(0x98c9d0,x,1.08,z,.53,.08,.67,root);
+    box(cream,x,1.30,z-.82,1.35,1.35,.42,root);
+    box(0x79caca,x+.39,1.71,z-.58,.29,.10,.10,root);
+    const rail=box(0xe3b76b,x,3.8,z+1.1,2.9,.10,.10,root);
+    const curtain=new THREE.Group();curtain.name='Washroom privacy curtain';root.add(curtain);
+    curtain.position.set(x-1.4,0,rail.position.z);
+    for(let i=0;i<12;i++){
+      box(i%2?0x459fa8:0x81cecb,.125+i*.23,2.0,.045*(i%2),.25,3.45,.09,curtain);
+      orb(cream,.125+i*.23,3.76,0,.05,.085,.04,curtain);
+    }
+    curtain.scale.x=.13;
+    // Ripple tiles, a porthole over the sink, and a whale-shaped soaking tub.
+    for(let i=0;i<8;i++)for(let j=0;j<3;j++)box((i+j)%2?0x64d4cd:0x91e1e3,l+.17,1.5+j*.72,b+.98+i*1.67,.14,.67,1.59,root);
+    for(const [rad,col,dx] of [[1.02,0xf9ca59,.26],[.80,0xa9deef,.36]])orb(col,l+dx,4.72,-3.9,.09,rad,rad,root);
+    orb(0x52b9db,-15.2,.76,-7.9,2.30,.75,1.15,root);
+    orb(cream,-15.2,1.31,-7.9,2.15,.28,1.02,root);
+    orb(0x67d8dd,-15.2,1.52,-7.9,1.84,.12,.80,root);
+    for(const side of [-1,1])orb(0x4daed2,-17.1+side*.28,1.65,-8.0,.37,.41,.17,root);
+    orb(0x273960,-13.73,.88,-7.06,.10,.11,.06,root);
+    for(let i=0;i<9;i++)moulding(root,l+1.35+i*1.05,4.55+Math.sin(i*1.7),b+.19,.17+(i%3)*.14,.055,cream);
+  }else if(key==='reading'){
+    orb(0xcf735d,-1.8,.045,-5.4,3.80,.045,2.53,root);
+    orb(0xffcf85,-1.8,.079,-5.4,3.50,.035,2.29,root);
+    // Giant clothbound books frame a cushioned chair beneath the tree canopy.
+    for(let i=0;i<6;i++){
+      const h=2.7+(i%3)*.52;
+      box([0x379c8c,0xd97a58,0xe1aa45][i%3],l+.25,h/2,b+2+i*1.12,.36,h,.96,root);
+      box(cream,l+.46,h-.32,b+2+i*1.12,.07,.11,.85,root);
+    }
+    cyl(0xa97751,-6.9,2.05,-10.1,.37,4.1,root);
+    for(let i=0;i<7;i++)orb(i%2?0x77cfa0:0x49af89,-6.7+Math.cos(i)*1.15,4.4+Math.sin(i)*.55,-10.3,.91,.83,.61,root);
+    orb(0xe58365,-6.45,.5,-7.78,1.22,.55,1.00,root);
+    orb(0xffb36e,-6.45,1.27,-8.40,1.21,1.15,.36,root);
+    orb(0xffde8a,-6.45,.92,-7.66,1.05,.24,.87,root);
+  }else if(key==='bedroom'){
+    orb(0xaf96cf,16.1,.046,-4.05,3.42,.045,2.37,root);
+    // Night-sky mural, moon and a striped canopy anchored behind the bed.
+    box(0x605caa,17.4,4.06,b+.17,11.45,7.65,.12,root);
+    for(let i=0;i<25;i++){
+      const s=.10+(i%3)*.055;
+      box(0xffdf85,12.15+(i%9)*1.18,3.42+(i*17%13)*.30,b+.27,s,s,.08,root).rotation.z=Math.PI/4;
+    }
+    orb(0xffdc85,20.5,5.91,b+.31,.85,.85,.12,root);
+    orb(0x605caa,20.86,6.15,b+.45,.70,.70,.08,root);
+    for(let i=0;i<7;i++)box(i%2?0xb290e5:0xecbbf5,13.83+i*.54,4.55,-12.40,.54,.19,1.98,root).rotation.x=.15;
+    for(const at of [13.67,17.27])cyl(0xd6a1ce,at,2.23,-13.05,.09,4.47,root);
+  }else{
+    // Bin labels, pegboard and a large wind-up key turn storage into a toy workshop.
+    box(0x499a94,12.55,3.65,b+.19,7.8,4.85,.18,root);
+    for(let i=0;i<36;i++)orb(0x317675,9.2+i%9*.78,2.12+Math.floor(i/9)*.90,b+.32,.075,.075,.04,root);
+    for(let i=0;i<3;i++)box([0xf08065,0x7cbfc7,0xffbe64][i],9.83,.48+i*.88,b+1.65,2.42-i*.16,.83,1.77,root);
+    for(const at of [11.12,12.18])moulding(root,at,4.16,b+.49,.5,.12,0xffca64);
+    box(0xffca64,11.64,3.19,b+.48,.22,1.45,.14,root);
+    box(0xffca64,12,2.56,b+.48,.85,.23,.14,root);
+  }
+}
+export function makeRoomDoors(kit){
+  const groups={},doors={hall:[]};
+  for(const [key,r] of Object.entries(rooms)){
+    const group=new THREE.Group();group.name=r.name+' interior';groups[key]=group;
+    modelRoom(kit,key,group);
+    doors.hall.push(door(kit,kit.house,r.hallX,-7.24,r.color,r.name,key));
+    doors[key]=[door(kit,group,r.doorX,r.bounds[2]+.35,r.color,'Playroom','hall')];
+  }
+  return {groups,doors};
+}

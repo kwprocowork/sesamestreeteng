@@ -1,16 +1,16 @@
-import {sculptAdultParent} from './adult-parent-features.js?v=103';
+import {sculptAdultParent} from './adult-parent-features.js?v=104';
 import * as THREE from './assets/three.module.js';
-import {ActivityCamera} from './schoolbus/activity-camera.js?v=103';
-import {schoolBox} from './schoolbus/core.js?v=103';
-import {detailTexture} from './graphics.js?v=103';
-import {findWorldRoute} from './town-navigation.js?v=103';
+import {ActivityCamera} from './schoolbus/activity-camera.js?v=104';
+import {schoolBox} from './schoolbus/core.js?v=104';
+import {detailTexture} from './graphics.js?v=104';
+import {findWorldRoute} from './town-navigation.js?v=104';
 export const FAMILY_CHATS={
  mama:[{model:'Hello, Mama! How are you?',reply:'Hello, my little one! I am happy to see you. How are you feeling today?'},{model:'Mama, what are you doing?',reply:'I am looking after our lovely home. Would you like to play with me?'},{model:'Mama, may I have some milk, please?',reply:'Yes, of course. You can choose milk from our fridge. Remember to say thank you!'},{model:'Mama, I like this toy.',reply:'What a lovely toy! Tell me what it can do.'},{model:'Mama, can we read a book?',reply:'Yes! Let us look at a story together. What can you see in the pictures?'}],
  papa:[{model:'Hello, Papa! How are you?',reply:'Hello, my little one! I am glad to see you. Tell me about your day.'},{model:'Papa, what are you doing?',reply:'I am taking a little walk around our home. Shall we play together?'},{model:'Papa, look at my toy!',reply:'That looks fun! What colour is it? Show me how you play with it.'},{model:'Papa, can you help me, please?',reply:'Of course I can help. We can try together. What would you like to do?'},{model:'Papa, I am ready for an adventure.',reply:'Wonderful! Enjoy your adventure, and tell us about it when you come home.'}]
 };
 export const FAMILY_LINES={near:'Walk over to Mama or Papa, or tap their name above the scene. You can have a little chat together.',waiting:'Let us finish this activity first. Mama and Papa will be happy to chat in a moment.',encourage:'Your turn. Say the sentence out loud, or tell your parent something of your own.',walking:'Let us walk over and say hello.'};
-const stops=[[-12,10.8],[11.5,10.8],[-12,1],[-10,-6],[0,-8.4],[10,-5.5],[12,2],[10,11.5],[-10,11.5]];
-const bounds={left:-18.5,right:18.5,top:-12,bottom:14};
+const stops=[[-7.7,3.8],[7.7,3.8],[-7.8,-2.4],[-7.8,-4.8],[0,-4.75],[7.6,-3.4],[7.6,6.2],[-7.6,6.2],[-7.6,7.9],[7.6,7.9]];
+const bounds={left:-13.4,right:13.4,top:-7.10,bottom:9.62};
 // Invented, playful grown-up variants for this game; they are not claims about canonical families.
 export class HomeFamily{
  constructor(town,kit){this.town=town;this.kit=kit;this.root=new THREE.Group();this.root.name='Home family';this.root.userData.homeFamily=true;town.house.add(this.root);this.view=new ActivityCamera();this.parents=[];this.character='';this.approaching=null;this.time=0;}

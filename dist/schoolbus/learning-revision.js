@@ -1,12 +1,12 @@
-import {showBodyArrow,hideBodyArrow} from './body-arrow.js?v=103';
-import {stageBeat} from './stage-motion.js?v=103';
-import {decorateGarden} from './garden-design.js?v=103';
-import {decorateMagic} from './learning-decor.js?v=103';
-import {cc0Model,cc0Motion} from './cc0-models.js?v=103';
-import {LivingEnvironment,surfaceTexture} from '../environment.js?v=103';
-import {SchoolTHREE as T} from './core.js?v=103';
-import {toy,PARADES} from '../comparison.js?v=103';
-import {makeClassmate} from '../stationery.js?v=103';
+import {showBodyArrow,hideBodyArrow} from './body-arrow.js?v=104';
+import {stageBeat} from './stage-motion.js?v=104';
+import {decorateGarden} from './garden-design.js?v=104';
+import {decorateMagic} from './learning-decor.js?v=104';
+import {cc0Model,cc0Motion} from './cc0-models.js?v=104';
+import {LivingEnvironment,surfaceTexture} from '../environment.js?v=104';
+import {SchoolTHREE as T} from './core.js?v=104';
+import {toy,PARADES} from '../comparison.js?v=104';
+import {makeClassmate} from '../stationery.js?v=104';
 export const MAGIC_LINES=['Welcome to our magical show! Who would like to come on stage and help?','Raise your hand if you would like to help.','Come onto the stage. Let us make some magic!','Pick your favourite animal and dance with it!'];
 export function magicLessons(random=Math.random){const keys=Object.keys(PARADES),a=keys[Math.min(keys.length-1,Math.floor(random()*keys.length))],pool=keys.filter(k=>k!==a&&!PARADES[k].animals.some(n=>PARADES[a].animals.includes(n))),b=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];return[a,b].map(act=>{const p=PARADES[act],index=Math.min(1,Math.floor(random()*2));return {kind:'contrast',act,name:'Magic '+act,words:p.animals,word:p.animals[index],sentence:'The '+p.animals[index]+' is '+p.words[index]+'.',question:'Which is '+p.words[index]+'?',action:'Watch our magical comparison'};});}
 export function magicRoom(root,kit){const {cube}=kit;cube(0xf0d8ba,0,-.15,-6,38,.3,44,root);cube(0xad8dc8,0,4,-28,38,8,.35,root);for(const x of[-19,19])cube(0xd6b9e6,x,4,-6,.3,8,44,root);cube(0xffe1a5,0,.15,-13,21,.3,12,root);kit.labelBoard?.('ABBY’S MAGIC SHOW',0,5.5,-26,12,root);const audience=[];for(const z of[4,8])for(const x of[-6,-3,3,6]){cube(0xc1a4ce,x,.35,z,1.5,.7,1.2,root);const e=makeClassmate(root,false,kit,{coat:[0x629d98,0xa77db0,0x648aba,0xc78a64][audience.length%4],name:'Magic classmate '+(audience.length+1),hat:audience.length%3===0?0xe1b762:null});e.node.position.set(x,.35,z);e.node.scale.setScalar(.8);e.node.rotation.y=Math.PI;e.feet?.forEach(f=>{f.position.z=.55;f.position.y=.25;});e.node.userData.seated=true;e.node.position.y=.5;audience.push(e);}const e=makeClassmate(root,false,kit,{coat:[0x629d98,0xa77db0,0x648aba,0xc78a64][audience.length%4],name:'Magic classmate '+(audience.length+1),hat:audience.length%3===0?0xe1b762:null});e.node.position.set(7,.35,11);e.node.rotation.y=Math.PI;e.feet?.forEach(f=>{f.position.z=.55;f.position.y=.25;});e.node.userData.seated=true;e.node.position.y=.5;audience.push(e);const decor=decorateMagic(root,kit);return {floor:root.children[0],audience,playerSeat:new T.Vector3(0,.56,8),inside:true,interactions:[],motions:[],living:[],spinners:[],seats:[],tourFeatures:decor.landmarks,motions:decor.motions,bounds:new T.Box3(new T.Vector3(-19,0,-28),new T.Vector3(19,8,16)),kind:'magic'};}

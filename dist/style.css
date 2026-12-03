@@ -173,3 +173,19 @@ body.cinematic-intro #introCaption button{min-height:40px;font-size:14px}
 body.speaking-turn #listening .model-sentence:not([hidden]){display:block;margin:.4rem 0 0;line-height:1.35;font-size:.95rem;text-align:left}#campusBar>strong{color:#275e58}#campusBar>span{font-size:.95rem;color:#476a60}#campusBar button{border-radius:1rem;background:#fffdf2;border:1px solid #a9c6b5}#houseControls .townToolbar button{background:#fff3cd;border:1px solid #dcc58e;box-shadow:0 2px 0 #bdab7d25;border-radius:.85rem}#world canvas{outline:none}
 
 .story-settings-list{display:grid;gap:10px;padding:14px 0}.story-settings-list label{display:flex;gap:10px;align-items:center;min-height:40px}
+
+.school-film-chapters{grid-template-columns:repeat(6,minmax(0,1fr))!important}.school-film-chapters button{font-size:.85rem!important;padding:.7rem .3rem!important}
+#galleryToolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;padding:.65rem 1rem;background:#e9f5ed;color:#244f5b;border-bottom:3px solid #e8bd6d}#galleryToolbar>div{display:grid;margin-right:auto;gap:.2rem}#galleryToolbar strong{font-size:1.1rem}#galleryFilmTitle{font-size:.9rem}#galleryToolbar progress{width:6rem;accent-color:#6d9e98}#galleryToolbar button,#galleryToolbar a{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .75rem;border:1px solid #b8d2cb;background:#fffbdf;border-radius:.7rem;color:#294b58;font:inherit;text-decoration:none}body.in-video-gallery :is(#lifeHUD,#houseControls,#dialogueDock,#sceneTools,#cameraHint,#app>header,#app>footer,#topNotices,#speakingBanner,#streetSpeech,.bottom-meta){display:none!important}body.in-video-gallery #world{flex:1 1 auto;min-height:220px;height:auto}body.in-video-gallery #app{height:100svh;display:flex;flex-direction:column}@media(max-width:650px){#galleryToolbar{gap:.35rem;padding:.4rem .6rem}#galleryToolbar progress{display:none}#galleryToolbar button,#galleryToolbar a{font-size:.8rem;padding:.4rem .55rem}.school-film-chapters{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+.private-home-room :is(#townDoor,#townActivities,#townMap,#houseView,#schoolHomePlay,#schoolRoutine,#arrangeBought,#familyTalk0,#familyTalk1,#townAtlas){display:none!important}
+
+#voiceDock{display:flex;align-items:center;justify-content:center;gap:.65rem;padding:.22rem .5rem;color:#22545a;font-weight:700}
+#voiceDock[hidden]{display:none}
+#voiceDock button{flex:none;min-height:38px;border:1px solid #8cc8b5;border-radius:12px;background:#e5f9f0;color:#14514a;padding:.35rem .7rem}
+#voiceStatus{font-size:.9rem}
+.story-voice-replay{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.7rem 0}
+
+#lifeHUD .life-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+#lifeHUD .life-bars progress{width:clamp(2.8rem,6vw,6rem)}
+#lifeHUD #lifeRest{accent-color:#9a78bb}#lifeHUD #lifeComfort{accent-color:#4f9ab2}
+@media(max-width:650px){#lifeHUD{flex-wrap:wrap}#lifeHUD .life-bars{width:100%}#lifeHUD .life-bars progress{width:100%}}

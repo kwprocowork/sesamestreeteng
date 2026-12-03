@@ -1,7 +1,7 @@
-import {SchoolTHREE as THREE,schoolBox,schoolMaterial} from './schoolbus/core.js?v=103';
-import {homeModel} from './home-models.js?v=103';
-import {TERRAIN} from './town-terrain.js?v=103';
-import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=103';
+import {SchoolTHREE as THREE,schoolBox,schoolMaterial} from './schoolbus/core.js?v=104';
+import {homeModel} from './home-models.js?v=104';
+import {TERRAIN} from './town-terrain.js?v=104';
+import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=104';
 const BOX=new THREE.BoxGeometry(1,1,1),LEAF=new THREE.SphereGeometry(1,8,6),TRUNK=new THREE.CylinderGeometry(1,1,1,9),CONE=new THREE.ConeGeometry(1,1,10),MAT=new Map();
 export const CANAL={x:-4,half:2.5};
 export function townWaterBlocked(x,z,places,cachedLanes=null){if(Math.abs(x-CANAL.x)>=CANAL.half)return false;const lanes=cachedLanes||places.map(p=>p.lane);if(z>Math.max(...lanes)+5||z<Math.min(...lanes)-6)return false;return !lanes.some(lane=>Math.abs(z-lane)<4.65);}

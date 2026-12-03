@@ -1,5 +1,5 @@
-import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=103';
-import {parkKit} from './park-kit.js?v=103';
+import {SchoolTHREE as T,schoolMaterial as M} from './core.js?v=104';
+import {parkKit} from './park-kit.js?v=104';
 // A single musical stage, with decorations behind the teaching area.
 export function decorateBandstand(root){const g=new T.Group();g.name='Boogie music pavilion';root.add(g);const k=parkKit(g),landmarks=[];
  const tube=(points,r,c)=>{const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),m=new T.Mesh(new T.TubeGeometry(curve,40,r,8,false),M(c));m.castShadow=true;g.add(m);return m;};

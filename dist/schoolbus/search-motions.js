@@ -1,6 +1,6 @@
-import {stageBeat} from './stage-motion.js?v=103';
+import {stageBeat} from './stage-motion.js?v=104';
 // CatStoryWorld bed drape/cushion/blanket and DiscoveryRoom hinged-lid motions.
-import {SchoolTHREE as T} from './core.js?v=103';
+import {SchoolTHREE as T} from './core.js?v=104';
 export function addSearchMotion(s,kit,id){if(s.kind!=='search'&&s.kind!=='ask')return;const {cube,orb,cyl}=kit,g=new T.Group();s.prop.add(g);s.searchMotion={g,kind:s.kind==='ask'?'ask':id==='cat'&&s.index===3||s.final||id==='ball'&&s.index===1?'basket':id==='cat'&&s.index===0?'bed':id==='cat'&&s.index===2?'curtain':id==='cat'?'chair':s.index===3?'box':'peek'};
  const k=s.searchMotion.kind;if(k==='curtain'){g.position.set(0,1.7,.2);for(let n=0;n<7;n++)cyl(0xffbbcc,(n-3)*.32,0,0,.19,3.4,g);}else if(k==='bed'){g.position.set(0,1.15,1.4);cube(0xb8544f,0,-.36,0,3.4,.72,.06,g);for(const x of[-.3,.3])orb(0xa7544f,x,.09,.3,.20,.08,.32,s.prop);}else if(k==='chair'){g.position.set(0,1.65,0);orb(0x83acae,0,0,0,.58,.26,.43,g);}else if(k==='basket'){g.position.set(0,1.38,-1.05);cube(0x89a9d1,0,0,1.05,2.4,.1,2.1,g);}else if(k==='box'){g.position.set(0,1.55,-.9);cube(0xd6b58d,0,0,.9,2,.12,1.8,g);}else{const ring=new T.Mesh(new T.TorusGeometry(.45,.06,8,32),new T.MeshStandardMaterial({color:0xf2d18d}));g.add(ring);g.position.set(-1.4,1.7,.8);cube(0xb69d77,.5,-.55,0,.1,.7,.1,g);g.rotation.z=-.5;}
  s.searchMotion.home=g.position.clone();s.searchMotion.rotation=g.rotation.clone();}

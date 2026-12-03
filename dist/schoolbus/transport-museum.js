@@ -1,6 +1,6 @@
-import {stageBeat} from './stage-motion.js?v=103';
-import {SchoolTHREE as T,schoolMaterial,schoolBox} from './core.js?v=103';
-import {TransportationWorld} from '../transportation.js?v=103';
+import {stageBeat} from './stage-motion.js?v=104';
+import {SchoolTHREE as T,schoolMaterial,schoolBox} from './core.js?v=104';
+import {TransportationWorld} from '../transportation.js?v=104';
 export const MUSEUM_ID='mac-e5ffd6e65424dd64';
 export const MUSEUM_WELCOME='Little child. Welcome to our transportation museum. Explore freely to learn more about transportation.';
 export const MUSEUM_TRANSPORTS=[

@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import {LivePractice,voiceMatches,trimVoiceClip} from './dist/live-practice.js';
+
+for(const [heard,model] of [
+ ['I pick up the bawl', 'I pick up the ball.'],
+ ['Uh, I pick the bawl up.', 'I pick up the ball.'],
+ ['I choose the snak', 'I choose the snake.'],
+ ['I choose snek', 'I choose snake.'],
+ ['The cat isn’t under the bed', 'The cat is not under the bed.'],
+ ['Yes, I can find the cat. It is under the bed.', 'Yes, I can find the cat. It is under the bed.'],
+ ['It’s a train!', 'It is a train.'],
+ ['It has 2 wheels.', 'It has two wheels.'],
+ ['This is the noes, noes.', 'This is the nose.'],
+ ['I have a rubber', 'I have a rubber.'],
+ ['I choose the wabbit', 'I choose the rabbit.'],
+ ['I found an aple', 'I found an apple.'],
+])assert(voiceMatches(heard,model),heard);
+for(const [heard,model] of [
+ ['ball','I pick up the ball.'],
+ ['Pick up the ball','I pick up the ball.'],
+ ['I pick up','I pick up the ball.'],
+ ['snek','I choose the snake.'],
+ ['I choose a turtle','I choose the snake.'],
+ ['under bed','The cat is under the bed.'],
+ ['under the bed','The cat is under the bed.'],
+ ['The cat under the bed','The cat is under the bed.'],
+ ['The cat is on the bed','The cat is under the bed.'],
+ ['The cat is under the bed','The cat is not under the bed.'],
+ ['I will not pick up the ball','I pick up the ball.'],
+ ['Say I choose the snake','I choose the snake.'],
+ ['Can you say I pick up the ball?','I pick up the ball.'],
+ ['I have a pencil','I have a rubber.'],
+ ['This is the right hand','This is the left hand.'],
+ ['This is a boat or a train','This is a train.'],
+ ['This is', 'This is a train.'],
+ ['Where cat?', 'Where is the cat?'],
+ ['train','train'],
+])assert(!voiceMatches(heard,model),heard);
+
+let recognition,streams=0,stopped=0,advanced=[];
+const track={stop(){stopped++;}},stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
+class Recognizer{
+ static async available(){return 'available';}
+ static async install(){throw Error('Already installed');}
+ constructor(){recognition=this;}
+ start(t){assert.equal(t,track);assert.equal(this.processLocally,true);}
+ abort(){}
+ result(transcript){const result=[{transcript}];result.isFinal=true;this.onresult?.({resultIndex:0,results:[result]});}
+}
+class Recorder{
+ start(){this.state='recording';}
+ stop(){this.state='inactive';this.ondataavailable({data:new Blob(['clip'],{type:'audio/webm'})});this.onstop();}
+}
+let played=0,combined;
+const speech=new Float32Array(1000);
+for(let i=350;i<650;i++)speech[i]=i%2?.2:-.2;
+const input={sampleRate:1000,length:1000,numberOfChannels:1,getChannelData:()=>speech};
+const trimmed=trimVoiceClip(input);
+assert.equal(trimmed.length,490);
+assert.equal(trimVoiceClip({...input,getChannelData:()=>new Float32Array(1000)}),null);
+class FakeAudioContext{
+ sampleRate=1000;
+ async resume(){}
+ async decodeAudioData(){return input;}
+ createBuffer(channels,length){assert.equal(channels,1);combined=new Float32Array(length);return {getChannelData:()=>combined};}
+ createBufferSource(){return {connect(){},disconnect(){},stop(){},start(){played++;queueMicrotask(()=>this.onended?.());}};}
+}
+const p=new LivePractice({SpeechRecognition:Recognizer,MediaRecorder:Recorder,AudioContext:FakeAudioContext,
+ navigator:{mediaDevices:{async getUserMedia(){streams++;return stream;}}},setTimeout,clearTimeout});
+assert(await p.enable('local'));
+const turn=(key,model)=>({key,status(){},valid:()=>true,match:line=>voiceMatches(line,model)?model:undefined,accept:value=>advanced.push(value)});
+const ball=turn('1','I pick up the ball.');
+p.tick(ball);await Promise.resolve();assert.equal(streams,0,'parents can coach before My turn');
+p.requestTurn();p.tick(ball);await Promise.resolve();
+recognition.result('bawl');assert.equal(p.clips.length,0);assert.equal(advanced.length,0);
+p.retry();p.tick(turn('1','I pick up the ball.'));await Promise.resolve();
+recognition.result('I pick up the bawl');recognition.result('I pick up the ball');
+assert.equal(p.clips.length,1);
+const choose=turn('2','I choose the snake.');
+p.tick(choose);assert.equal(streams,2,'new turn starts paused');
+p.requestTurn();p.tick(choose);await Promise.resolve();
+const overheard=recognition.onresult;
+p.pause();
+overheard({resultIndex:0,results:[Object.assign([{transcript:'I choose the snake'}],{isFinal:true})]});
+assert.equal(advanced.length,1,'a hint after pause never advances');
+p.requestTurn();p.tick(choose);await Promise.resolve();
+recognition.result('I choose the snek');
+assert.deepEqual(advanced,['I pick up the ball.','I choose the snake.']);
+assert.equal(p.clips.length,2);assert.equal(stopped,streams);
+assert.deepEqual(await Promise.all(p.clips.map(async c=>(await c).length)),[490,490]);
+const rubber=turn('3','This is my rubber');p.tick(rubber);p.requestTurn();p.tick(rubber);await Promise.resolve();const stale=recognition.onresult;
+p.tick(null);stale({resultIndex:0,results:[Object.assign([{transcript:'This is my rubber'}],{isFinal:true})]});
+assert.equal(p.clips.length,2);assert.equal(stopped,streams);
+const button={},status={};await p.playback(button,status);await Promise.resolve();
+assert.equal(played,1,'the answers play as one recording');
+assert.equal(combined.length,1200);
+assert.deepEqual(combined.slice(0,490),trimmed);
+assert(combined.slice(490,710).every(v=>v===0));
+assert.deepEqual(combined.slice(710),trimmed);
+assert.equal(status.textContent,'Replay finished.');
+p.reset();assert.equal(p.clips.length,0);
+p.automatic=true;p.tick(ball);await Promise.resolve();assert(p.attempt);
+p.pause();p.tick(ball);assert(!p.attempt);
+p.requestTurn();p.tick(ball);await Promise.resolve();
+const coached=[{transcript:'Could you say I pick up the ball?'},{transcript:'I pick up the ball'}];coached.isFinal=true;
+recognition.onresult({resultIndex:0,results:[coached]});assert.equal(p.clips.length,0);
+p.reset();
+console.log('PASS: on-device setup, command and sentence matching, mismatch retry, successful clips only, stale recognition cancellation, full ordered replay and reset.');

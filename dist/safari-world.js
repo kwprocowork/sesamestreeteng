@@ -1,7 +1,7 @@
-import {SchoolTHREE as T,schoolBox,schoolMaterial} from './schoolbus/core.js?v=103';
-import {cc0Model} from './schoolbus/cc0-models.js?v=103';
-import {finishGround} from './schoolbus/ground-materials.js?v=103';
-import {wordPicture} from './vocabulary.js?v=103';
+import {SchoolTHREE as T,schoolBox,schoolMaterial} from './schoolbus/core.js?v=104';
+import {cc0Model} from './schoolbus/cc0-models.js?v=104';
+import {finishGround} from './schoolbus/ground-materials.js?v=104';
+import {wordPicture} from './vocabulary.js?v=104';
 export class SafariWorld{
  constructor(scene,actors){this.scene=scene;this.saved=scene.children.filter(o=>!o.isLight&&!o.isCamera).map(o=>[o,o.visible]);this.saved.forEach(([o])=>o.visible=false);this.actorStates=actors.map(g=>({g,position:g.position.clone(),rotation:g.rotation.clone(),pose:g.userData.pose}));this.actors=actors;this.root=new T.Group();this.root.name='Safari Letter Lookout';scene.add(this.root);this.background=scene.background;this.fog=scene.fog;scene.background=new T.Color(0xd3ece3);scene.fog=new T.Fog(0xd3ece3,35,85);this.time=0;this.badges=[];this.fireflies=[];this.foliage=[];
  const box=(c,x,y,z,w,h,d)=>{const m=new T.Mesh(schoolBox(w,h,d),schoolMaterial(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;this.root.add(m);return m;};const floor=new T.Mesh(new T.CylinderGeometry(16,16.6,.4,64),schoolMaterial(0xb5cc84));floor.position.y=-.22;floor.receiveShadow=true;this.root.add(floor);finishGround(floor,'grass',32,32);

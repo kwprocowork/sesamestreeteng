@@ -1,14 +1,15 @@
-import {buildCompactTown} from './compact-town.js?v=103';
-import {finishTown} from './schoolbus/environment-finish.js?v=103';
-import {CHAPTER_INTROS} from './chapter-intros.js?v=103';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=103';
-import {placedHouseBlocks} from './home-goods.js?v=103';
+import {roomWalk} from './home-rooms.js?v=112';
+import {buildCompactTown} from './compact-town.js?v=107';
+import {finishTown} from './schoolbus/environment-finish.js?v=104';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=104';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=104';
+import {placedHouseBlocks} from './home-goods.js?v=109';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=103';
-export {ROOM} from './town-house.js?v=103';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=103';
-import {findWorldRoute} from './town-navigation.js?v=103';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=112';
+export {ROOM} from './town-house.js?v=112';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
+import {findWorldRoute} from './town-navigation.js?v=104';
 
 export const TOWN_NAME = 'Sesame Street Town';
 export const TOWN_LOOP = [-55,55];
@@ -25,6 +26,7 @@ const districts = [
   ['mac-c9e229cf29d0c0d0','Rabbit’s Farm','🥕','#fdd26d',88,-123,0xe18a45,'barn','Adventure Heights'],
 ];
 const facilities = [
+  ['video-gallery','Video Gallery','🎬','#b5dcd9',-64,68,0x599ca7,'cinema','Friendship Harbour','Enter Video Gallery'],
   ['carousel','Rainbow Carousel','🎠','#ffc667',-62,38,0xe56e71,'carousel','Friendship Harbour','Spin the carousel'],
   ['cafe','Cookie Café','🍪','#ffb266',-29,38,0x427fc2,'cafe','Friendship Harbour','Ring the café bell'],
   ['bubble','Bubble Bay','🫧','#7ae1f5',65,38,0x4bbccc,'bubble','Friendship Harbour','Make bubbles'],
@@ -94,7 +96,9 @@ export class TownWorld {
     this.blocks = [];
     this.street.add(this.route);
     this.scene.add(this.house,this.street);
-    const {window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
+    const {suite,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
+    this.suite=suite;this.homeArea='hall';
+    for(const group of Object.values(suite.groups)){group.visible=false;scene.add(group);}
     this.window=window;this.mainDoor=door;this.updateShelf=updateShelf;this.paintHouseInventory=updateInventory;
     this.houseObstacles=[];this.refreshPosters=refreshPosters;this.refreshCabinet=refreshCabinet;
     this.dayWindowMaterial=window.material;
@@ -172,8 +176,14 @@ export class TownWorld {
     for(let i=0;i<points.length-1;i++){const [x,z]=points[i],[nx,nz]=points[i+1],length=Math.hypot(nx-x,nz-z);for(let d=.8;d<length;d+=3){const arrow=new THREE.Mesh(geometry,material);arrow.position.set(x+(nx-x)*d/length,.13,z+(nz-z)*d/length);arrow.rotation.set(-Math.PI/2,0,Math.atan2(nx-x,nz-z));arrow.name='Yellow route direction';this.route.add(arrow);}}
     this.batchStreet(this.route);
   }
+  setHomeArea(key){
+    this.homeArea=key;
+    this.house.visible=key==='hall';
+    for(const [id,group] of Object.entries(this.suite.groups))group.visible=id===key;
+  }
   show(view,night=false) {
-    this.house.visible=view==='house';const ceiling=this.house.getObjectByName('house ceiling');if(ceiling)ceiling.visible=true; // Camera remains inside the complete room shell.
+    this.setHomeArea(view==='house'&&night?'bedroom':'hall');
+    this.house.visible=view==='house'&&!night;const ceiling=this.house.getObjectByName('house ceiling');if(ceiling)ceiling.visible=true; // Camera remains inside the complete room shell.
 
     this.street.visible=view==='town';
     this.night.visible=night;
@@ -184,8 +194,9 @@ export class TownWorld {
     this.scene.fog.near=view==='house'?38:105;
     this.scene.fog.far=view==='house'?77:470;
   }
-  hide() {this.house.visible=false;this.street.visible=false;}
+  hide() {this.setHomeArea('hall');this.house.visible=false;this.street.visible=false;}
   canWalk(x,z,view) {
+    if(view==='house'&&this.homeArea&&this.homeArea!=='hall')return roomWalk(this.homeArea,x,z);
     if(view==='house')return canWalkInHouse(x,z,this.houseObstacles);
     const b=this.bounds,blockers=this.blockGrid?(this.blockGrid.get(Math.floor(x/12)+','+Math.floor(z/12))||[]):this.blocks;
     return x>b.left&&x<b.right&&z>b.top&&z<b.bottom

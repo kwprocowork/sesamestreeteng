@@ -1,6 +1,7 @@
+import {buildVideoGalleryFacade} from './gallery-building.js?v=104';
 import * as T from './assets/three.module.js';
-import {LivingEnvironment,surfaceTexture} from './environment.js?v=103';
-import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=103';
+import {LivingEnvironment,surfaceTexture} from './environment.js?v=104';
+import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=104';
 // Half the former town's linear footprint; full-size buildings, actors and props.
 export function buildCompactTown(world,places,g,{spine,loop}){
  const box=world.cube,b=world.bounds,lanes=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b),mid=(b.top+b.bottom)/2,depth=b.bottom-b.top;
@@ -24,7 +25,7 @@ export function buildCompactTown(world,places,g,{spine,loop}){
   box(0xebdfbf,p.x,.015,p.z,p.width+1,.1,p.depth+.8,g);
   box(0xf0dfbb,p.x,.04,(front+p.lane)/2,3.4,.14,p.lane-front,g);
   world.blocks.push([p.x-p.width/2-.08,p.x+p.width/2+.08,p.z-p.depth/2-.08,front+.08]);
-  if(p.action)buildTownFacility(p,g,world,world.cube);else buildTownFacade(p,g,world.cube);
+  if(p.id==='video-gallery')buildVideoGalleryFacade(p,g,world.cube);else if(p.action)buildTownFacility(p,g,world,world.cube);else buildTownFacade(p,g,world.cube);
   for(const side of[-1,1]){const x=p.x+side*(p.width/2+.8);lamp(x,p.lane-4.3);}
  }
  // Small planted benches between rows replace the former huge empty districts.
