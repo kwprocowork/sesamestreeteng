@@ -7,8 +7,8 @@ import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './s
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=128';
-export {ROOM} from './town-house.js?v=128';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=131';
+export {ROOM} from './town-house.js?v=131';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
@@ -167,6 +167,7 @@ export class TownWorld {
   }
   showRoute(points) {
     this.clearGroup(this.route);
+    if(points.length<2)return;
     for(let i=0;i<points.length-1;i++) {
       const [x,z]=points[i], [nx,nz]=points[i+1];
       const length=Math.hypot(nx-x,nz-z);
@@ -244,7 +245,7 @@ export class TownCameraHeading{
     }else{
       this.wait+=elapsed;
     }
-    if(this.wait<3||this.aligned)return false;
+    if(this.wait<1.5||this.aligned)return false;
     const offset=wrappedAngle(facing-this.heading);
     this.heading+=offset*blend;
     if(Math.abs(offset)>.015)return false;

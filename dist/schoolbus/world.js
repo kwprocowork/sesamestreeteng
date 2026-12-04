@@ -13,7 +13,7 @@ import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js
 import {createSchoolPlaymat} from './playmat.js?v=123';
 import {createSchoolBicycle,makeBicycleRack} from './bicycle.js?v=129';
 import {createSchoolActor} from './actor.js?v=104';
-import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=125';
+import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=127';
 import {ROOM} from '../town-house.js?v=128';
 import {HOME_FOODS} from '../home-meals.js?v=104';
 import {WantWorld} from '../wants.js?v=104';
@@ -130,11 +130,18 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
 }else{const out=this.home.tick(dt,t,{reduced});this.caption=out.caption;player.position.copy(this.toWorld(this.home.actionPoint(this.activity,this.actor.pos)));player.position.y=PLAYMAT_PLACEMENT.y+(this.actor.sit?-.30:0);player.rotation.y=this.actor.yaw;this.actorFactory.animate(this.actor,reduced?0:dt,t);const rig=this.poseRig(player);rig.rotation.copy(this.actor.body.rotation);rig.position.y=.43+this.actor.body.position.y;player.userData.legs?.forEach((leg,i)=>leg.rotation.x=(i?this.actor.legR:this.actor.legL).rotation.x);player.userData.arms?.forEach((a,i)=>{const src=i?this.actor.armR:this.actor.armL;a.rotation.x=src.rotation.x;a.rotation.z=src.rotation.z;});if(out.done)finished=this.activity;}player.visible=true;if(finished){this.setWashStep(false,player);this.activity=null;this.brush.visible=false;this.toothpaste.visible=false;this.meal.visible=false;this.food.visible=true;this.water.forEach(d=>d.visible=false);this.fridgeDoor.rotation.y=0;player.rotation.z=0;this.finishPose(player);}}
  if(this.neighbourActivity){const a=this.neighbourActivity;a.time+=dt;const n=this.neighbours[a.index];n.yaw=Math.atan2(player.position.x-n.pos.x,player.position.z-n.pos.z);const cap=a.kind?a.kind==='cap':a.index%2===0,part=(!a.kind||['cap','zipper'].includes(a.kind))?n.bagParts?.[cap?8:3]:null;if(part){part.userData.routineBase??=part.position.clone();part.position.copy(part.userData.routineBase);if(cap){part.rotation.y=reduced?0:a.time*5;part.position.y+=Math.min(.4,a.time*.2);}else part.scale.x=1-Math.min(.8,a.time*.3);}n.waveT=.4;player.userData.arms?.forEach(arm=>arm.rotation.x=-.7);if(a.time>=3){if(part){part.position.copy(part.userData.routineBase);part.scale.x=1;part.rotation.y=0;}finished='neighbour-'+a.index;this.neighbourActivity=null;}}
  this.neighbours.forEach((e,i)=>{const busy=this.neighbourActivity?.index===i||talkingIndex===i,near=e.pos.distanceTo(player.position)<5;e.mv=0;if(!busy&&!near&&['walk','deliver','sweep'].includes(e.job)){e.wander-=dt;if(e.wander<=0){e.wander=2+(i%4);e.yaw+=(i%2?1:-1)*(.7+Math.sin(t+i)*.4);}const x=e.pos.x+Math.sin(e.yaw)*dt*1.45,z=e.pos.z+Math.cos(e.yaw)*dt*1.45;if(clearBicycleDock(x,z)&&this.town.canWalk(x,z,'town')&&x>this.town.bounds.left&&x<this.town.bounds.right&&z>this.town.bounds.top&&z<this.town.bounds.bottom){e.pos.x=x;e.pos.z=z;e.mv=1;}else e.yaw+=Math.PI*.7;}e.pose=busy?'give':near?'wave':jobPose(e.job);animateActivityActor(this.actorFactory,e,reduced?0:dt,t+i);tickNeighbourJob(e,t+i,{busy:busy||near,reduced});});if(this.bike&&riding){this.bike.position.copy(player.position).setY(0);this.bike.rotation.y=player.rotation.y;const b=this.bike.userData;b.wr.rotation.x=t*6;b.wf.rotation.x=t*6;b.cr.rotation.x=t*6;player.position.y=.65;player.userData.legs?.forEach((l,i)=>l.rotation.x=-.9+Math.sin(t*7+i*Math.PI)*.4);}return finished;}
- camera(position,look,player,camera={fov:55,aspect:1.6},force=false){if(this.neighbourActivity){const n=this.neighbours[this.neighbourActivity.index];look.copy(player.position).lerp(n.pos,.5).add(new THREE.Vector3(0,1.4,0));position.copy(look).add(new THREE.Vector3(0,2.4,8));return true;}if(!this.activity&&!this.toyView){this.view.reset();return false;}if(isCampPlay(this.activity)){
+ camera(position,look,player,camera={fov:55,aspect:1.6},force=false,reduced=false){if(this.neighbourActivity){const n=this.neighbours[this.neighbourActivity.index];look.copy(player.position).lerp(n.pos,.5).add(new THREE.Vector3(0,1.4,0));position.copy(look).add(new THREE.Vector3(0,2.4,8));return true;}if(!this.activity&&!this.toyView){this.view.reset();return false;}if(isCampPlay(this.activity)){
  const spot=CAMP[this.activity.slice(5)];
  look.set(spot.x-.64,spot.focusY,spot.z);
+ if(this.activity==='camp-window'){
+  const time=this.activityTime;
+  const drift=reduced?0:THREE.MathUtils.smoothstep(time,1.8,4.7)*(1-THREE.MathUtils.smoothstep(time,5.55,7));
+  look.set(spot.x,2.67+.36*drift,spot.z-.18);
+  position.set(spot.x-1.9*(1-drift),2.85+.15*drift,spot.z-8+1.4*drift);
+  return true;
+ }
  const bed=this.activity==='camp-bed';
- position.set(spot.x-(bed?6.3:6.9),bed?4.7:3.72,spot.z+(bed?2.5:.27));
+ position.set(spot.x-(bed?6.3:6.9),bed?4.7:2.08,spot.z+(bed?2.5:.05));
  if(this.activity==='camp-tent'){
   const roots=this.town.house.children
    .filter(node=>node!==this.town.camp.tent&&node!==this.home.root&&!node.name.startsWith('house '))

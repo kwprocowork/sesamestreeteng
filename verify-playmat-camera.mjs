@@ -58,6 +58,20 @@ for(const [key,id] of [['tent','camp-tent'],['bed','camp-bed'],['horse','camp-ho
 }
 console.log('PASS: compact playmat, reachable tent, bed and horse interactions, open tent floor play, bounce, rocking, safe return and reset.');
 
+const windowSpot=CAMP.window;
+child.position.set(...[windowSpot.approach[0],0,windowSpot.approach[1]]);
+assert.equal(world.nearestHome(child.position).id,'school-camp-window');
+assert(world.start('camp-window',child));
+for(let i=0;i<57;i++)world.tick(.05,i*.05,child);
+const framedView=town.camp.window.root;
+assert(framedView.children.some(part=>part.isGroup&&part.scale.x<.4),'curtains gather to reveal the view');
+const shotPosition=new THREE.Vector3(),shotLook=new THREE.Vector3();
+world.camera(shotPosition,shotLook,child,camera);
+assert(shotPosition.z<windowSpot.z&&shotLook.distanceTo(framedView.position)<.5);
+for(let i=57;i<142;i++)world.tick(.05,i*.05,child);
+assert.equal(world.activity,null);
+assert.equal(child.position.y,0);
+
 world.start('wash',child);
 for(let i=0;i<20;i++)world.tick(.05,i*.05,child);
 assert(child.position.y>.7,'player stands on the taller step while brushing');
@@ -70,10 +84,10 @@ chase.reset(Math.PI);
 for(let i=0;i<600;i++)chase.update(Math.PI,1/60,.12);
 assert.equal(chase.heading,Math.PI,'steady facing keeps the same street angle');
 chase.update(Math.PI/2,1/60,.12);
-chase.update(Math.PI/2,2.8,.12);
-assert.equal(chase.heading,Math.PI,'turns wait three seconds');
+chase.update(Math.PI/2,1.4,.12);
+assert.equal(chase.heading,Math.PI,'turns wait one and a half seconds');
 chase.update(0,1/60,.12);
-chase.update(0,2.9,.12);
+chase.update(0,1.4,.12);
 assert.equal(chase.heading,Math.PI,'a further turn restarts the delay');
 chase.update(0,.1,.15);
 assert(chase.heading<Math.PI&&chase.heading>0,'realignment eases in');
@@ -81,7 +95,7 @@ for(let i=0;i<60;i++)chase.update(0,1/60,.15);
 assert.equal(chase.heading,0);
 chase.reset(Math.PI-.02);
 chase.update(-Math.PI+.20,0,.5);
-chase.update(-Math.PI+.20,3,.5);
+chase.update(-Math.PI+.20,1.5,.5);
 assert(chase.heading>Math.PI,'rotation takes the short turn across the wrap');
 for(const word of ['apple','bread','egg','milk']){
  world.fridgeSelecting=true;
@@ -133,3 +147,33 @@ parked.bike.position.set(30,0,30);parked.parkBicycle();
 assert.deepEqual(parked.bike.position.toArray(),rack.position.toArray());
 assert.equal(parked.bike.rotation.y,BICYCLE_DOCK.yaw);
 console.log('PASS: bicycle is easy to reach from the home doorstep and returns to its marked rack.');
+
+const [{default:fs},{default:vm}]=await Promise.all([import('node:fs'),import('node:vm')]);
+const game=fs.readFileSync(new URL('./dist/game.js',import.meta.url),'utf8');
+const first={id:'cat',name:'Cat’s Hideaway'},second={id:'letters',name:'Letter Garden'};
+const events=[],nodes=new Map();
+const node=id=>{
+ if(!nodes.has(id))nodes.set(id,{style:{},appendChild(){},animate(){return {}; }});
+ return nodes.get(id);
+};
+const context=vm.createContext({
+ dailyLife:{healthy:true,state:{stage:'home',completed:[]},leaveHome(){this.state.stage='journey';return true;}},
+ schoolRiding:false,HOME:{x:0,doorZ:0},showTownView(){events.push('outside');},
+ townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
+ schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
+ randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
+ showModal:kind=>events.push(kind),$:node,document:{createElement:()=>({style:{}})},
+ reducedTownMotion:{matches:true},sessionToken:1
+});
+const depart=game.slice(game.indexOf('function schoolDepart()'),game.indexOf('function schoolMissionChoices()'));
+const wheel=game.slice(game.indexOf('function schoolSpinWheel('),game.indexOf('function schoolNearest()'));
+vm.runInContext(depart+wheel+'\nschoolDepart()',context);
+assert.deepEqual(events,['outside','school-wheel']);
+node('spinStoryWheel').onclick();
+assert.deepEqual(events,['outside','school-wheel','letters']);
+assert.match(node('storyWheelResult').textContent,/Letter Garden/);
+events.length=0;
+context.dailyLife.state.completed=[first.id];
+vm.runInContext('schoolDepart()',context);
+assert.deepEqual(events,['outside','letters']);
+console.log('PASS: first departure waits for a manual spin before activating the route; the second departure routes immediately.');
