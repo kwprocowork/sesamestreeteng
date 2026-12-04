@@ -71,16 +71,64 @@ export class LivePractice{
     this.api=api;this.mode='';this.clips=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;
   }
   get Recognizer(){return this.api.SpeechRecognition||this.api.webkitSpeechRecognition;}
-  get supported(){return !!(this.Recognizer&&this.api.MediaRecorder&&(this.api.AudioContext||this.api.webkitAudioContext)&&this.api.navigator?.mediaDevices?.getUserMedia);}
+  get canRecord(){return !!(this.api.MediaRecorder&&(this.api.AudioContext||this.api.webkitAudioContext)&&this.api.navigator?.mediaDevices?.getUserMedia);}
+  get supported(){return !!this.Recognizer;}
+  get usesBrowserMic(){return this.mode==='browser'&&(!this.canRecord||this.android||this.appleSpeech);}
   get localSupported(){return typeof this.Recognizer?.available==='function'&&typeof this.Recognizer?.install==='function';}
-  async enable(mode){
-    if(!this.supported)return false;
-    if(mode==='local'){
-      if(!this.localSupported)return false;
-      const options={langs:['en-US'],processLocally:true};
-      const status=await this.Recognizer.available(options);
-      if(status!=='available'&&(status==='unavailable'||!await this.Recognizer.install(options)))return false;
+  async checkMicrophone(){
+    const devices=this.api.navigator?.mediaDevices;
+    if(!devices?.getUserMedia)return 'unavailable';
+    if(this.api.document?.permissionsPolicy?.allowsFeature('microphone')===false)return 'embedded';
+    try{
+      const stream=await devices.getUserMedia({audio:true,video:false});
+      stream.getTracks().forEach(track=>track.stop());
+      return 'ready';
+    }catch(error){
+      if(error.name==='NotAllowedError'||error.name==='SecurityError')return 'permission';
+      if(error.name==='NotFoundError')return 'missing';
+      if(error.name==='NotReadableError')return 'busy';
+      return 'unavailable';
     }
+  }
+  get appleSpeech(){
+    const browser=this.api.navigator;
+    return browser?.vendor==='Apple Computer, Inc.'||/iPad|iPhone|iPod/i.test(browser?.userAgent||'');
+  }
+  get android(){return /Android/i.test(this.api.navigator?.userAgent||'');}
+  async inspectLocalPacks(){
+    if(!this.localSupported)return [];
+    const preferred=this.api.navigator?.language;
+    const locales=[...new Set([/^en-[a-z]{2}$/i.test(preferred||'')?preferred:'en-US','en-US','en-GB'])];
+    return Promise.all(locales.map(async lang=>{
+      const option={langs:[lang],processLocally:true};
+      try{return {option,state:await this.Recognizer.available(option)};}
+      catch(error){return {option,state:error.name==='NotAllowedError'?'blocked':'error'};}
+    }));
+  }
+  async enable(mode,onStatus=()=>{}){
+    if(!this.supported)return false;
+    this.setupIssue='';
+    if(mode==='local'){
+      if(!this.localSupported){this.setupIssue='unsupported';return false;}
+      const packs=await this.inspectLocalPacks();
+      const options=packs.map(({option})=>option);
+      const states=packs.map(({state})=>state);
+      let index=states.indexOf('available');
+      for(let i=0;index<0&&i<states.length;i++){
+        if(!['downloadable','downloading'].includes(states[i]))continue;
+        onStatus('Preparing the '+options[i].langs[0]+' speech pack…');
+        try{
+          if((await this.Recognizer.install(options[i]))||
+             (await this.Recognizer.available(options[i]))==='available')index=i;
+        }catch{this.setupIssue='download';}
+      }
+      if(index<0){
+        this.setupIssue=states.includes('blocked')?'blocked':states.includes('error')?'error':
+          states.some(state=>['downloadable','downloading'].includes(state))?'download':'unsupported';
+        return false;
+      }
+      this.language=options[index].langs[0];
+    }else this.language='en-US';
     this.mode=mode;this.retryAt=0;return true;
   }
   tick(turn){
@@ -107,20 +155,31 @@ export class LivePractice{
   async listen(turn){
     const attempt={turn};this.attempt=attempt;turn.status('Starting microphone…');
     try{
-      const stream=await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
-      if(this.attempt!==attempt){stream.getTracks().forEach(t=>t.stop());return;}
-      attempt.stream=stream;
+      if(!this.usesBrowserMic&&this.canRecord){
+        try{
+          const stream=await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+          if(this.attempt!==attempt){stream.getTracks().forEach(t=>t.stop());return;}
+          attempt.stream=stream;
+          const recorder=attempt.recorder=new this.api.MediaRecorder(stream),parts=[];
+          attempt.clip=new Promise(resolve=>{
+            recorder.ondataavailable=e=>{if(attempt.accepted&&e.data.size)parts.push(e.data);};
+            recorder.onstop=()=>resolve(parts.length?new Blob(parts,{type:recorder.mimeType||parts[0].type}):null);
+            recorder.onerror=()=>resolve(null);
+          });
+          recorder.start();
+        }catch(error){
+          if(this.attempt!==attempt)return;
+          this.releaseRecorder(attempt);
+          if(this.mode==='local'&&error.name==='NotAllowedError')throw error;
+        }
+      }
       if(!turn.valid()){this.cancel();return;}
-      const recorder=attempt.recorder=new this.api.MediaRecorder(stream),parts=[];
-      attempt.clip=new Promise(resolve=>{
-        recorder.ondataavailable=e=>{if(attempt.accepted&&e.data.size)parts.push(e.data);};
-        recorder.onstop=()=>resolve(parts.length?new Blob(parts,{type:recorder.mimeType||parts[0].type}):null);
-        recorder.onerror=()=>resolve(null);
-      });
-      recorder.start();
       const recognizer=attempt.recognizer=new this.Recognizer();
-      recognizer.lang='en-US';recognizer.continuous=false;recognizer.interimResults=false;recognizer.maxAlternatives=3;
+      recognizer.lang=this.language||'en-US';recognizer.continuous=false;recognizer.interimResults=false;recognizer.maxAlternatives=3;
       if(this.mode==='local')recognizer.processLocally=true;
+      recognizer.onstart=()=>{
+        if(this.attempt===attempt&&turn.valid())turn.status('Listening…');
+      };
       recognizer.onresult=e=>{
         if(this.attempt!==attempt||!turn.valid())return;
         for(let i=e.resultIndex;i<e.results.length;i++){
@@ -129,7 +188,7 @@ export class LivePractice{
             const choice=turn.match(alt.transcript);
             if(choice===undefined)continue;
             attempt.accepted=true;
-            this.clips.push(this.cleanAnswer(attempt.clip));
+            if(attempt.clip)this.clips.push(this.cleanAnswer(attempt.clip));
             this.armed=null;this.cancel();turn.status('Heard you!');turn.accept(choice);return;
           }
         }
@@ -139,27 +198,47 @@ export class LivePractice{
       recognizer.onerror=e=>{
         if(this.attempt!==attempt)return;
         if(e.error==='no-speech'){this.retryLater(turn,'Ready for another try.');return;}
-        this.cancel();this.mode='';turn.status('Microphone unavailable. You can use the button below.');
+        this.cancel();this.mode='';
+        turn.status({
+          'not-allowed':'Microphone permission was blocked. Check the microphone permission for this game page.',
+          'service-not-allowed':'The browser refused the speech service. Open the game in its own browser tab and try again.',
+          'network':'The browser speech service could not connect. Check your connection and try again.',
+          'audio-capture':'The browser could not open the microphone. Close any app using it and try again.',
+          'language-not-supported':this.android?'Android Chrome could not start English recognition in this mode.':'This English pack cannot be used by the current recognizer.'
+        }[e.error]||'Speech recognition stopped. Tap Enable live voice to retry.');
       };
       attempt.timer=this.api.setTimeout(()=>{if(this.attempt===attempt)this.retryLater(turn,'Ready for another try.');},22000);
-      // The local recognizer can use exactly the track being recorded.
-      if(this.mode==='local')recognizer.start(stream.getAudioTracks()[0]);else recognizer.start();
-      turn.status('Listening…');
-    }catch{
+      // Safari and Android start with the recognizer’s microphone. Other supported browsers may share a recorder track.
+      if(attempt.stream){
+        try{recognizer.start(attempt.stream.getAudioTracks()[0]);}
+        catch(error){
+          if(!['TypeError','NotSupportedError'].includes(error.name))throw error;
+          this.releaseRecorder(attempt);recognizer.start();
+        }
+      }else recognizer.start();
+    }catch(error){
       if(this.attempt!==attempt)return;
-      this.cancel();this.mode='';turn.status('Microphone unavailable. You can use the button below.');
+      this.cancel();this.mode='';
+      turn.status(error.name==='NotAllowedError'?
+        'Microphone permission was blocked. Tap Enable live voice for help.':
+        'Microphone unavailable. Tap Enable live voice to check it.');
     }
   }
   retryLater(turn,message){
     this.cancel();this.failures++;this.retryAt=Date.now()+900;
     turn.status(this.failures>=2?'Tap My turn and try the whole sentence.':message);
   }
+  releaseRecorder(attempt){
+    if(attempt.recorder?.state==='recording')attempt.recorder.stop();
+    attempt.stream?.getTracks().forEach(track=>track.stop());
+    attempt.stream=null;attempt.clip=null;
+  }
   cancel(){
     const a=this.attempt;if(!a)return;
     this.attempt=null;this.api.clearTimeout(a.timer);
-    if(a.recorder&&a.recorder.state!=='inactive')a.recorder.stop();
-    if(a.recognizer){a.recognizer.onresult=a.recognizer.onend=a.recognizer.onerror=null;try{a.recognizer.abort();}catch{}}
-    a.stream?.getTracks().forEach(track=>track.stop());
+    this.releaseRecorder(a);
+    if(a.recognizer){a.recognizer.onstart=a.recognizer.onresult=a.recognizer.onend=a.recognizer.onerror=null;try{a.recognizer.abort();}catch{}}
+
   }
   reset(){
     this.cancel();this.stopPlayback();this.clips=[];this.turn=null;this.armed=null;this.retry();

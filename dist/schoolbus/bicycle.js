@@ -13,3 +13,29 @@ export const createSchoolBicycle=()=>{const g=new THREE.Group(),pk=M(0xf3b9b4,{r
   const cr=new THREE.Group();cr.position.set(0,.2,-.04);g.add(cr);[-1,1].forEach(s_=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.02,.1),gy);arm.position.set(s_*.07,0,s_*.05);cr.add(arm);const pd=new THREE.Mesh(new THREE.BoxGeometry(.07,.02,.045),or);pd.position.set(s_*.1,0,s_*.1);cr.add(pd)});
   [-1,1].forEach(s_=>{const tw=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.03,14),bk);tw.rotation.z=Math.PI/2;tw.position.set(s_*.2,.065,-.36);g.add(tw);tube([s_*.2,.065,-.36],[s_*.05,.24,-.3],.009,bk)});
   g.scale.setScalar(1.45);g.userData={wr,wf,cr};return g};
+// The open side faces the house path so the bicycle can be mounted from the pavement.
+export function makeBicycleRack({cube,cyl,orb,labelBoard},x,z){
+ const root=new THREE.Group();
+ root.name='Bicycle rack by My House';
+ root.position.set(x,0,z);
+ cube(0x88c6d5,0,.023,0,2.42,.046,2.06,root);
+ cube(0xffefc2,0,.052,.87,2.33,.019,.085,root);
+ const posts=M(0x327688,{roughness:.38,metalness:.4});
+ const tube=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  V(0,.09,-.58),V(0,.63,-.58),V(0,.82,-.35),V(0,.78,-.12),V(0,.08,-.06)
+ ]),24,.071,8,false);
+ for(const side of [-1,1]){
+  const rail=new THREE.Mesh(tube,posts);
+  rail.position.x=side*.46;rail.castShadow=true;root.add(rail);
+  for(const dz of [-.58,-.06])cyl(0xe2e5cc,side*.46,.07,dz,.145,.11,root);
+ }
+ const sign=createSchoolBicycle();
+ sign.position.set(-1.12,1.42,-.54);
+ sign.rotation.y=Math.PI/2;
+ sign.scale.setScalar(.54);
+ root.add(sign);
+ cyl(0x327688,-1.12,.72,-.63,.075,1.43,root);
+ orb(0xffdd82,-1.12,1.93,-.66,.11,.11,.105,root);
+ labelBoard('Bicycle',-1.12,1.19,-.55,1.53,root);
+ return root;
+}

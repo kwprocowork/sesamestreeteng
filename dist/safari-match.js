@@ -3,7 +3,7 @@ export const SAFARI_WORDS=['apple','ant','ball','butterfly'];
 export const SAFARI_LINES={a:'A is for apple and ant.',b:'B is for ball and butterfly.',try:'I guess I know them. Let me try.',match:'Draw a line from each picture to its word. Look at the colourful first letter.',again:'Have another look. You can try again.',yes:'A lovely match!',choose:'Four lovely matches! Choose a picture for your show and tell.',tell:'Tell your grown-up about your picture. What is it? What is it like?'};
 export const SAFARI_MODELS={apple:'This is an apple. It is red.',ant:'This is an ant. It is small.',ball:'This is a ball. It is round.',butterfly:'This is a butterfly. It is pretty.'};
 export class SafariRound{
- constructor(random=Math.random){this.pictures=[...SAFARI_WORDS];this.words=[...SAFARI_WORDS];for(let i=3;i>0;i--){const j=Math.floor(random()*(i+1));[this.words[i],this.words[j]]=[this.words[j],this.words[i]];}if(this.words.every((w,i)=>w===this.pictures[i]))this.words.push(this.words.shift());this.matches=new Set();this.pick=null;}
+ constructor(random=Math.random){const mix=items=>{for(let i=items.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;};this.pictures=mix([...SAFARI_WORDS]);this.words=mix([...SAFARI_WORDS]);if(this.words.every((w,i)=>w===this.pictures[i]))this.words.push(this.words.shift());this.matches=new Set();this.pick=null;}
  match(picture,word){if(!SAFARI_WORDS.includes(picture)||this.matches.has(picture)||picture!==word)return false;this.matches.add(picture);return true;}
  choose(word){if(this.matches.size!==4||!SAFARI_WORDS.includes(word))return false;this.pick=word;return true;}
 }

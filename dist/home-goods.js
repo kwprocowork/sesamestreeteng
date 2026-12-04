@@ -40,13 +40,13 @@ export const HOME_GOODS=Object.entries(collections).flatMap(([kind,rows])=>
 export const HOME_ITEM=new Map(HOME_GOODS.map(item=>[item.id,item]));
 export const canPlaceOnFloor=item=>item?.kind==='furniture'||item?.kind==='decoration';
 export const HOUSE_SLOTS=[
-  {id:'reading-left',name:'Playroom · west wall',x:-12.23,z:-2.25,turn:1},
-  {id:'play-left',name:'Playroom · beside toy shelves',x:-12.23,z:6.55,turn:1},
-  {id:'porch-east',name:'East wall · front',x:12.23,z:6.55,turn:3},
-  {id:'bed-east',name:'Front wall · far left',x:-9.05,z:8.52,turn:2},
-  {id:'hall-left',name:'Front wall · left of the door',x:-4.82,z:8.52,turn:2},
-  {id:'hall-right',name:'Front wall · right of the door',x:4.82,z:8.52,turn:2},
-  {id:'play-right',name:'Front wall · far right',x:9.05,z:8.52,turn:2},
+  {id:'reading-left',name:'Washroom wall',x:-12.10,z:-3.85,turn:1},
+  {id:'play-left',name:'Reading Corner wall',x:-7.65,z:-3.20,turn:1},
+  {id:'porch-east',name:'West cushion nook',x:-7.9,z:1.1,turn:1},
+  {id:'bed-east',name:'West play corner',x:-1.95,z:4.85,turn:2},
+  {id:'hall-left',name:'West wall · front nook',x:-8.65,z:4.55,turn:2},
+  {id:'hall-right',name:'Front wall · right of the door',x:4.40,z:8.35,turn:2},
+  {id:'play-right',name:'Front wall · left of the door',x:-5.65,z:8.25,turn:2},
 ];
 export const slotById=new Map(HOUSE_SLOTS.map(spot=>[spot.id,spot]));
 

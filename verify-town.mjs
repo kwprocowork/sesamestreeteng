@@ -56,7 +56,7 @@ assert.equal(world.night.visible,true);
 world.show('town');
 assert.equal(world.house.visible,false);
 assert.equal(world.canWalk(HOME.x,HOME.z,'town'),false);
-for(const spot of [ROOM.start,ROOM.door,ROOM.corner])assert(world.canWalk(...spot,'house'));
+for(const spot of [ROOM.start,ROOM.door,ROOM.mat])assert(world.canWalk(...spot,'house'));
 for(const place of places.slice(1)){
  assert(world.canWalk(place.x,place.doorZ,'town'),place.name+' has a reachable door');
  const path=routeTo([HOME.x,HOME.doorZ],place,true);

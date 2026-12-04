@@ -106,3 +106,57 @@ const coached=[{transcript:'Could you say I pick up the ball?'},{transcript:'I p
 recognition.onresult({resultIndex:0,results:[coached]});assert.equal(p.clips.length,0);
 p.reset();
 console.log('PASS: on-device setup, command and sentence matching, mismatch retry, successful clips only, stale recognition cancellation, full ordered replay and reset.');
+
+class LocaleRecognizer extends Recognizer{
+ static async available({langs}){return langs[0]==='en-GB'?'downloadable':'unavailable';}
+ static async install({langs}){assert.deepEqual(langs,['en-GB']);return true;}
+}
+const locale=new LivePractice({...p.api,SpeechRecognition:LocaleRecognizer}),messages=[];
+assert(await locale.enable('local',message=>messages.push(message)));
+assert.equal(locale.language,'en-GB');assert.equal(messages.length,1);
+class BlockedRecognizer extends Recognizer{static async available(){throw new DOMException('Blocked by policy','NotAllowedError');}}
+const blocked=new LivePractice({...p.api,SpeechRecognition:BlockedRecognizer});
+assert.equal(await blocked.enable('local'),false);assert.equal(blocked.setupIssue,'blocked');
+assert.equal(blocked.mode,'','browser recognition needs separate consent');
+assert(await blocked.enable('browser'));assert.equal(blocked.mode,'browser');
+
+assert.equal(await p.checkMicrophone(),'ready');
+const denied=new LivePractice({navigator:{mediaDevices:{async getUserMedia(){throw new DOMException('Blocked','NotAllowedError');}}}});
+assert.equal(await denied.checkMicrophone(),'permission');
+const embedded=new LivePractice({document:{permissionsPolicy:{allowsFeature:()=>false}},navigator:{mediaDevices:{getUserMedia(){throw Error('must not ask in blocked frame');}}}});
+assert.equal(await embedded.checkMicrophone(),'embedded');
+
+let androidTracks=0,androidStarts=0;
+class BrowserRecognizer extends Recognizer{
+ start(...args){assert.equal(args.length,0);androidStarts++;}
+}
+const android=new LivePractice({...p.api,SpeechRecognition:BrowserRecognizer,
+ navigator:{userAgent:'Chrome Android',mediaDevices:{getUserMedia(){androidTracks++;throw Error('no second stream');}}}
+});
+assert(await android.enable('browser'));
+android.tick(ball);android.requestTurn();android.tick(ball);
+assert.equal(androidStarts,1,'browser request starts synchronously with the child’s tap');
+recognition.result('I pick up the ball');
+assert.equal(androidTracks,0);
+assert.equal(android.clips.length,0);
+assert.equal(advanced.at(-1),'I pick up the ball.');
+
+const absent=await android.inspectLocalPacks();assert(Array.isArray(absent));
+
+const {SpeechRecognition:unusedRecognizer,...appleAPI}=p.api;
+const statuses=[];
+const apple=new LivePractice({...appleAPI,webkitSpeechRecognition:BrowserRecognizer,
+ navigator:{vendor:'Apple Computer, Inc.',userAgent:'Macintosh Safari',
+  mediaDevices:{getUserMedia(){throw Error('Apple recognition must open its own mic');}}}
+});
+assert(await apple.enable('browser'));
+const appleTurn={...ball,status:message=>statuses.push(message)};
+apple.tick(appleTurn);apple.requestTurn();apple.tick(appleTurn);
+assert.equal(androidStarts,2,'prefixed WebKit recognition starts directly on tap');
+assert.deepEqual(statuses,['Starting microphone…']);
+recognition.onstart();
+assert.equal(statuses.at(-1),'Listening…');
+recognition.result('I pick up the ball');
+assert.equal(statuses.at(-1),'Heard you!');
+assert.equal(apple.clips.length,0);
+console.log('PASS: Safari-style voice starts on tap, waits for a real start event, and advances a matched sentence.');

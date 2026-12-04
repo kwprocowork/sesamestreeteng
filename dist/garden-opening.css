@@ -1,0 +1,127 @@
+#frontPage.garden-opening {
+  width:100%;
+  height:100svh;
+  min-height:360px;
+  padding:0;
+  display:grid;
+  isolation:isolate;
+  background:linear-gradient(#c2e7e8 0%,#dbe9c0 57%,#719955 58%,#315642 100%);
+}
+#frontPage.garden-opening[hidden] {display:none}
+.garden-canvas,.garden-shade {position:absolute;inset:0}
+.garden-canvas {
+  background:url('assets/garden-opening-still.webp?v=127') 56% center/cover no-repeat;
+}
+.garden-canvas canvas {display:none;width:100%;height:100%;object-fit:cover}
+.garden-canvas.garden-rendering canvas {display:block}
+.garden-shade {
+  pointer-events:none;
+  background:linear-gradient(90deg,#102e27e6 0%,#1c3a2ba6 29%,#3a574223 53%,transparent 70%),
+    linear-gradient(0deg,#091e1c56 0%,transparent 21%);
+}
+.garden-title {
+  z-index:1;
+  align-self:center;
+  justify-self:start;
+  margin-left:clamp(25px,7vw,115px);
+  max-width:530px;
+  transform:translateY(0);
+  opacity:1;
+  transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1);
+}
+.garden-title h1 {
+  margin:0;
+  font-family:'Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+  font-size:clamp(3rem,7vw,7.3rem);
+  line-height:.93;
+  font-weight:950;
+  letter-spacing:-.069em;
+  color:#fff9e8;
+  text-shadow:0 4px 16px #203e3075;
+}
+.garden-title p {
+  margin:clamp(12px,2vh,21px) 0 clamp(19px,3vh,32px);
+  color:#fce9b1;
+  font-weight:800;
+  font-size:clamp(.92rem,1.55vw,1.24rem);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.garden-start {
+  display:grid;
+  place-items:center;
+  width:clamp(145px,21vw,224px);
+  min-height:58px;
+  padding:12px 24px;
+  border:2px solid #fff1b6;
+  border-radius:100px;
+  background:#ffce57;
+  color:#233e31;
+  box-shadow:0 5px 0 #cb9133,0 9px 22px #0d241b65;
+  font:900 clamp(1.15rem,2.2vw,1.52rem)/1 'Trebuchet MS',sans-serif;
+  letter-spacing:.10em;
+  cursor:pointer;
+  transition:background .15s ease,transform .15s ease;
+}
+.garden-start:hover {background:#ffe28e;transform:translateY(-2px)}
+.garden-start:active {transform:translateY(3px)}
+.garden-opening :is(button,summary):focus-visible {outline:3px solid #fff5b3;outline-offset:4px}
+.garden-tools {
+  position:absolute;
+  z-index:2;
+  top:max(17px,env(safe-area-inset-top));
+  right:max(19px,env(safe-area-inset-right));
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  transition:opacity 1.05s ease;
+}
+.garden-tools :is(summary,#gardenPause) {
+  min-height:44px;
+  display:grid;
+  place-items:center;
+  list-style:none;
+  padding:8px 15px;
+  background:#13392ce8;
+  color:#fff9e6;
+  border:1px solid #c4d9a7a3;
+  border-radius:30px;
+  font:700 .84rem 'Trebuchet MS',sans-serif;
+  cursor:pointer;
+}
+.garden-tools summary::-webkit-details-marker {display:none}
+.garden-tools #gardenPause[hidden] {display:none}
+.garden-menu-panel {
+  position:absolute;
+  top:54px;
+  right:0;
+  width:min(235px,85vw);
+  max-height:calc(100svh - 80px);
+  overflow:auto;
+  border-radius:16px;
+  padding:8px;
+  background:#fbf8e9;
+  box-shadow:0 8px 32px #182f294f;
+}
+.garden-menu-panel button {
+  width:100%;display:flex;justify-content:space-between;text-align:left;
+  min-height:44px;
+  border:0;border-radius:9px;padding:9px 11px;
+  background:transparent;color:#23443a;font:700 .9rem 'Trebuchet MS',sans-serif;cursor:pointer;
+}
+.garden-menu-panel button:hover,.garden-menu-panel button:focus-visible {background:#e7efdb;outline-color:#356756;outline-offset:-3px}
+.garden-intro-pending .garden-title {opacity:0;transform:translateY(17px);pointer-events:none}
+.garden-intro-pending .garden-tools {opacity:0;pointer-events:none}
+@media (max-aspect-ratio: 6/7) {
+  .garden-canvas {background-position:65% 42%}
+  .garden-shade {background:linear-gradient(0deg,#132f26f5 0%,#173b2cbc 17%,#1b3c2b59 36%,transparent 59%)}
+  .garden-title {justify-self:center;align-self:end;margin:0 16px max(28px,calc(env(safe-area-inset-bottom) + 18px));text-align:center;}
+  .garden-title h1 {font-size:clamp(2.6rem,11vw,4.35rem)}
+  .garden-break {display:none}
+  .garden-title p {margin:9px 0 17px}
+  .garden-start {margin-inline:auto;min-height:52px}
+  .garden-tools {right:13px;top:max(12px,env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion: reduce){
+  .garden-title,.garden-tools,.garden-start {transition:none}
+}

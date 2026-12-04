@@ -1,5 +1,5 @@
 import * as T from './assets/three.module.js';
-import {townSign} from './town-architecture.js?v=104';
+import {townSign} from './town-architecture.js?v=122';
 export function buildVideoGalleryFacade(p,g,box){const {x,z,width:w,depth:d}=p,front=z+d/2;
  box(0x599ca7,x,3.4,z,w,6.8,d,g);box(0xa7dfdb,x,.35,z,w+.5,.7,d+.5,g);box(0x495b80,x,6.9,z,w+.8,.35,d+.6,g);box(0xe8b3cf,x,5.3,front+.6,w+.8,.35,2,g);box(0xf8d679,x,4.9,front+1.25,w+.6,.5,.28,g);
  for(const sx of[-1,1]){box(0xf4c879,x+sx*(w/2-.45),3.4,front+.15,.45,6.4,.25,g);box(0x314765,x+sx*4.25,2.8,front+.18,2.3,2.9,.14,g);townSign(sx<0?'ART • MUSIC':'BOOKS • PLAY',x+sx*4.25,2.8,front+.29,2,g,box);}

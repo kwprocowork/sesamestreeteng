@@ -94,7 +94,8 @@ function star(color,x,y,z,size,g){
 }
 function facade(p,g,box){
   const {x,z,width:w,depth:d,style,color}=p,front=z+d/2;
-  const height=p.id==='house'?7.65:style==='library'?7.8:style==='theatre'?6.65:6.2;
+  const height=p.id==='house'?10.4:({library:11.4,theatre:12.6,rotunda:8.1,dome:7.15,
+    cafe:7.65,station:9.35,rowhouse:p.id==='cat'?9.85:7.25,barn:8.65,garden:4.6,stage:4.6})[style]??8.45;
   const art=(label,y=5.5)=>sign(label,x,y,front+.36,w*.88,g,box);
   if(['rowhouse','library','barn'].includes(style)||p.id==='house'){
     const shape=new THREE.Shape();shape.moveTo(-w*.54,0);shape.lineTo(0,2.65);shape.lineTo(w*.54,0);shape.closePath();
@@ -138,7 +139,7 @@ function facade(p,g,box){
       const tower=x+side*w*.35;
       box(color,tower,(height+1.1)/2,z,w*.29,height+1.1,d-.3,g);
       if(!['rowhouse','library','barn'].includes(style)&&p.id!=='house')dome(PALETTE[side<0?0:5],tower,height+1.06,z,w*.175,1.87,d*.49,g);
-      for(const y of [1.82,height-1.17])windowPane(tower,y,front+.07,g,box);
+      for(const y of (height>9?[1.82,6.62,height-1.34]:[1.82,height-1.17]))windowPane(tower,y,front+.07,g,box);
       if(style==='theatre'){
         for(let i=0;i<5;i++)ball(GOLD,tower+(i-2)*.42,height+.85,front+.2,.115,.115,.095,g);
       }

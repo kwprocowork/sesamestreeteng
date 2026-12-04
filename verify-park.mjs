@@ -1,9 +1,10 @@
+import {createCharacterModel} from './dist/character-models.js';
 import {addSignatureHair} from './dist/character-design.js';
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import * as THREE from './dist/assets/three.module.js';
 import {PARK_ROSTER,chooseParkCast,createParkActor,ParkTrailer,CHARACTER_ANIMATIONS,animateParkActor,parkShotAt,TRAILER_DURATION} from './dist/park-trailer.js';
 import {ALPHABET_STEPS,createVocabularyRound} from './dist/learning.js';
 const source=fs.readFileSync('dist/game.js','utf8');function fn(name){const start=source.indexOf('function '+name+'(');let i=source.indexOf('{',start)+1,d=1;for(;d;i++){if(source[i]==='{')d++;if(source[i]==='}')d--}return source.slice(start,i)}
-const ctx=vm.createContext({addSignatureHair,THREE});vm.runInContext('let scene=new THREE.Scene();const sphereGeo=new THREE.SphereGeometry(1,40,28),mats=new Map(),furCache=new Map(),boxCache=new Map();',ctx);for(const name of ['mat','mesh','cube','orb','cyl','fur','puppet','snuffyModel','rod'])vm.runInContext(fn(name),ctx);
+const ctx=vm.createContext({createCharacterModel,addSignatureHair,THREE});vm.runInContext('let scene=new THREE.Scene();const sphereGeo=new THREE.SphereGeometry(1,40,28),mats=new Map(),furCache=new Map(),boxCache=new Map();',ctx);for(const name of ['mat','mesh','cube','orb','cyl','fur','puppet','rod'])vm.runInContext(fn(name),ctx);
 const kit=Object.fromEntries(['puppet','orb','cube','cyl','rod','fur'].map(name=>[name,vm.runInContext(name,ctx)]));kit.sharedGeometry=vm.runInContext('geo=>geo===sphereGeo||[...boxCache.values(),...furCache.values()].includes(geo)',ctx);kit.sharedMaterial=vm.runInContext('material=>[...mats.values()].includes(material)',ctx);
 assert.equal(PARK_ROSTER.length,20);assert.equal(new Set(PARK_ROSTER.map(s=>s.name)).size,20);
 for(const spec of PARK_ROSTER){const actor=createParkActor(spec,kit);actor.updateMatrixWorld(true);actor.traverse(o=>{assert(o.matrixWorld.elements.every(Number.isFinite));if(o.geometry?.attributes.position)assert(o.geometry.attributes.position.array.every(Number.isFinite))});const bounds=new THREE.Box3().setFromObject(actor);assert(bounds.max.y>1.3,spec.name);assert(actor.userData.spec.name===spec.name);assert(Array.isArray(actor.userData.arms));}

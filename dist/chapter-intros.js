@@ -1,6 +1,6 @@
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=104';
-import {poseToy} from './toy-play.js?v=104';
+import {homeModel} from './home-models.js?v=123';
+import {StoryOpeningScene} from './story-opening-scene.js?v=127';
 export const CHAPTER_INTROS={
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
@@ -15,16 +15,64 @@ export const CHAPTER_INTROS={
  'mac-e5ffd6e65424dd64':{title:'Transportation Museum',lines:['Welcome to our transportation museum.','Explore freely to learn more about transportation.'],toy:'toy-rocket',kind:'travel'}
 };
 export class ChapterIntro{
- constructor(scene,kit){this.kit=kit;this.root=new THREE.Group();this.root.visible=false;scene.add(this.root);this.active=false;}
- start(key,fallback,visual=null){this.doors=null;this.spec=CHAPTER_INTROS[key]||fallback;this.root.clear();this.root.position.set(0,0,2);this.root.visible=true;this.active=true;this.elapsed=0;this.duration=8;this.line=0;const {orb,cube,cyl,rod}=this.kit,g=this.root;
- cyl(0xf2d690,0,.04,0,2.5,.08,g);this.prop=new THREE.Group();g.add(this.prop);this.prop.scale.setScalar(2);this.toy=new THREE.Group();const item=visual||homeModel(this.spec.toy||'toy-blocks',this.kit);item.position.set(0,0,0);item.visible=true;this.toy.add(item);this.prop.add(this.toy);if(visual)this.prop.scale.setScalar(this.spec.kind==='carrot'?1.2:1.5);
- this.special=new THREE.Group();g.add(this.special);const kind=this.spec.kind;
- if(kind==='ball')orb(0xe97358,0,.5,.5,.42,.42,.42,this.special);
- if(kind==='garden'){for(const s of[-1,1]){rod(0x669c6a,[s,0,0],[s,1.5,0],.05,this.special);for(let i=0;i<5;i++)orb(0xed99b2,s+Math.sin(i*1.26)*.22,1.5+Math.cos(i*1.26)*.22,0,.15,.15,.1,this.special);}}
- if(kind==='carrot'){const carrot=new THREE.Mesh(new THREE.ConeGeometry(.3,1.5,16),new THREE.MeshStandardMaterial({color:0xf18f45}));carrot.rotation.z=Math.PI/2;this.special.add(carrot);for(let i=0;i<3;i++)rod(0x65a268,[-.7,0,0],[-1.2,.25*(i-1),0],.06,this.special);this.special.position.y=1.1;}
- if(kind==='theatre'||kind==='cat'||kind==='food'){this.doors=[-1,1].map(s=>cube(kind==='theatre'?0xb86f91:0x9dc5bd,s*.7,1.2,-.2,1.4,2.4,.12,this.special));}
- this.stars=Array.from({length:7},(_,i)=>orb(i%2?0xf5c968:0x8accc4,Math.sin(i)*2,1+Math.cos(i),.2,.09,.09,.09,g));return this.spec;
- }
- tick(dt,{paused=false,reduced=false}={}){if(!this.active||paused)return false;this.elapsed=Math.min(this.duration,this.elapsed+dt);this.line=this.elapsed<this.duration/2?0:1;const t=this.elapsed,u=(t%4)/4;poseToy(this.toy,this.spec.toy,u,reduced);const bounce=reduced?0:Math.abs(Math.sin(t*2));if(this.spec.kind==='ball')this.special.position.set(Math.sin(t)*1.2,bounce*1.2,0);if(this.spec.kind==='garden')this.special.scale.setScalar(reduced?1:.35+Math.min(1,t/5)*.65);if(this.spec.kind==='carrot')this.special.rotation.z=reduced?0:Math.sin(t*3)*.12;if(this.spec.kind==='food')this.toy.position.y=reduced?0:Math.sin(t*2)*.045;if(this.doors)this.doors.forEach((d,i)=>d.position.x=(i?1:-1)*(.7+Math.min(1,t/3)*1.2));this.stars.forEach((o,i)=>o.position.y=1.4+(reduced?0:Math.sin(t*2+i)*.4));return this.elapsed===this.duration;}
- stop(){this.active=false;this.root.visible=false;}
+  constructor(scene,kit){
+    this.kit=kit;
+    this.root=new THREE.Group();
+    this.root.visible=false;
+    scene.add(this.root);
+    this.active=false;
+  }
+  start(key,fallback,visual=null){
+    this.stop();
+    this.spec=CHAPTER_INTROS[key]||fallback;
+    this.active=true;
+    this.elapsed=0;
+    this.duration=4.8;
+    this.line=0;
+    if(key==='ball'){
+      this.root.visible=true;
+      this.root.position.set(0,0,1.5);
+      this.ballGlow=new THREE.PointLight(0xffdda3,18,13,2);
+      this.ballGlow.position.set(-3,4.2,2);
+      this.root.add(this.ballGlow);
+      this.ballMotes=Array.from({length:11},(_,i)=>this.kit.orb(i%3?0xffe6a7:0xc7ede1,
+        0,.7,0,.036,.042,.036,this.root));
+    }else{
+      this.shot=new StoryOpeningScene(this.spec.kind,{
+        actors:this.kit.cameos?.(this.spec.kind)||[],
+        visual,
+        homeProp:['travel','theatre','dance'].includes(this.spec.kind)?
+          homeModel(this.spec.kind==='travel'?'toy-train':this.spec.toy,this.kit):null
+      });
+    }
+    return this.spec;
+  }
+  tick(dt,{paused=false,reduced=false}={}){
+    if(!this.active||paused)return false;
+    this.elapsed=Math.min(this.duration,this.elapsed+dt);
+    this.line=this.elapsed<this.duration/2?0:1;
+    if(this.ballMotes){
+      this.ballGlow.intensity=13+(reduced?0:5*Math.sin(this.elapsed*.65));
+      this.ballMotes.forEach((o,i)=>{
+        o.visible=!reduced;
+        const t=this.elapsed*.56+i*2.4;
+        o.position.set(Math.sin(t)*3.7,.46+i*.21+Math.sin(t*2)*.21,Math.cos(t)*1.75-.23);
+      });
+    }
+    return this.elapsed>=this.duration;
+  }
+  render(renderer,aspect,reduced,orbit){
+    if(!this.active||!this.shot||(!reduced&&this.elapsed<.85))return false;
+    this.shot.render(renderer,aspect,this.elapsed,reduced,orbit);
+    return true;
+  }
+  stop(){
+    this.active=false;
+    this.root.visible=false;
+    this.root.clear();
+    this.ballMotes=null;
+    this.ballGlow=null;
+    this.shot?.dispose();
+    this.shot=null;
+  }
 }

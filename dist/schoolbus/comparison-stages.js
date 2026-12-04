@@ -1,6 +1,6 @@
 import {stageBeat} from './stage-motion.js?v=104';
-import {homeModel} from '../home-models.js?v=104';
-import {poseToy} from '../toy-play.js?v=104';
+import {homeModel} from '../home-models.js?v=123';
+import {poseToy} from '../toy-play.js?v=123';
 import {SchoolTHREE as T} from './core.js?v=104';
 import {toy as comparisonToy,PARADES} from '../comparison.js?v=104';
 import {parkKit} from './park-kit.js?v=104';

@@ -1,14 +1,23 @@
 import {poseBlenderToy} from './schoolbus/blender-motion.js?v=104';
 import * as THREE from './assets/three.module.js';
-import {homeModel} from './home-models.js?v=104';
-import {HOME_ITEM} from './home-goods.js?v=109';
-import {SHOP_ITEMS,attachAccessory} from './shop.js?v=109';
-import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=109';
-export const MAT_SLOTS=[[-3.9,6.4],[-1.8,6.4],[.3,6.4],[2.4,6.4],[-3.9,4.2],[-1.8,4.2],[-3.9,2],[-1.8,2]];
+import {homeModel} from './home-models.js?v=123';
+import {HOME_ITEM} from './home-goods.js?v=123';
+import {SHOP_ITEMS,attachAccessory} from './shop.js?v=123';
+import {MAT_WORLD,PLAYMAT_BLOCKS} from './schoolbus/layout.js?v=123';
+export const MAT_SLOTS=[[2.65,4.95],[4.65,4.95],[6.70,4.95],[2.65,2.75],[4.65,2.75],[6.70,2.75]];
 const catalog=new Map(SHOP_ITEMS.map(i=>[i.id,i]));
 const ownedToy=(s,id)=>s.ownedItems?.includes(id)&&catalog.has(id);
 export const ITEM_LINES={carry:'Carry your item to the playmat. Tap a clear place to put it down.',placed:'Your item has a new home! You can pick it up and move it again.',blocked:'That place is busy. Choose a clear space on the playmat.',play:'I like my lovely things. Let us play together!'};
-export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;if(!s.originalMatClearance84){s.playmatPositionsBeforeOriginalMat84=structuredClone(s.playmatPositions);for(const id of s.playmatToys){const p=s.playmatPositions[id];if(canPlaceMatItem(s,id,p.x,p.z,p.turn))continue;let found=false;for(let z=-1.2;z<7&&!found;z+=1.2)for(let x=-5;x<6&&!found;x+=1.2)if(canPlaceMatItem(s,id,x,z,p.turn)){s.playmatPositions[id]={x,z,turn:p.turn};found=true;}}s.originalMatClearance84=true;}return s;}
+export function normalizeToyPlay(s){s.playmatToys=[...new Set(Array.isArray(s.playmatToys)?s.playmatToys:[])].filter(id=>ownedToy(s,id));if(!ownedToy(s,s.carriedToy)||s.playmatToys.includes(s.carriedToy))s.carriedToy=null;s.playmatPositions=Object.fromEntries(Object.entries(s.playmatPositions||{}).filter(([id,p])=>s.playmatToys.includes(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)).map(([id,p])=>[id,{x:Math.max(MAT_WORLD.left+.7,Math.min(MAT_WORLD.right-.7,p.x)),z:Math.max(MAT_WORLD.back+.7,Math.min(MAT_WORLD.front-.7,p.z)),turn:Number.isFinite(p.turn)?p.turn:0}]));s.playmatToys.forEach((id,i)=>{s.playmatPositions[id]??={x:MAT_SLOTS[i%MAT_SLOTS.length][0],z:MAT_SLOTS[i%MAT_SLOTS.length][1],turn:0};});s.carriedTurn=Number.isFinite(s.carriedTurn)?s.carriedTurn:0;if(!s.compactMatClearance119){
+  for(const id of [...s.playmatToys]){
+   const p=s.playmatPositions[id];
+   if(canPlaceMatItem(s,id,p.x,p.z,p.turn))continue;
+   const free=MAT_SLOTS.find(([x,z])=>canPlaceMatItem(s,id,x,z,p.turn));
+   if(free)s.playmatPositions[id]={x:free[0],z:free[1],turn:p.turn};
+   else{s.playmatToys=s.playmatToys.filter(value=>value!==id);delete s.playmatPositions[id];}
+  }
+  s.compactMatClearance119=true;
+ }return s;}
 export function takeShelfToy(s,id){normalizeToyPlay(s);if(!ownedToy(s,id)||s.carriedToy||s.playmatToys.includes(id))return false;s.carriedToy=id;s.carriedTurn=0;return true;}
 export function pickUpMatItem(s,id){normalizeToyPlay(s);if(s.carriedToy||!s.playmatToys.includes(id))return false;s.carriedTurn=s.playmatPositions[id]?.turn||0;s.playmatToys=s.playmatToys.filter(v=>v!==id);delete s.playmatPositions[id];s.carriedToy=id;return true;}
 export function itemFootprint(id,turn=0){const it=catalog.get(id),size=it?.size|| (id==='toy-train'?[2.8,1.1]:id==='toy-bus'?[1.9,1.1]:[1.4,1.25]);return Math.abs(Math.sin(turn))>.7?[size[1],size[0]]:size;}

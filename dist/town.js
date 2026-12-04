@@ -1,13 +1,14 @@
-import {roomWalk} from './home-rooms.js?v=112';
-import {buildCompactTown} from './compact-town.js?v=107';
+import {roomWalk} from './home-rooms.js?v=128';
+import {buildCompactTown} from './compact-town.js?v=122';
 import {finishTown} from './schoolbus/environment-finish.js?v=104';
-import {CHAPTER_INTROS} from './chapter-intros.js?v=104';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=127';
 import {mainRoadRoute,onMainRoad} from './main-roads.js?v=104';
-import {placedHouseBlocks} from './home-goods.js?v=109';
+import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './storage-furniture.js?v=129';
+import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=112';
-export {ROOM} from './town-house.js?v=112';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=128';
+export {ROOM} from './town-house.js?v=128';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
@@ -96,8 +97,8 @@ export class TownWorld {
     this.blocks = [];
     this.street.add(this.route);
     this.scene.add(this.house,this.street);
-    const {suite,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
-    this.suite=suite;this.homeArea='hall';
+    const {suite,camp,starter,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
+    this.suite=suite;this.camp=camp;this.starter=starter;this.homeArea='hall';
     for(const group of Object.values(suite.groups)){group.visible=false;scene.add(group);}
     this.window=window;this.mainDoor=door;this.updateShelf=updateShelf;this.paintHouseInventory=updateInventory;
     this.houseObstacles=[];this.refreshPosters=refreshPosters;this.refreshCabinet=refreshCabinet;
@@ -106,7 +107,11 @@ export class TownWorld {
     this.hide();
   }
   syncHomeItems(state){
-    this.houseObstacles=placedHouseBlocks(state.houseLayout);
+    const furnishing=starterFurnitureState(state);
+    this.starter.sync(furnishing);
+    this.storageObstacles=starterFurnitureBlocks(furnishing,true);
+    this.livingChairs=livingRoomChairs(furnishing);
+    this.houseObstacles=[...placedHouseBlocks(state.houseLayout),...starterFurnitureBlocks(furnishing)];
     this.paintHouseInventory(state);
   }
   buildStreet(places) {
@@ -187,7 +192,7 @@ export class TownWorld {
 
     this.street.visible=view==='town';
     this.night.visible=night;
-    this.mainDoor.rotation.y=0;
+    this.mainDoor.rotation.y=0;this.mainDoor.userData.reveal?.(0);
     this.window.material=night?this.nightWindowMaterial:this.dayWindowMaterial;
     this.scene.background.set(night?0x414265:view==='house'?0xd4edf4:0x9edbf2);
     this.scene.fog.color.copy(this.scene.background);
@@ -196,7 +201,7 @@ export class TownWorld {
   }
   hide() {this.setHomeArea('hall');this.house.visible=false;this.street.visible=false;}
   canWalk(x,z,view) {
-    if(view==='house'&&this.homeArea&&this.homeArea!=='hall')return roomWalk(this.homeArea,x,z);
+    if(view==='house'&&this.homeArea&&this.homeArea!=='hall')return roomWalk(this.homeArea,x,z,this.homeArea==='storage'?this.storageObstacles:undefined);
     if(view==='house')return canWalkInHouse(x,z,this.houseObstacles);
     const b=this.bounds,blockers=this.blockGrid?(this.blockGrid.get(Math.floor(x/12)+','+Math.floor(z/12))||[]):this.blocks;
     return x>b.left&&x<b.right&&z>b.top&&z<b.bottom
@@ -216,5 +221,35 @@ export class TownWorld {
       dot.position.set(x+Math.cos(a)*u*radius,y+Math.sin(u*Math.PI)*(1.65+radius*.36),z+Math.sin(a)*u*radius);
     }
     this.kites.forEach((kite,i)=>{kite.position.y=kite.userData.baseY+Math.sin(seconds*1.4+i)*.38;});
+  }
+}
+
+
+const wrappedAngle=(angle)=>Math.atan2(Math.sin(angle),Math.cos(angle));
+
+export class TownCameraHeading{
+  reset(heading){
+    this.heading=heading;
+    this.pending=heading;
+    this.wait=0;
+    this.aligned=true;
+  }
+
+  update(facing,elapsed,blend){
+    if(this.heading===undefined){this.reset(facing);return false;}
+    if(Math.abs(wrappedAngle(facing-this.pending))>.14){
+      this.pending=facing;
+      this.wait=0;
+      this.aligned=false;
+    }else{
+      this.wait+=elapsed;
+    }
+    if(this.wait<3||this.aligned)return false;
+    const offset=wrappedAngle(facing-this.heading);
+    this.heading+=offset*blend;
+    if(Math.abs(offset)>.015)return false;
+    this.heading=facing;
+    this.aligned=true;
+    return true;
   }
 }

@@ -1,13 +1,13 @@
 import {buildVideoGalleryFacade} from './gallery-building.js?v=104';
 import * as T from './assets/three.module.js';
 import {LivingEnvironment,surfaceTexture} from './environment.js?v=104';
-import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=104';
+import {buildTownFacade,buildTownFacility,townSign} from './town-architecture.js?v=122';
 // Half the former town's linear footprint; full-size buildings, actors and props.
 export function buildCompactTown(world,places,g,{spine,loop}){
  const box=world.cube,b=world.bounds,lanes=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b),mid=(b.top+b.bottom)/2,depth=b.bottom-b.top;
  const grass=new T.MeshStandardMaterial({color:0x9fc878,map:typeof document==='undefined'?null:surfaceTexture('grass'),roughness:.95});
  if(grass.map){grass.map=grass.map.clone();grass.map.repeat.set(32,40);}
- const ground=new T.Mesh(new T.BoxGeometry(b.right-b.left+12,.3,depth+12),grass);ground.position.set(0,-.2,mid);ground.receiveShadow=true;g.add(ground);
+ const ground=new T.Mesh(new T.BoxGeometry(b.right-b.left+100,.3,depth+100),grass);ground.position.set(0,-.2,mid);ground.receiveShadow=true;g.add(ground);
  for(const x of[spine,...loop]){box(0xe8dab7,x,.015,mid,10.6,.13,depth-3,g);box(0x889caa,x,.09,mid,6.4,.045,depth-3,g);}
  for(const z of lanes){box(0xe8dab7,0,.025,z,b.right-b.left-2,.14,9.8,g);box(0x8f9faa,0,.11,z,b.right-b.left-2,.045,6.4,g);
   for(const x of[spine,...loop])for(let i=-3;i<=3;i++)box(0xfff7dc,x+i*.78,.15,z+3.6,.45,.025,1,g);
@@ -20,6 +20,23 @@ export function buildCompactTown(world,places,g,{spine,loop}){
  const grove={root:new T.Group(),sways:[]};grove.root.name='Layered source foliage and flower borders';g.add(grove.root);
  const tree=(x,z,seed)=>{LivingEnvironment.prototype.tree.call({},grove,x,z,.86,seed);world.blocks.push([x-.3,x+.3,z-.3,z+.3]);};
  for(let z=b.top+4;z<b.bottom-2;z+=8)for(const x of[b.left+.6,b.right-.6])tree(x,z,Math.round(z));
+ // A layered skyline frames low, street-level camera angles at the ends of the roads.
+ for(const x of [b.left-8,b.right+8]){
+  for(let i=0;i<Math.ceil(depth/14);i++){
+   const z=b.top+2+i*14,height=[7.0,10.6,14.0,8.6,12.2][i%5];
+   const color=[0xb8b9d6,0x9abfc5,0xe4bf95,0xc2b5ce,0x9fafcf][i%5];
+   box(color,x,height/2,z,6,height,10,g);
+   box(0xe6dccd,x,height+.13,z,6.4,.40,10.5,g);
+   for(const side of [-1,1])for(let y=2.15;y<height-1;y+=2.5){
+    box(0x658391,x+side*3.02,y,z,.11,1.07,6.35,g);
+   }
+  }
+ }
+ for(const z of [b.top-12,b.bottom+12])for(let i=-3;i<=3;i++){
+  const x=i*18;
+  const hill=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({color:i%2?0xa6c58c:0x8caf81,roughness:1}));
+  hill.position.set(x,-1,z);hill.scale.set(17,8+(i*i%3)*3,8);g.add(hill);
+ }
  const lamp=(x,z)=>{box(0x356b61,x,1.5,z,.1,3,.1,g);const orb=new T.Mesh(new T.SphereGeometry(.25,12,8),new T.MeshStandardMaterial({color:0xffe3a0,emissive:0xffc65b,emissiveIntensity:.18}));orb.position.set(x,3.05,z);g.add(orb);};
  for(const p of places){const front=p.z+p.depth/2;
   box(0xebdfbf,p.x,.015,p.z,p.width+1,.1,p.depth+.8,g);
