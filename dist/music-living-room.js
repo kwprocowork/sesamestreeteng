@@ -65,11 +65,23 @@ export function decorateMusicRoom(kit,shell){
   const alcove=new THREE.Group();alcove.name='Pleated window alcove';house.add(alcove);
   alcove.position.set(left+.19,0,3.7);alcove.rotation.y=Math.PI/2;
   box(0x334164,0,3.12,-.06,5.45,5.75,.14,alcove);
-  box(0x9ac9dd,0,3.02,.06,4.98,5.28,.10,alcove);
-  for(let i=0;i<25;i++){
-    const x=(i-12)*.194;
-    orb(i%2?0xf8e8d6:0xe4d2c9,x,2.95,.15,.126,2.57,.085,alcove);
-  }
+  const view=box(0x9ac9dd,0,3.02,.06,4.98,5.28,.10,alcove);
+  view.name='View of Sesame Street Town';
+  const panels=[-1,1].map(side=>{
+    const panel=new THREE.Group();
+    alcove.add(panel);
+    for(let i=0;i<13;i++){
+      const x=side*(i+.45)*.185;
+      orb(i%2?0xf8e8d6:0xe4d2c9,x,2.95,.15,.126,2.57,.085,panel);
+    }
+    return panel;
+  });
+  const animate=opening=>{
+    panels.forEach((panel,i)=>{
+      panel.position.x=(i?1:-1)*1.88*opening;
+      panel.scale.x=1-.78*opening;
+    });
+  };
   for(const x of [-2.55,2.55]){
     for(let i=0;i<5;i++)orb(i%2?0x524879:0x39365d,x+(i-2)*.10,2.95,.24,.09,2.65,.15,alcove);
     box(0xe6bd83,x,2.25,.42,.55,.12,.06,alcove);
@@ -80,4 +92,5 @@ export function decorateMusicRoom(kit,shell){
     cyl(0xe7b98a,x,ceiling-.35,z,.34,.18,trim);
     orb(0xfff4d4,x,ceiling-.47,z,.27,.082,.27,trim);
   }
+  return {root:alcove,view,animate};
 }

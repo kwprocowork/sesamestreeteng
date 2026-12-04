@@ -7,8 +7,8 @@ import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './s
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=131';
-export {ROOM} from './town-house.js?v=131';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=132';
+export {ROOM} from './town-house.js?v=132';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
@@ -181,6 +181,41 @@ export class TownWorld {
     const geometry=new THREE.ShapeGeometry(shape),material=new THREE.MeshBasicMaterial({color:0xffdf24,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     for(let i=0;i<points.length-1;i++){const [x,z]=points[i],[nx,nz]=points[i+1],length=Math.hypot(nx-x,nz-z);for(let d=.8;d<length;d+=3){const arrow=new THREE.Mesh(geometry,material);arrow.position.set(x+(nx-x)*d/length,.13,z+(nz-z)*d/length);arrow.rotation.set(-Math.PI/2,0,Math.atan2(nx-x,nz-z));arrow.name='Yellow route direction';this.route.add(arrow);}}
     this.batchStreet(this.route);
+  }
+  drawWindowView(renderer, time, reduced) {
+    const slot=this.camp.window;
+    if(!slot.target){
+      slot.target=new THREE.WebGLRenderTarget(512,512);
+      slot.camera=new THREE.PerspectiveCamera(39,1,.3,360);
+      // Put the film on the inside face of the existing window, behind its folds.
+      const screen=new THREE.Mesh(new THREE.PlaneGeometry(4.98,5.28),
+        new THREE.MeshBasicMaterial({map:slot.target.texture}));
+      screen.position.set(0,3.02,.116);
+      slot.root.add(screen);
+    }
+    if(slot.lastTime!==undefined&&(time===slot.lastTime||
+      time>slot.lastTime&&(reduced||time-slot.lastTime<.08)))return;
+    slot.lastTime=time;
+    const pan=reduced?0:THREE.MathUtils.smoothstep(time,0,6.7);
+    slot.camera.position.set(34-10*pan,17+2*pan,50-4*pan);
+    slot.camera.lookAt(-8+5*pan,2.8,-4);
+    const visible=this.scene.children.filter(o=>o!==this.street&&!o.isLight).map(o=>[o,o.visible]);
+    const oldStreet=this.street.visible,oldRoute=this.route.visible;
+    const oldBackground=this.scene.background,target=renderer.getRenderTarget(),tone=renderer.toneMapping;
+    try{
+      visible.forEach(([object])=>object.visible=false);
+      this.street.visible=true;this.route.visible=false;
+      this.scene.background=new THREE.Color(0xb5e5f0);
+      renderer.toneMapping=THREE.NoToneMapping;
+      renderer.setRenderTarget(slot.target);
+      renderer.render(this.scene,slot.camera);
+    }finally{
+      this.street.visible=oldStreet;this.route.visible=oldRoute;
+      for(const [object,wasVisible] of visible)object.visible=wasVisible;
+      this.scene.background=oldBackground;
+      renderer.toneMapping=tone;
+      renderer.setRenderTarget(target);
+    }
   }
   setHomeArea(key){
     this.homeArea=key;

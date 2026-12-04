@@ -13,7 +13,10 @@ for(const [width,height]of [[1.5,2.7],[3.4,3.7]])for(const aspect of [.75,1.33,1
 console.log('PASS: '+frames+' clear activity/routine compositions across portrait, landscape and large avatars; selected players/props stay opaque; foreground-only fading restores after play. Faded samples: '+faded);
 
 const {CAMP,furnishCampLivingRoom}=await import('./dist/camp-living-room.js');
-town.camp=furnishCampLivingRoom({house,box:kit.cube,orb:kit.orb},{right:13.9,ceiling:8.13});
+const {decorateMusicRoom}=await import('./dist/music-living-room.js');
+const shell={left:-13.9,right:13.9,back:-7.6,front:10.12,ceiling:8.13};
+town.camp=furnishCampLivingRoom({house,box:kit.cube,orb:kit.orb},shell);
+town.camp.window=decorateMusicRoom({...kit,house,box:kit.cube},shell);
 assert.equal(world.home.root.getObjectByName('Compact plain playmat').material.map,null);
 for(const [id,model] of Object.entries(world.home.frames))assert.equal(model.visible,['kitchen','castle'].includes(id));
 const child=new THREE.Group();
@@ -67,7 +70,7 @@ const framedView=town.camp.window.root;
 assert(framedView.children.some(part=>part.isGroup&&part.scale.x<.4),'curtains gather to reveal the view');
 const shotPosition=new THREE.Vector3(),shotLook=new THREE.Vector3();
 world.camera(shotPosition,shotLook,child,camera);
-assert(shotPosition.z<windowSpot.z&&shotLook.distanceTo(framedView.position)<.5);
+assert(shotPosition.x>windowSpot.x&&Math.abs(shotLook.z-framedView.position.z)<.1);
 for(let i=57;i<142;i++)world.tick(.05,i*.05,child);
 assert.equal(world.activity,null);
 assert.equal(child.position.y,0);
@@ -134,6 +137,27 @@ const {TownWorld,HOME,townDestinations}=await import('./dist/town.js');
 const {findWorldRoute}=await import('./dist/town-navigation.js');
 const city=new TownWorld(scene,kit);
 city.buildStreet(townDestinations({}));
+const background=scene.background;
+let renderTarget=null,windowFrames=0;
+const windowRenderer={
+ toneMapping:THREE.ACESFilmicToneMapping,
+ getRenderTarget:()=>renderTarget,
+ setRenderTarget(target){renderTarget=target;},
+ render(view,camera){
+  assert.equal(view,scene);
+  assert(city.street.visible&&!city.house.visible&&!city.route.visible);
+  assert.equal(renderTarget,city.camp.window.target);
+  assert(camera.isPerspectiveCamera);
+  windowFrames++;
+ }
+};
+city.drawWindowView(windowRenderer,2,false);
+city.drawWindowView(windowRenderer,2.02,false);
+assert.equal(windowFrames,1,'window captures the live town with bounded render frequency');
+assert.equal(renderTarget,null);
+assert.equal(scene.background,background);
+assert(!city.street.visible);
+assert(city.canWalk(...CAMP.window.approach,'house'),'curtain approach is walkable beside the fridge');
 assert(city.canWalk(BICYCLE_DOCK.x,BICYCLE_DOCK.z,'town'));
 const path=findWorldRoute([HOME.x,HOME.doorZ+2],[BICYCLE_DOCK.x,BICYCLE_DOCK.z],city.bounds,
  (x,z)=>city.canWalk(x,z,'town'));
@@ -160,9 +184,9 @@ const context=vm.createContext({
  dailyLife:{healthy:true,state:{stage:'home',completed:[]},leaveHome(){this.state.stage='journey';return true;}},
  schoolRiding:false,HOME:{x:0,doorZ:0},showTownView(){events.push('outside');},
  townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
- schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
+ schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],wheelTopic:id=>id==='letters'?'Letters':'Find the cat',
  randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
- showModal:kind=>events.push(kind),$:node,document:{createElement:()=>({style:{}})},
+ showModal:kind=>events.push(kind),$:node,document:{createElement:()=>({style:{},appendChild(){}})},
  reducedTownMotion:{matches:true},sessionToken:1
 });
 const depart=game.slice(game.indexOf('function schoolDepart()'),game.indexOf('function schoolMissionChoices()'));
@@ -171,9 +195,21 @@ vm.runInContext(depart+wheel+'\nschoolDepart()',context);
 assert.deepEqual(events,['outside','school-wheel']);
 node('spinStoryWheel').onclick();
 assert.deepEqual(events,['outside','school-wheel','letters']);
-assert.match(node('storyWheelResult').textContent,/Letter Garden/);
+assert.match(node('storyWheelResult').textContent,/Letters/);
 events.length=0;
 context.dailyLife.state.completed=[first.id];
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['outside','letters']);
 console.log('PASS: first departure waits for a manual spin before activating the route; the second departure routes immediately.');
+
+const enter=game.slice(game.indexOf('function travelToStory('),game.indexOf('function arriveAtTownStory('));
+const entered=[];
+const arrival=vm.createContext({
+ LESSONS:{cat:{}},HOME:{id:'house'},phase:'town-free',townView:'town',
+ schoolTravelAllowed:()=>true,tickTownBudget(){},closeModal(){},stopInput(){},
+ beacon:{visible:true},townFocus:first,townNear:first,
+ $:node,arriveAtTownStory:place=>entered.push(place.id)
+});
+vm.runInContext(enter+"\ntravelToStory({id:'cat'})",arrival);
+assert.deepEqual(entered,['cat'],'a reached story entrance opens directly');
+assert.equal(node('activityFade').hidden,true);

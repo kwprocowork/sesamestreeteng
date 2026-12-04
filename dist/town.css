@@ -134,9 +134,11 @@ body.in-town:not(.in-house) #townToolbar button{background:#fff6e6ed;color:#294a
 body.showcase-open #townToolbar button:not(#showcaseDone){display:none}
 body.showcase-open #schoolHomePlay,body.showcase-open #schoolRoutine{display:none}
 
-.story-wheel-stage{position:relative;width:min(270px,61vw,39vh);aspect-ratio:1;margin:1.2rem auto 1rem}
-.story-wheel{width:100%;height:100%;border:7px solid #f7bc44;border-radius:50%;box-shadow:0 6px 0 #c58038,0 9px 24px #583d3733;position:relative}
-.story-wheel::after{content:'';position:absolute;inset:40%;border:3px solid #fff6dc;background:#ed795c;border-radius:50%}
-.story-wheel-number{position:absolute;transform:translate(-50%,-50%);font-size:clamp(.7rem,3vmin,1.05rem);font-weight:900;color:#263759;background:#fff4d9;border-radius:50%;width:1.4em;line-height:1.4em;text-align:center}
-.story-wheel-pointer{position:absolute;z-index:1;left:50%;top:-8px;transform:translateX(-50%);width:27px;height:30px;background:#4b3864;clip-path:polygon(0 0,100% 0,50% 100%)}
-#storyWheelResult{font-weight:800;min-height:2.5em;margin:.85rem 0 .35rem;color:#364663}
+.story-wheel-stage{position:relative;width:min(390px,75vw,47vh);aspect-ratio:1;margin:1.05rem auto 1rem}
+.story-wheel-perspective{width:100%;height:100%;perspective:780px;transform:rotateX(12deg)}
+.story-wheel{box-sizing:border-box;width:100%;height:100%;border:7px solid #ffce61;border-radius:50%;box-shadow:inset 0 0 0 2px #fff4c9,inset 0 0 21px #563c5450,0 5px 0 #d1943d,0 10px 0 #a76936,0 15px 0 #7c4932,0 19px 21px #583d3760;position:relative}
+.story-wheel::after{content:'';position:absolute;inset:41%;border:3px solid #fff2bd;background:radial-gradient(circle at 37% 28%,#ffe1a2,#e99748 60%,#aa5634);border-radius:50%;box-shadow:0 3px 4px #5b333854;pointer-events:none}
+.story-wheel-spoke{position:absolute;left:50%;top:50%;width:50%;height:0;transform-origin:0 50%;display:flex;align-items:center;justify-content:center;padding-left:15%;padding-right:3%;box-sizing:border-box}
+.story-wheel-topic{font-weight:900;font-size:clamp(.56rem,2.2vmin,.94rem);line-height:1.1;color:#241e3a;text-align:center;white-space:nowrap;background:#fffaf0dd;padding:.14em .28em;border-radius:.35em;box-shadow:0 1px 2px #3e30502e}
+.story-wheel-pointer{position:absolute;z-index:1;left:50%;top:-8px;transform:translateX(-50%);width:28px;height:28px;background:linear-gradient(95deg,#71598d,#3d2b59);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+#storyWheelResult{font-weight:800;min-height:2.2em;margin:.85rem 0 .35rem;color:#364663}

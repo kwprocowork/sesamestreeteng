@@ -41,7 +41,7 @@ import {StoryFestival} from './schoolbus/story-festival.js?v=122';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=122';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=104';
-import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=127';
+import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=128';
 import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=127';
 import {TaskCamera} from './task-camera.js?v=104';
 import {StoryNarrator} from './narrator.js?v=104';
@@ -53,8 +53,8 @@ import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=104';
 import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=104';
 import {SceneGraphics} from './graphics.js?v=104';
 import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=123';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=131';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint, TownCameraHeading} from './town.js?v=131';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=132';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint, TownCameraHeading} from './town.js?v=132';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {STATIONERY,StationeryWorld} from './stationery.js?v=104';
 import {TRANSPORTATION,TransportationWorld} from './transportation.js';
@@ -2144,7 +2144,7 @@ function aimTownCamera(view,cinematic,blend){
   constrainActivityGoal(camera,cameraGoal,lookGoal,townWorld.cameraBounds,player,undefined,true);
   cameraGoal.x=THREE.MathUtils.clamp(cameraGoal.x,b.left-3.5,b.right+3.5);
   cameraGoal.z=THREE.MathUtils.clamp(cameraGoal.z,b.top-3.5,b.bottom+3.5);
-  camera.zoom=townPanorama?.84:1;camera.updateProjectionMatrix();
+  camera.zoom=townPanorama?.84:.92;camera.updateProjectionMatrix();
  }
  camera.position.lerp(cameraGoal,blend);
  if(view==='house'&&(homeAnimationShot||showcaseTransition)){
@@ -2218,6 +2218,11 @@ function animateTown(dt,elapsed,t){
   beacon.userData.tick(dt,t,calm);
  }
  if(typeof schoolTickWorld==='function')schoolTickWorld(dt,t,active,moving);
+ if(townView==='house'&&schoolWorld?.activity==='camp-window'){
+  townWorld.buildStreet(townPlaces);
+  if(active&&!calm)townWorld.tick(t,false);
+  townWorld.drawWindowView(renderer,schoolWorld.activityTime,calm);
+ }
  if(active&&townView==='town'&&phase==='town-free'&&!townPanorama){
   if(townGestureHold>0){
    townGestureHold=Math.max(0,townGestureHold-elapsed);
@@ -2336,6 +2341,11 @@ function travelToStory(place){if(!place)return;if(typeof schoolTravelAllowed==='
  if(phase!=='town-free')return;
  closeModal();stopInput();beacon.visible=false;
  townFocus=null;townNear=null;
+ if(townView==='town'&&LESSONS[place.id]){
+  $('activityFade').hidden=true;
+  arriveAtTownStory(place);
+  return;
+ }
  townTrip={place,elapsed:0,arrived:false};
  $('activityFade').hidden=false;$('activityFade').style.opacity='0';
  phase='town-travel';
@@ -2795,21 +2805,37 @@ function schoolChooseMission(venue,{narrate=true}={}){
  saveSchoolDay();schoolLifeUI();
  if(narrate)guideSchoolJourney(venue);
 }
+function wheelTopic(id){
+ const labels={
+  ball:'Ball hunt',letters:'Letters',phonics:'Sounds',body:'Body parts',cat:'Cat hunt',
+  wants:'Food',comparison:'Sizes', 'mac-c9e229cf29d0c0d0':'Delivery',
+  'mac-e5ffd6e65424dd64':'Transport','mac-4b9930fabacb03a0':'Family','mac-02e90911c657d5ac':'School bag'
+ };
+ const fallback=LESSONS[id]?.targets?.find(word=>typeof word==='string'&&word.length<=13);
+ return labels[id]||fallback||'Story';
+}
 function schoolSpinWheel(choices){
  const step=360/choices.length;
  const colors=['#f59b73','#a8d8bd','#f6cf70','#b9b5ed','#8bcfdf'];
  const stops=choices.map((_,i)=>colors[i%colors.length]+' '+(i*step)+'deg '+((i+1)*step)+'deg');
- showModal('school-wheel',`<h2 id="modalTitle">Spin for a story</h2><div class="story-wheel-stage" aria-hidden="true"><div class="story-wheel-pointer"></div><div id="storyWheel" class="story-wheel"></div></div><p id="storyWheelResult" role="status">Where will we go today?</p><button id="spinStoryWheel" class="primary">Spin the wheel</button>`);
+ showModal('school-wheel',`<h2 id="modalTitle">Spin for a story</h2><div class="story-wheel-stage"><div class="story-wheel-pointer" aria-hidden="true"></div><div class="story-wheel-perspective"><div id="storyWheel" class="story-wheel" aria-label="Learning topics"></div></div></div><p id="storyWheelResult" role="status">Where will we go today?</p><button id="spinStoryWheel" class="primary">Spin the wheel</button>`);
  const wheel=$('storyWheel'),button=$('spinStoryWheel'),result=$('storyWheelResult');
  wheel.style.background=choices.length===1?colors[0]:'conic-gradient('+stops.join(',')+')';
- choices.forEach((_,index)=>{
-  const badge=document.createElement('span');
-  badge.className='story-wheel-number';
-  const radians=(index+.5)*step*Math.PI/180;
-  badge.style.left=(50+35*Math.sin(radians))+'%';
-  badge.style.top=(50-35*Math.cos(radians))+'%';
-  badge.textContent=index+1;wheel.appendChild(badge);
+ const labels=choices.map((place,index)=>{
+  const spoke=document.createElement('span'),badge=document.createElement('span');
+  const angle=(index+.5)*step-90;
+  spoke.className='story-wheel-spoke';
+  spoke.style.transform='rotate('+angle+'deg)';
+  badge.className='story-wheel-topic';
+  badge.textContent=wheelTopic(place.id);
+  spoke.appendChild(badge);wheel.appendChild(spoke);
+  return {badge,angle};
  });
+ const orientLabels=turn=>labels.forEach(({badge,angle})=>{
+  const flipped=Math.cos((angle+turn)*Math.PI/180)<-.0001;
+  badge.style.transform=flipped?'rotate(180deg)':'';
+ });
+ orientLabels(0);
  button.onclick=()=>{
   if(button.disabled)return;
   button.disabled=true;
@@ -2817,7 +2843,8 @@ function schoolSpinWheel(choices){
   const finish=()=>{
    if(sessionToken!==token||$('storyWheel')!==wheel)return;
    wheel.style.transform='rotate('+(1800-(index+.5)*step)+'deg)';
-   result.textContent='We are going to '+selected.name+'!';
+   orientLabels(1800-(index+.5)*step);
+   result.textContent='First activity · '+wheelTopic(selected.id);
    schoolChooseMission(selected,{narrate:false});
    button.textContent='Follow the yellow arrows';
    button.disabled=false;

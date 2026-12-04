@@ -1,9 +1,7 @@
 import * as THREE from './assets/three.module.js';
 
-import {buildCurtainView} from './curtain-view.js';
-
 export const CAMP = {
-  window: {label:'Open the curtain',x:-5.5,z:9.86,approach:[-5.5,7.50],focusY:2.95},
+  window: {label:'Open the curtain',x:-13.52,z:3.7,approach:[-10.85,4.75],focusY:2.95},
   tent: {label:'Play inside the tent',x:10.55,z:2.4,approach:[7.55,2.4],inside:[10.67,2.4],focusY:1.35},
   bed: {label:'Bounce on the bed',x:11.50,z:7.35,approach:[8.55,7.54],inside:[11.0,7.54],focusY:1.50,top:1.24},
   horse: {label:'Ride the rocking horse',x:7.52,z:4.08,approach:[6.04,4.22],focusY:1.17},
@@ -202,7 +200,7 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0xfff5df,-.89,y,.17,.75,.18,.48,cloud);
     orb(0xfff5df,.91,y,.15,.70,.18,.41,cloud);
   }
-  return {tent,bed,cushions,horse,rocker,saddle,lounge,window:buildCurtainView(house,box,CAMP.window)};
+  return {tent,bed,cushions,horse,rocker,saddle,lounge};
 }
 
 export const isCampPlay=id=>typeof id==='string'&&id.startsWith('camp-')&&Object.hasOwn(CAMP,id.slice(5));
@@ -213,9 +211,9 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
   const smooth=u=>THREE.MathUtils.smoothstep(u,0,1);
   if(key==='window'){
     const opening=smooth((time-.48)/1.45);
-    model.window.animate(opening,time,reduced);
+    model.window.animate(opening);
     player.position.set(startX,0,startZ);
-    player.rotation.y=0;
+    player.rotation.y=-Math.PI/2;
     player.userData.arms?.forEach((arm,i)=>{
       arm.rotation.x=-.95*Math.sin(opening*Math.PI);
       arm.rotation.z=(i?1:-1)*(.23+.56*Math.sin(opening*Math.PI));

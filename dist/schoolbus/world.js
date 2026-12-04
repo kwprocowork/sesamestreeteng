@@ -13,7 +13,7 @@ import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js
 import {createSchoolPlaymat} from './playmat.js?v=123';
 import {createSchoolBicycle,makeBicycleRack} from './bicycle.js?v=129';
 import {createSchoolActor} from './actor.js?v=104';
-import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=127';
+import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=128';
 import {ROOM} from '../town-house.js?v=128';
 import {HOME_FOODS} from '../home-meals.js?v=104';
 import {WantWorld} from '../wants.js?v=104';
@@ -136,8 +136,8 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
  if(this.activity==='camp-window'){
   const time=this.activityTime;
   const drift=reduced?0:THREE.MathUtils.smoothstep(time,1.8,4.7)*(1-THREE.MathUtils.smoothstep(time,5.55,7));
-  look.set(spot.x,2.67+.36*drift,spot.z-.18);
-  position.set(spot.x-1.9*(1-drift),2.85+.15*drift,spot.z-8+1.4*drift);
+  look.set(spot.x,2.84+.18*drift,spot.z);
+  position.set(spot.x+8.4-1.15*drift,3.12,spot.z-1.25*(1-drift));
   return true;
  }
  const bed=this.activity==='camp-bed';

@@ -1,5 +1,5 @@
-import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=127';
-import {decorateMusicRoom} from './music-living-room.js?v=121';
+import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=128';
+import {decorateMusicRoom} from './music-living-room.js?v=128';
 import {makeRoomDoors,hallDoors} from './home-rooms.js?v=128';
 import {HOME_ROUTINES,PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=123';
 import {detailTexture} from './graphics.js?v=104';
@@ -563,8 +563,9 @@ export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait
     box(0xffdc99,side*(right-.18),.14,mid,.18,.23,depth,side<0?leftWall:rightWall);
   }
   const refreshPosters=videoMural(kit.house);
-  decorateMusicRoom(kit,SHELL);
+  const sceneryCurtain=decorateMusicRoom(kit,SHELL);
   const camp=furnishCampLivingRoom(kit,SHELL);
+  camp.window=sceneryCurtain;
   const suite=makeRoomDoors(kit);
   wardrobe({...kit,house:suite.groups.bedroom});
   const refreshCabinet=displayCabinet(kit);
