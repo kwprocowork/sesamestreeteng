@@ -29,8 +29,13 @@ for(const aspect of [.74,1.78]){
     vm.runInContext("aimTownCamera('town',false,1)",ctx);
     camera.updateMatrixWorld(true);
     const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
-    assert(camera.position.dot(forward)<-4&&camera.position.y<2.8,'lower centred town camera remains behind the avatar');
-    assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.95,'street view follows the character heading');
+    const back=-camera.position.dot(forward);
+    const reach=back+4.25;
+    const oldY=2.68+Math.tan(5*Math.PI/180)*reach;
+    const oldAngle=Math.atan2(oldY-2.02,reach);
+    const newAngle=Math.atan2(camera.position.y-2.02,reach);
+    assert(back>4&&Math.abs(newAngle-oldAngle-10*Math.PI/180)<.001,'town follows from exactly ten degrees above the previous elevation');
+    assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.90,'street view follows the character heading');
     for(const y of [0,2.75]){
       const onScreen=new T.Vector3(0,y,0).project(camera);
       assert(Math.abs(onScreen.x)<.02&&Math.abs(onScreen.y)<.94,JSON.stringify({aspect,heading,y,onScreen,camera:camera.position.toArray(),look:ctx.lookCurrent.toArray()}));

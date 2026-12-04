@@ -186,7 +186,9 @@ export class TownWorld {
     const slot=this.camp.window;
     if(!slot.target){
       slot.target=new THREE.WebGLRenderTarget(512,512);
-      slot.camera=new THREE.PerspectiveCamera(39,1,.3,360);
+      slot.camera=new THREE.PerspectiveCamera(49,1,.3,360);
+      slot.sky=new THREE.Color(0xb5e5f0);
+      slot.fog=new THREE.Fog(slot.sky,102,215);
       // Put the film on the inside face of the existing window, behind its folds.
       const screen=new THREE.Mesh(new THREE.PlaneGeometry(4.98,5.28),
         new THREE.MeshBasicMaterial({map:slot.target.texture}));
@@ -197,23 +199,27 @@ export class TownWorld {
       time>slot.lastTime&&(reduced||time-slot.lastTime<.08)))return;
     slot.lastTime=time;
     const pan=reduced?0:THREE.MathUtils.smoothstep(time,0,6.7);
-    slot.camera.position.set(34-10*pan,17+2*pan,50-4*pan);
-    slot.camera.lookAt(-8+5*pan,2.8,-4);
+    // Start above the main street, ahead of the house roofs, and glide toward the harbour bridge.
+    slot.camera.position.set(3-7*pan,39+3*pan,20-6*pan);
+    slot.camera.lookAt(-4+7*pan,5.5,-18);
     const visible=this.scene.children.filter(o=>o!==this.street&&!o.isLight).map(o=>[o,o.visible]);
     const oldStreet=this.street.visible,oldRoute=this.route.visible;
-    const oldBackground=this.scene.background,target=renderer.getRenderTarget(),tone=renderer.toneMapping;
+    const oldBackground=this.scene.background,oldFog=this.scene.fog,target=renderer.getRenderTarget(),tone=renderer.toneMapping;
+    const shadowUpdate=renderer.shadowMap?.autoUpdate;
     try{
       visible.forEach(([object])=>object.visible=false);
       this.street.visible=true;this.route.visible=false;
-      this.scene.background=new THREE.Color(0xb5e5f0);
+      this.scene.background=slot.sky;this.scene.fog=slot.fog;
       renderer.toneMapping=THREE.NoToneMapping;
+      if(renderer.shadowMap)renderer.shadowMap.autoUpdate=false;
       renderer.setRenderTarget(slot.target);
       renderer.render(this.scene,slot.camera);
     }finally{
       this.street.visible=oldStreet;this.route.visible=oldRoute;
       for(const [object,wasVisible] of visible)object.visible=wasVisible;
-      this.scene.background=oldBackground;
+      this.scene.background=oldBackground;this.scene.fog=oldFog;
       renderer.toneMapping=tone;
+      if(renderer.shadowMap)renderer.shadowMap.autoUpdate=shadowUpdate;
       renderer.setRenderTarget(target);
     }
   }
