@@ -1,7 +1,7 @@
 import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
 import {MovementActions} from './movement-actions.js?v=129';
 import {STARTER_FURNITURE,starterBox,starterFurnitureState,restoreStarterFurniture} from './storage-furniture.js?v=129';
-import {LivePractice,voiceMatches} from './live-practice.js?v=126';
+import {LivePractice,voiceMatches} from './live-practice.js?v=130';
 import {rooms as homeRooms,roomClamp} from './home-rooms.js?v=128';
 import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE} from './school-film.js?v=109';
 import {VideoGallery} from './video-gallery.js?v=109';
@@ -1037,6 +1037,7 @@ function voiceTurn(){
 function syncLivePractice(){
  const dock=$('voiceDock'),button=$('voiceTry'),hint=$('voiceHint');
  $('voiceOff').hidden=!livePractice.mode;
+ $('voiceSettings').hidden=!livePractice.mode;
  hint.hidden=!livePractice.mode||(!livePractice.attempt&&!livePractice.automatic);
  hint.disabled=livePractice.paused;
  const turn=voiceTurn(),shown=!!turn;
@@ -1051,7 +1052,7 @@ function syncLivePractice(){
  if(dock.dataset.turn===key&&$('voiceStatus').textContent===turn.hint&&livePractice.mode&&(!livePractice.automatic||livePractice.paused)){
    voiceStatus('Mic paused. '+turn.hint);
  }
- button.disabled=!!livePractice.attempt;
+ button.disabled=livePractice.busy;
  button.textContent=livePractice.mode?'My turn':'Enable live voice';
  const current=()=>dockedVoiceKey()===key;
  livePractice.tick({key,status:voiceStatus,valid:current,
@@ -1068,13 +1069,14 @@ function dockedVoiceKey(){
  return turn?JSON.stringify([sessionToken,phase,campus?.active?.index,campus?.pending?.index,turn.options]):'';
 }
 function chooseLiveVoice(){
- if(livePractice.mode){if(dockedVoiceKey()){livePractice.requestTurn();syncLivePractice();}return;}
+ if(livePractice.mode){if(!livePractice.busy&&dockedVoiceKey()){livePractice.requestTurn();syncLivePractice();}return;}
  openVoiceSetup();
 }
 function openVoiceSetup(){
- showModal('voice-practice',`${closeHTML}<h2 id="modalTitle">Live voice practice</h2><p>Tap My turn when your child is ready to say a full sentence. While the mic is paused, you can give a hint. Successful recordings stay in this page until you leave the story.</p><button id="voiceCheck" class="secondary">Test microphone</button><div id="voiceCheckHelp" class="note-caption" role="status"></div><label><input type="checkbox" id="voiceAuto" ${livePractice.automatic?'checked':''}> Listen automatically on each speaking turn</label>${livePractice.supported&&livePractice.localSupported?'<button id="voiceLocal" class="primary" disabled>Checking English packs…</button>':''}<p>Browser speech recognition may send microphone audio to your browser’s speech service. On Android this mode uses one microphone at a time and may advance the story without saving an audio clip.</p><button id="voiceBrowser" class="primary" ${livePractice.supported?'':'disabled'}>Use browser speech recognition</button><p id="voiceSetupStatus" role="status"></p><small id="voicePackReport"></small>${window.top!==window.self?'<a class="secondary" target="_blank" rel="noopener" href="'+escapeHTML(location.href)+'">Open game in a browser tab</a>':''}`);
+ showModal('voice-practice',`${closeHTML}<h2 id="modalTitle">Live voice practice</h2><p>Tap My turn when your child is ready to say a full sentence. While the mic is paused, you can give a hint. Voice practice uses the microphone directly. Optional voice replay keeps successful recordings in this page until you leave the story.</p><button id="voiceCheck" class="secondary">Test microphone</button><div id="voiceCheckHelp" class="note-caption" role="status"></div><label><input type="checkbox" id="voiceAuto" ${livePractice.automatic?'checked':''}> Listen automatically on each speaking turn</label><label><input id="voiceRecord" type="checkbox" ${livePractice.recordAnswers?'checked':''}> Record successful answers for replay (optional)</label>${livePractice.supported&&livePractice.localSupported?'<button id="voiceLocal" class="primary" disabled>Checking English packs…</button>':''}<p>Browser speech recognition may send microphone audio to your browser’s speech service. On Android this mode uses one microphone at a time and may advance the story without saving an audio clip.</p><button id="voiceBrowser" class="primary" ${livePractice.supported?'':'disabled'}>Use browser speech recognition</button><p id="voiceSetupStatus" role="status"></p><small id="voicePackReport"></small>${window.top!==window.self?'<a class="secondary" target="_blank" rel="noopener" href="'+escapeHTML(location.href)+'">Open game in a browser tab</a>':''}`);
  wireClose();
- const local=$('voiceLocal'),report=$('voicePackReport');
+ const local=$('voiceLocal'),report=$('voicePackReport'),record=$('voiceRecord');
+ record.disabled=!livePractice.canRecord||livePractice.android||livePractice.appleSpeech;
  const packStatus=$('voiceSetupStatus');
  livePractice.inspectLocalPacks().then(packs=>{
    if($('voicePackReport')!==report)return;
@@ -1104,20 +1106,22 @@ function openVoiceSetup(){
      embedded:'The preview blocks the microphone. Open the game in its own browser tab and test again.',
      permission:'Permission was blocked. Allow the microphone for this game page in your browser’s website settings, then test again.',
      missing:'No microphone was found.',
-     busy:'The microphone is busy. Close the app using it and test again.',
+     busy:'The microphone could not start. Wait a moment and test again. If it still fails, check the selected input in Chrome and macOS.',
      unavailable:'Microphone access is unavailable. Open the game in Safari or Chrome and test again.'
    }[status];
    check.disabled=false;
  };
  const enable=async mode=>{
+   if(livePractice.micCheckPending)return;
    const automatic=$('voiceAuto').checked;
+   const capture=!record.disabled&&record.checked;
    const panel=$('voiceSetupStatus'),buttons=[$('voiceLocal'),$('voiceBrowser')].filter(Boolean);
    const enabled=buttons.filter(control=>!control.disabled);
    buttons.forEach(control=>control.disabled=true);
    panel.textContent=mode==='local'?'Preparing English recognition…':'Preparing microphone…';
    try{
      if(await livePractice.enable(mode,message=>{if($('voiceSetupStatus')===panel)panel.textContent=message;})){
-       if($('voiceSetupStatus')===panel){livePractice.automatic=automatic;livePractice.paused=false;closeModal();voiceStatus(automatic?'Ready to listen.':'Mic paused. Tap My turn when ready.');}
+       if($('voiceSetupStatus')===panel){livePractice.automatic=automatic;livePractice.recordAnswers=capture;livePractice.paused=false;closeModal();voiceStatus(automatic?'Ready to listen.':'Mic paused. Tap My turn when ready.');}
        else livePractice.mode='';
        return;
      }
@@ -1144,10 +1148,12 @@ function mountVoiceReplay(){
 }
 $('voiceTry').onclick=chooseLiveVoice;
 $('frontVoiceHelp').onclick=openVoiceSetup;
+$('voiceSettings').onclick=openVoiceSetup;
 $('voiceOff').onclick=()=>{livePractice.mode='';livePractice.pause();voiceStatus('Microphone is off.');};
 $('voiceHint').onclick=()=>{livePractice.pause();voiceStatus('Mic paused. Give your hint, then tap My turn.');};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){livePractice.cancel();livePractice.stopPlayback();}});
 window.addEventListener('pagehide',()=>livePractice.reset());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&livePractice.mode)livePractice.pause();});
 function startWelcomeMusic(){audioUnlocked=true;if(data.musicEnabled!==false){music.setEnabled(true);music.start('front')}updateProgress();}
 function toggleBackgroundMusic(){const enable=data.musicEnabled===false||!audioUnlocked;audioUnlocked=true;data.musicEnabled=enable;music.setEnabled(enable);if(enable)music.start(['landing','chapter','home'].includes(phase)?'front':'game');save();updateProgress();}
 $('pronunciationButton').onclick=()=>demonstratePronunciation(false);$('shortPhraseButton').onclick=()=>demonstratePronunciation(true);$('nearbyApprove').onclick=approveSpeaking;$('frontMusic').onclick=toggleBackgroundMusic;

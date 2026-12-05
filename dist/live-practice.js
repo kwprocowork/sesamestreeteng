@@ -68,17 +68,20 @@ export function trimVoiceClip(buffer){
 
 export class LivePractice{
   constructor(api=globalThis){
-    this.api=api;this.mode='';this.clips=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;
+    this.api=api;this.mode='';this.clips=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;this.recordAnswers=false;this.retiring=null;this.micCheckPending=false;
   }
   get Recognizer(){return this.api.SpeechRecognition||this.api.webkitSpeechRecognition;}
   get canRecord(){return !!(this.api.MediaRecorder&&(this.api.AudioContext||this.api.webkitAudioContext)&&this.api.navigator?.mediaDevices?.getUserMedia);}
   get supported(){return !!this.Recognizer;}
-  get usesBrowserMic(){return this.mode==='browser'&&(!this.canRecord||this.android||this.appleSpeech);}
+  get usesBrowserMic(){return !this.recordAnswers||!this.canRecord||this.android||this.appleSpeech;}
+  get busy(){return !!(this.attempt||this.retiring||this.micCheckPending);}
   get localSupported(){return typeof this.Recognizer?.available==='function'&&typeof this.Recognizer?.install==='function';}
   async checkMicrophone(){
     const devices=this.api.navigator?.mediaDevices;
     if(!devices?.getUserMedia)return 'unavailable';
     if(this.api.document?.permissionsPolicy?.allowsFeature('microphone')===false)return 'embedded';
+    if(this.busy)return 'busy';
+    this.micCheckPending=true;
     try{
       const stream=await devices.getUserMedia({audio:true,video:false});
       stream.getTracks().forEach(track=>track.stop());
@@ -88,7 +91,7 @@ export class LivePractice{
       if(error.name==='NotFoundError')return 'missing';
       if(error.name==='NotReadableError')return 'busy';
       return 'unavailable';
-    }
+    }finally{this.micCheckPending=false;}
   }
   get appleSpeech(){
     const browser=this.api.navigator;
@@ -140,7 +143,7 @@ export class LivePractice{
       this.armed=null;this.cancel();this.turn=turn;this.retryAt=0;this.failures=0;
     }
     const armed=this.armed===turn.key||this.automatic&&!this.paused;
-    if(this.mode&&armed&&!this.attempt&&Date.now()>=this.retryAt&&this.failures<2)this.listen(turn);
+    if(this.mode&&armed&&!this.busy&&Date.now()>=this.retryAt&&this.failures<2)this.listen(turn);
   }
   requestTurn(){
     if(!this.turn)return;
@@ -194,35 +197,44 @@ export class LivePractice{
         }
         this.retryLater(turn,'Try saying the whole sentence.');
       };
-      recognizer.onend=()=>{if(this.attempt===attempt)this.retryLater(turn,'Ready for another try.');};
+      recognizer.onend=()=>{
+        if(this.attempt!==attempt)return;
+        attempt.ended=true;
+        this.retryLater(turn,'Ready for another try.');
+      };
       recognizer.onerror=e=>{
         if(this.attempt!==attempt)return;
         if(e.error==='no-speech'){this.retryLater(turn,'Ready for another try.');return;}
-        this.cancel();this.mode='';
-        turn.status({
-          'not-allowed':'Microphone permission was blocked. Check the microphone permission for this game page.',
-          'service-not-allowed':'The browser refused the speech service. Open the game in its own browser tab and try again.',
-          'network':'The browser speech service could not connect. Check your connection and try again.',
-          'audio-capture':'The browser could not open the microphone. Close any app using it and try again.',
-          'language-not-supported':this.android?'Android Chrome could not start English recognition in this mode.':'This English pack cannot be used by the current recognizer.'
-        }[e.error]||'Speech recognition stopped. Tap Enable live voice to retry.');
+        this.reportFailure(attempt,e.error);
       };
       attempt.timer=this.api.setTimeout(()=>{if(this.attempt===attempt)this.retryLater(turn,'Ready for another try.');},22000);
-      // Safari and Android start with the recognizer’s microphone. Other supported browsers may share a recorder track.
-      if(attempt.stream){
-        try{recognizer.start(attempt.stream.getAudioTracks()[0]);}
-        catch(error){
-          if(!['TypeError','NotSupportedError'].includes(error.name))throw error;
-          this.releaseRecorder(attempt);recognizer.start();
-        }
-      }else recognizer.start();
+      // The default recognizer opens its own mic directly within the My turn tap.
+      if(attempt.stream)recognizer.start(attempt.stream.getAudioTracks()[0]);
+      else recognizer.start();
     }catch(error){
       if(this.attempt!==attempt)return;
-      this.cancel();this.mode='';
-      turn.status(error.name==='NotAllowedError'?
-        'Microphone permission was blocked. Tap Enable live voice for help.':
-        'Microphone unavailable. Tap Enable live voice to check it.');
+      this.reportFailure(attempt,{
+        NotAllowedError:'not-allowed',SecurityError:'not-allowed',NotReadableError:'audio-capture',
+        NotFoundError:'audio-capture',InvalidStateError:'audio-capture',TypeError:'track-unsupported',
+        NotSupportedError:'track-unsupported'
+      }[error.name]);
     }
+  }
+  reportFailure(attempt,code){
+    const hadRecorder=!!attempt.stream;
+    this.cancel();this.armed=null;this.paused=true;
+    if(hadRecorder&&['audio-capture','track-unsupported','aborted'].includes(code)){
+      this.recordAnswers=false;
+      attempt.turn.status('Voice replay was turned off. Tap My turn again to use the microphone directly.');
+      return;
+    }
+    attempt.turn.status({
+      'not-allowed':'Microphone permission was blocked. Check the microphone permission for this game page.',
+      'service-not-allowed':'The browser refused the speech service. Open the game in its own browser tab and try again.',
+      'network':'The browser speech service could not connect. Try again or choose on-device English in Live voice practice.',
+      'audio-capture':'The browser could not start listening. Tap My turn to retry, or test the microphone in Voice settings.',
+      'language-not-supported':this.android?'Android Chrome could not start English recognition in this mode.':'This English pack cannot be used by the current recognizer.'
+    }[code]||'Speech recognition stopped. Tap My turn to retry.');
   }
   retryLater(turn,message){
     this.cancel();this.failures++;this.retryAt=Date.now()+900;
@@ -237,8 +249,22 @@ export class LivePractice{
     const a=this.attempt;if(!a)return;
     this.attempt=null;this.api.clearTimeout(a.timer);
     this.releaseRecorder(a);
-    if(a.recognizer){a.recognizer.onstart=a.recognizer.onresult=a.recognizer.onend=a.recognizer.onerror=null;try{a.recognizer.abort();}catch{}}
-
+    const recognizer=a.recognizer;
+    if(!recognizer)return;
+    recognizer.onstart=recognizer.onresult=recognizer.onend=recognizer.onerror=null;
+    if(a.ended)return;
+    // Chrome can hold its input after abort until the end event arrives.
+    // A bounded grace period also handles browsers that omit that event.
+    this.retiring=recognizer;
+    const release=()=>{
+      if(this.retiring!==recognizer)return;
+      this.api.clearTimeout(timer);
+      recognizer.onend=null;
+      this.retiring=null;
+    };
+    const timer=this.api.setTimeout(release,750);
+    recognizer.onend=release;
+    try{recognizer.abort();}catch{release();}
   }
   reset(){
     this.cancel();this.stopPlayback();this.clips=[];this.turn=null;this.armed=null;this.retry();

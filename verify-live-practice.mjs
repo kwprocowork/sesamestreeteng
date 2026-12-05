@@ -44,7 +44,7 @@ class Recognizer{
  static async install(){throw Error('Already installed');}
  constructor(){recognition=this;}
  start(t){assert.equal(t,track);assert.equal(this.processLocally,true);}
- abort(){}
+ abort(){this.onend?.();}
  result(transcript){const result=[{transcript}];result.isFinal=true;this.onresult?.({resultIndex:0,results:[result]});}
 }
 class Recorder{
@@ -68,6 +68,7 @@ class FakeAudioContext{
 const p=new LivePractice({SpeechRecognition:Recognizer,MediaRecorder:Recorder,AudioContext:FakeAudioContext,
  navigator:{mediaDevices:{async getUserMedia(){streams++;return stream;}}},setTimeout,clearTimeout});
 assert(await p.enable('local'));
+p.recordAnswers=true;
 const turn=(key,model)=>({key,status(){},valid:()=>true,match:line=>voiceMatches(line,model)?model:undefined,accept:value=>advanced.push(value)});
 const ball=turn('1','I pick up the ball.');
 p.tick(ball);await Promise.resolve();assert.equal(streams,0,'parents can coach before My turn');
@@ -160,3 +161,48 @@ recognition.result('I pick up the ball');
 assert.equal(statuses.at(-1),'Heard you!');
 assert.equal(apple.clips.length,0);
 console.log('PASS: Safari-style voice starts on tap, waits for a real start event, and advances a matched sentence.');
+
+let directStarts=0,captureRequests=0;
+class DesktopRecognizer extends Recognizer{
+ start(...args){
+   if(args.length){this.onerror({error:'audio-capture'});return;}
+   directStarts++;
+ }
+ abort(){/* Emulate Chrome retaining the device until its later end event. */}
+}
+const chrome=new LivePractice({...p.api,SpeechRecognition:DesktopRecognizer,
+ navigator:{userAgent:'Desktop Chrome',mediaDevices:{async getUserMedia(){captureRequests++;return stream;}}}
+});
+assert(await chrome.enable('browser'));
+const chromeMessages=[];
+const chromeTurn={...ball,status:message=>chromeMessages.push(message)};
+chrome.tick(chromeTurn);chrome.requestTurn();chrome.tick(chromeTurn);
+assert.equal(directStarts,1,'desktop Chrome opens the recognizer directly in the tap handler');
+assert.equal(captureRequests,0,'default playback path never asks for a separate recorder stream');
+recognition.onstart();
+recognition.result('I pick up the ball');
+assert.equal(chromeMessages.at(-1),'Heard you!');
+const closed=recognition;
+chrome.requestTurn();chrome.tick(chromeTurn);
+assert.equal(directStarts,1,'do not overlap the previous browser session even when retapped');
+assert(chrome.busy);
+closed.onend();
+chrome.tick(chromeTurn);
+assert.equal(directStarts,2);
+chrome.cancel();recognition.onend();
+
+chrome.recordAnswers=true;
+chrome.requestTurn();chrome.tick(chromeTurn);
+await Promise.resolve();
+assert.equal(captureRequests,1);
+assert.equal(chrome.recordAnswers,false,'optional recorder fails open to single-mic mode');
+assert.equal(chrome.mode,'browser','consent for the same mode survives a capture conflict');
+assert.match(chromeMessages.at(-1),/Voice replay was turned off/);
+recognition.onend();
+chrome.requestTurn();chrome.tick(chromeTurn);
+assert.equal(directStarts,3);
+recognition.result('I pick up the ball');
+assert.equal(chromeMessages.at(-1),'Heard you!');
+recognition.onend();
+assert(!chrome.busy);
+console.log('PASS: desktop Chrome single-mic start, asynchronous shutdown, recorder conflict recovery, and successful sentence after retry.');
