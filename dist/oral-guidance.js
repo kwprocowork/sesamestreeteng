@@ -1,3 +1,34 @@
-// Predictable coaching is spoken before the visible model, with the same cached narrator.
-export const ORAL_GUIDANCE_LINES={ballAsk:'Ask your friend to help you find the ball. What could you ask?',ballTell:'Where did you find the ball? Tell your friend.',letters:'What can you see? Tell your friend about it.',phonics:'What sound can you hear? Tell your friend about the surprise.',body:'Which body part did you move? Tell your friend.',wants:'Ask Baby about the food you chose. What could you ask?',catAsk:'Can you ask your friend to help you look for the cat?',catFound:'Where did you find the cat? Tell your friend.',catTell:'Did you find the cat there? Tell your friend where you looked.',comparison:'How are the animals different? Tell your friend what you noticed.',story:'What happened? Tell your story friend.',transport:'Ask the helper where this vehicle goes. What could you ask?',stationery:'What did you use? Tell your classroom friend.',gallery:'Who did you meet? Tell your friend about the picture.',show:'Tell your grown-up one thing about your adventure. What would you like to say?',turn:'Have a try out loud. Tap Next when you are ready, or skip. Tap Hear pronunciation if you would like help.'};
-export function oralGuidance(lesson,phase,model=''){if(phase==='easy-show')return ORAL_GUIDANCE_LINES.show;if(lesson==='ball')return ORAL_GUIDANCE_LINES[phase==='ask'?'ballAsk':'ballTell'];if(lesson==='cat')return ORAL_GUIDANCE_LINES[model.endsWith('?')?'catAsk':model.startsWith('I found')?'catFound':'catTell'];if(lesson==='mac-e5ffd6e65424dd64')return ORAL_GUIDANCE_LINES.transport;if(lesson==='mac-02e90911c657d5ac')return ORAL_GUIDANCE_LINES.stationery;if(lesson==='mac-4b9930fabacb03a0')return ORAL_GUIDANCE_LINES.gallery;return ORAL_GUIDANCE_LINES[lesson]||ORAL_GUIDANCE_LINES.story;}
+// One short, answer-free cue per oral turn. All lines use cached af_heart audio.
+export const ORAL_GUIDANCE_LINES = {
+  item: 'What is it?',
+  see: 'What can you see?',
+  find: 'What did you find?',
+  locate: 'Where did you find it?',
+  ask: 'What should you ask now?',
+  catAsk: 'What should you ask now?',
+  catTell: 'What did you see there?',
+  body: 'Which body part did you move?',
+  food: 'What does Baby want?',
+  choice: 'What do you want?',
+  comparison: 'How are they different?',
+  story: 'What happened?',
+  stationery: 'What did you use?',
+  gallery: 'Who can you see?',
+  show: 'Can you tell me one thing about your adventure?',
+  picture: 'Can you tell me about your picture?'
+};
+
+export function oralGuidance(lesson, phase, model='', context='') {
+  const lines=ORAL_GUIDANCE_LINES;
+  if(phase==='easy-show')return lesson==='phonics'?lines.picture:lines.show;
+  if(context==='guess')return lines.item;
+  if(phase==='ask'||model.trim().endsWith('?'))return lines.ask;
+  if(lesson==='ball'||(lesson==='cat'&&/^I found/i.test(model)))return lines.locate;
+  if(lesson==='cat')return lines.catTell;
+  if(lesson==='letters')return lines.find;
+  if(lesson==='wants')return context==='choice'?lines.choice:context==='name'?lines.item:lines.food;
+  if(lesson==='mac-e5ffd6e65424dd64'||lesson==='phonics')return lines.item;
+  if(lesson==='mac-02e90911c657d5ac')return context==='show'?lines.stationery:lines.item;
+  if(lesson==='mac-4b9930fabacb03a0')return lines.gallery;
+  return lines[lesson]||lines.story;
+}

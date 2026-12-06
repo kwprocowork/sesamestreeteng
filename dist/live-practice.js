@@ -42,6 +42,52 @@ export function voiceMatches(transcript,model){
   return expected[0]==='i'&&expected[1]==='pick'&&expected[2]==='up'&&expected.length>3
     &&same(['i','pick',...expected.slice(3),'up']);
 }
+// Check common spoken English clauses without requiring the authored answer.
+const subjectWords=new Set('i you he she it we they this that these those there'.split(' '));
+const determiners=new Set('a an the my your his her our their this that these those some two three'.split(' '));
+const auxiliary=/^(?:am|is|are|was|were|do|does|did|can|could|should|would|will|have|has|had)$/;
+const copula=/^(?:am|is|are|was|were)$/;
+const verbs=/^(?:see|saw|sees|find|found|like|likes|love|loves|want|wants|need|needs|use|used|make|made|put|pick|picked|choose|chose|chooses|bring|brought|look|looks|looked|feel|feels|eat|eats|ate|drink|drinks|drank|go|goes|went|give|gives|gave|say|says|said|ask|asked|meet|met|play|plays|played|run|runs|ran|move|moves|moved|fly|flies|flew|float|floats|swim|swims|swam|sing|sings|sang|dance|danced|sit|sits|sat|sleep|sleeps|slept|jump|jumps|jumped|hide|hides|hid|help|helps|helped|open|opened|close|closed|draw|drew|color|colored|colour|coloured|match|matched|take|took|holds?|held|wears?|wore|has|have|had|show|shows|showed|remember|remembered|learn|learned|enjoy|enjoyed|stand|stands|stood|stop|stops|stopped|rolled|rolls?|carry|carries|carried|rode|rides?|tastes?|smells?|sounds?|happens?|happened|fell|falls?|came|comes?|worked|works?|travelled|traveled|travels?|finished)$/;
+const needsObject=/^(?:see|saw|find|found|like|likes|love|loves|want|wants|need|use|used|make|made|put|pick|picked|choose|chose|bring|brought|give|gave|have|has|had|take|took|hold|held)$/;
+const joiner=/^(?:and|or|but|because|with|the|a|an|my|your|to|for|in|on|at|under|behind|next|over|of|is|are|was|were|not)$/;
+function hasSubject(tokens){
+  if(!tokens.length||tokens.length>6)return false;
+  if(tokens.length===1)return subjectWords.has(tokens[0])||
+    !determiners.has(tokens[0])&&!verbs.test(tokens[0])&&!joiner.test(tokens[0])&&!auxiliary.test(tokens[0]);
+  return (determiners.has(tokens[0])||subjectWords.has(tokens[0])||tokens.includes('and'))&&
+    !joiner.test(tokens.at(-1))&&!tokens.some(token=>auxiliary.test(token));
+}
+function hasPredicate(tokens){
+  let [verb,...rest]=tokens;
+  if(['really','just','also','already','still','never','always','sometimes','both'].includes(verb))return hasPredicate(rest);
+  if(copula.test(verb))return rest.length>0&&!joiner.test(rest.at(-1));
+  if(auxiliary.test(verb)&&!['have','has','had'].includes(verb))return hasPredicate(rest[0]==='not'?rest.slice(1):rest);
+  return (verbs.test(verb)||/^[a-z]{3,}ed$/.test(verb))&&(!needsObject.test(verb)||rest.length>0)&&(!rest.length||!joiner.test(rest.at(-1)));
+}
+export function isCompleteSpokenSentence(transcript){
+  if(coachingCue(transcript))return false;
+  const tokens=content(words(transcript));
+  while(['yes','no','well','oh','please'].includes(tokens[0]))tokens.shift();
+  if(tokens.at(-1)==='please')tokens.pop();
+  if(tokens.length<2)return false;
+  const isQuestion=/^(?:what|where|when|who|why|which|how)$/.test(tokens[0]);
+  if(isQuestion&&hasPredicate(tokens.slice(1)))return true;
+  const questionAux=tokens.findIndex(token=>auxiliary.test(token));
+  if(questionAux===0||isQuestion&&questionAux>0&&questionAux<=3){
+    const aux=tokens[questionAux],body=tokens.slice(questionAux+1);
+    if(isQuestion&&copula.test(aux)&&hasSubject(body))return true;
+    for(let i=1;i<=body.length;i++){
+      if(!hasSubject(body.slice(0,i)))continue;
+      const rest=body.slice(i);
+      if(copula.test(aux)?rest.length>0&&!joiner.test(rest.at(-1)):
+        hasPredicate(rest)||(isQuestion&&rest.length===1&&needsObject.test(rest[0])))return true;
+    }
+    return false;
+  }
+  for(let i=1;i<tokens.length;i++)if(hasSubject(tokens.slice(0,i))&&hasPredicate(tokens.slice(i)))return true;
+  return false;
+}
+
 export function trimVoiceClip(buffer){
   const {sampleRate,length,numberOfChannels}=buffer;
   const mono=new Float32Array(length);
@@ -68,7 +114,7 @@ export function trimVoiceClip(buffer){
 
 export class LivePractice{
   constructor(api=globalThis){
-    this.api=api;this.mode='';this.clips=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;this.recordAnswers=false;this.retiring=null;this.micCheckPending=false;
+    this.api=api;this.mode='';this.clips=[];this.answers=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;this.recordAnswers=false;this.retiring=null;this.micCheckPending=false;
   }
   get Recognizer(){return this.api.SpeechRecognition||this.api.webkitSpeechRecognition;}
   get canRecord(){return !!(this.api.MediaRecorder&&(this.api.AudioContext||this.api.webkitAudioContext)&&this.api.navigator?.mediaDevices?.getUserMedia);}
@@ -178,10 +224,17 @@ export class LivePractice{
       }
       if(!turn.valid()){this.cancel();return;}
       const recognizer=attempt.recognizer=new this.Recognizer();
-      recognizer.lang=this.language||'en-US';recognizer.continuous=false;recognizer.interimResults=false;recognizer.maxAlternatives=3;
+      recognizer.lang=this.language||'en-US';recognizer.continuous=!!turn.freeTalk;recognizer.interimResults=false;recognizer.maxAlternatives=3;
       if(this.mode==='local')recognizer.processLocally=true;
       recognizer.onstart=()=>{
         if(this.attempt===attempt&&turn.valid())turn.status('Listening…');
+      };
+      const accept=()=>{
+        if(this.attempt!==attempt||!turn.valid()||!attempt.answers?.length)return;
+        attempt.accepted=true;
+        this.answers.push(...attempt.answers.map(answer=>answer.text));
+        if(attempt.clip)this.clips.push(this.cleanAnswer(attempt.clip));
+        this.armed=null;this.cancel();turn.status('Heard you!');turn.accept(attempt.answers[0].choice);
       };
       recognizer.onresult=e=>{
         if(this.attempt!==attempt||!turn.valid())return;
@@ -190,20 +243,26 @@ export class LivePractice{
           for(const alt of Array.from(result)){
             const choice=turn.match(alt.transcript);
             if(choice===undefined)continue;
-            attempt.accepted=true;
-            if(attempt.clip)this.clips.push(this.cleanAnswer(attempt.clip));
-            this.armed=null;this.cancel();turn.status('Heard you!');turn.accept(choice);return;
+            (attempt.answers??=[]).push({choice,text:alt.transcript.trim()});
+            break;
           }
+          if(attempt.answers?.length&&!turn.freeTalk){accept();return;}
         }
-        this.retryLater(turn,'Try saying the whole sentence.');
+        if(attempt.answers?.length){
+          this.api.clearTimeout(attempt.answerTimer);
+          turn.status('Heard you. You can add one more sentence.');
+          attempt.answerTimer=this.api.setTimeout(accept,2400);
+        }else if(!turn.freeTalk)this.retryLater(turn,'Try saying a whole sentence.');
       };
       recognizer.onend=()=>{
         if(this.attempt!==attempt)return;
         attempt.ended=true;
-        this.retryLater(turn,'Ready for another try.');
+        if(attempt.answers?.length)accept();
+        else this.retryLater(turn,'Ready for another try.');
       };
       recognizer.onerror=e=>{
         if(this.attempt!==attempt)return;
+        if(attempt.answers?.length){accept();return;}
         if(e.error==='no-speech'){this.retryLater(turn,'Ready for another try.');return;}
         this.reportFailure(attempt,e.error);
       };
@@ -247,7 +306,7 @@ export class LivePractice{
   }
   cancel(){
     const a=this.attempt;if(!a)return;
-    this.attempt=null;this.api.clearTimeout(a.timer);
+    this.attempt=null;this.api.clearTimeout(a.timer);this.api.clearTimeout(a.answerTimer);
     this.releaseRecorder(a);
     const recognizer=a.recognizer;
     if(!recognizer)return;
@@ -267,7 +326,7 @@ export class LivePractice{
     try{recognizer.abort();}catch{release();}
   }
   reset(){
-    this.cancel();this.stopPlayback();this.clips=[];this.turn=null;this.armed=null;this.retry();
+    this.cancel();this.stopPlayback();this.clips=[];this.answers=[];this.turn=null;this.armed=null;this.retry();
   }
   audioContext(){
     this.audio??=new (this.api.AudioContext||this.api.webkitAudioContext)();
@@ -287,11 +346,11 @@ export class LivePractice{
     if(source){source.onended=null;source.stop();source.disconnect();}
   }
   async playback(button,status){
-    if(this.playing){this.stopPlayback();button.textContent='Play my story voice';status.textContent='';return;}
+    if(this.playing){this.stopPlayback();button.textContent='Play full replay';status.textContent='';return;}
     const run={};this.playing=run;button.textContent='Stop replay';status.textContent='Preparing your story voice…';
     const end=message=>{
       if(this.playing!==run)return;
-      this.stopPlayback();button.textContent='Play my story voice';status.textContent=message;
+      this.stopPlayback();button.textContent='Play full replay';status.textContent=message;
     };
     try{
       const context=this.audioContext();

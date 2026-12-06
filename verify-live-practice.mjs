@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {LivePractice,voiceMatches,trimVoiceClip} from './dist/live-practice.js';
+import {isCompleteSpokenSentence,LivePractice,voiceMatches,trimVoiceClip} from './dist/live-practice.js';
 
 for(const [heard,model] of [
  ['I pick up the bawl', 'I pick up the ball.'],
@@ -206,3 +206,42 @@ assert.equal(chromeMessages.at(-1),'Heard you!');
 recognition.onend();
 assert(!chrome.busy);
 console.log('PASS: desktop Chrome single-mic start, asynchronous shutdown, recorder conflict recovery, and successful sentence after retry.');
+
+for(const sentence of [
+ 'I saw it under the chair.', 'There is a red ball.', 'My favourite toy is the rabbit.',
+ 'Can I see the cat?', 'Where did you find the ball?', 'The cat was not on that chair.',
+ 'I see two butterflies.', 'It looks like a big bus.', 'The little boat floats.',
+ 'I used the yellow pencil.', 'These are my shoulders.', 'The baby likes rice.',
+ 'We delivered the present.', 'His name is Milo.', 'I really enjoyed the show.'
+])assert(isCompleteSpokenSentence(sentence),sentence);
+for(const fragment of [
+ 'The yellow pencil', 'a bus', 'inside the basket', 'very big', 'I see the',
+ 'I want', 'Where cat?', 'The cat is not', 'Two butterflies', 'Say I found the cat.'
+])assert(!isCompleteSpokenSentence(fragment),fragment);
+chrome.reset();
+const free={...chromeTurn,freeTalk:true,match:text=>isCompleteSpokenSentence(text)?true:undefined};
+chrome.tick(free);chrome.requestTurn();chrome.tick(free);
+assert.equal(recognition.continuous,true);
+recognition.result('A red ball');
+recognition.result('The ball is red');
+recognition.result('I found it under the chair');
+assert.equal(chrome.answers.length,0,'wait for the child to finish free talk');
+recognition.onend();
+assert.deepEqual(chrome.answers,['The ball is red','I found it under the chair']);
+console.log('PASS: alternative sentence structures, fragment rejection, and two ordered show-and-tell sentences.');
+
+const {oralGuidance,ORAL_GUIDANCE_LINES}=await import('./dist/oral-guidance.js');
+for(const [id,phase,model] of [
+ ['ball','ask','Where is the ball?'],['cat','cat-say','I found the cat in a basket.'],
+ ['wants','want-say','Do you want juice?'],['body','body-say','This is my arm.'],
+ ['comparison','parade-say','The elephant is taller.'],['phonics','phonics-say','This is an apple.'],
+ ['letters','alpha-say','I found an ant.'],['mac-e5ffd6e65424dd64','family-say','This is a boat.'],
+ ['mac-02e90911c657d5ac','family-say','This is a pencil.'],
+ ['mac-4b9930fabacb03a0','family-say','This is my grandma.'],
+ ['mac-c9e229cf29d0c0d0','family-say','I found the gift.']
+]){
+ const cue=oralGuidance(id,phase,model);
+ assert(cue.endsWith('?')&&cue.split(' ').length<=11&&!cue.includes(model),id+' uses a brief question');
+ assert([ORAL_GUIDANCE_LINES.show,ORAL_GUIDANCE_LINES.picture].includes(oralGuidance(id,'easy-show',model)));
+}
+console.log('PASS: short question-only guidance and open show-and-tell for all eleven activities.');
