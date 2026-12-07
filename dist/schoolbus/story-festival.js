@@ -11,7 +11,7 @@ import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=
 import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=104';
 import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=104';
 import {createSchoolActor} from './actor.js?v=104';
-import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=122';
+import {STORY_STYLE,ORAL_ANIMATION_SECONDS} from '../story-pace.js?v=132';
 import {homeModel} from '../home-models.js?v=123';
 import {ForegroundGuard} from './foreground-guard.js?v=104';
 import {ActivityCamera} from './activity-camera.js?v=104';
@@ -62,7 +62,7 @@ export class StoryFestival{
  }
 
  endOverview(){this.scene.fog.near=75;this.scene.fog.far=210;}
- celebrate(player){this.effects.start(this.id,player);this.reaction={time:0,start:player.position.clone(),rotation:player.rotation.clone()};this.prize.visible=true;this.prize.position.copy(player.position).add(new THREE.Vector3(3.8,0,0));this.toy.position.set(0,0,0);this.toy.rotation.set(0,0,0);this.toy.scale.setScalar(1.6);}
+ celebrate(player){this.effects.start(this.id,player,{duration:ORAL_ANIMATION_SECONDS});this.reaction={time:0,start:player.position.clone(),rotation:player.rotation.clone()};this.prize.visible=true;this.prize.position.copy(player.position).add(new THREE.Vector3(3.8,0,0));this.toy.position.set(0,0,0);this.toy.rotation.set(0,0,0);this.toy.scale.setScalar(1.6);}
  reactionCamera(player,aspect,position,look){look.copy(player.position).add(new THREE.Vector3(1.85,1.45,0));position.copy(look).add(new THREE.Vector3(0,2.2,Math.max(9,7.5/aspect)));}
  tick(dt,{paused=false,reduced=false,player}={}){if(!this.root.visible||paused)return false;this.time+=dt;this.effects.tick(dt,{reduced});const t=this.time,d=this.venue.data;for(const m of d.motions||[]){if(tickGardenMotion(m,t,reduced))continue;if(m.kind==='cc0'){m.mixer.update(reduced?0:dt);if(m.flying){m.g.position.x=m.home.x+(reduced?0:Math.sin(t*.55)*.45);m.g.position.y=m.home.y+(reduced?0:Math.sin(t*2)*.12);}}if(m.kind==='foliage')m.g.rotation.z=m.base+(reduced?0:Math.sin(t*.9+m.phase)*.035);if(m.kind==='vehicle')m.g.position.x=m.home.x+(reduced?0:Math.sin(t*.4)*3);if(m.kind==='animal'){m.g.position.y=m.home.y+(reduced?0:Math.abs(Math.sin(t*1.5))*.06);m.g.rotation.y=reduced?0:Math.sin(t*.3)*.2;}if(m.kind==='water')m.g.material.roughness=.22+(reduced?0:Math.sin(t)*.06);}if(this.inspection){const a=this.inspection;a.time+=dt;a.poi.effect?.(reduced?1:Math.min(1,a.time/2.6));a.poi.g.position.y=a.poi.home.y+(reduced?0:Math.sin(Math.min(1,a.time/2.6)*Math.PI)*.12);if(a.time>=2.6&&a.voiceDone){a.poi.g.position.copy(a.poi.home);this.inspection=null;}}tickLivingFacilities(d.living,t,reduced);
   if(!reduced){if(d.car_)d.car_.rotation.y=t*.28;if(d.cups)d.cups.rotation.y=-t*.24;if(d.fw){d.fw.rotation.z=t*.09;d.fwG?.forEach(e=>e.g.rotation.z=-t*.09);}d.horses?.forEach(e=>e.h.position.y=1.6+Math.sin(t*2+e.i)*.3);d.spinners?.forEach(m=>{if(m)m.rotation.y=t*.28;});d.wMats?.forEach(m=>{if(m.map)m.map.offset.x=t*.012;});}

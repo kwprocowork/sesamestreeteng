@@ -1,7 +1,7 @@
 import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
 import {MovementActions} from './movement-actions.js?v=129';
 import {STARTER_FURNITURE,starterBox,starterFurnitureState,restoreStarterFurniture} from './storage-furniture.js?v=129';
-import {LivePractice,isCompleteSpokenSentence,voiceMatches} from './live-practice.js?v=131';
+import {LivePractice,isCompleteSpokenSentence,voiceMatches} from './live-practice.js?v=132';
 import {rooms as homeRooms,roomClamp} from './home-rooms.js?v=128';
 import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE} from './school-film.js?v=109';
 import {VideoGallery} from './video-gallery.js?v=109';
@@ -32,13 +32,13 @@ import {createNativeNeighbour,animateActivityActor} from './native-neighbours.js
 import {FAMILY_CHATS,FAMILY_LINES} from './home-family.js?v=118';
 import {ArrivalTrigger} from './arrival-trigger.js?v=104';
 import {foodPictureButtons,FOOD_PICTURE_LINES} from './food-picture-menu.js?v=104';
-import {oralGuidance} from './oral-guidance.js?v=131';
+import {oralGuidance} from './oral-guidance.js?v=132';
 import {foodChoices} from './playhouse-choice.js?v=104';
 import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=115';
 import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=104';
 import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=104';
-import {StoryFestival} from './schoolbus/story-festival.js?v=133';
-import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=122';
+import {StoryFestival} from './schoolbus/story-festival.js?v=134';
+import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=104';
 import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=128';
@@ -507,18 +507,13 @@ function storyText(text){return replaceGuideText(text,guideName);}
 function dialogue(title,instruction){$('dialogue').textContent=storyText(title);$('instruction').textContent=storyText(instruction);if($('speakerName').textContent==='ROSITA')$('speakerName').textContent=guideName.toUpperCase();}
 function drawSteps(count){$('steps').innerHTML=Array.from({length:lesson==='cat'?CAT_TURNS.length:lesson==='wants'?9:lesson==='letters'?4:5},(_,i)=>`<i class="${i<count?'done':''}"></i>`).join('')}
 function startSpeaking(kind){parkGuide();phase=kind==='question'?'ask':'answer';stopInput();beacon.visible=false;$('playControls').hidden=true;$('targetLabel').hidden=true;$('listening').hidden=false;$('parentDot').hidden=true;drawSteps(kind==='question'?0:4);$('speakerName').textContent=kind==='question'?'STORYTELLER':'ROSITA';dialogue(kind==='question'?OPENING_PROMPT:'Where is the ball?',kind==='question'?'Your turn. Ask Rosita for help.':'Tell Rosita where you found it. Take your time.');updateSpeakingControls();}
-let lastOralCue='',voiceSetupUsed=false;
+let oralExchange=null,oralTap='',voiceSetupUsed=false;
 function currentOralCue(){
- const context=campus?.isMuseum&&campus.museumStage==='guess'?'guess':
+ const context=campus?.isMuseum?campus.museumStage:
    lesson==='wants'?wantStage:campus?.isCircle&&campus.active?.effect==='paint'?'show':'';
  return oralGuidance(lesson,phase,speakingTarget(),context);
 }
-function playOralCue(){
- const prompt=currentOralCue();
- const key=JSON.stringify([sessionToken,phase,lesson,speakingTarget(),campus?.active?.index,prompt]);
- if(lastOralCue!==key){lastOralCue=key;speak(prompt);}
-}
-function updateSpeakingControls(override){if(!speakingPhase())return;if(typeof syncSpeakingBanner==='function')syncSpeakingBanner();parentApprovalReady=true;$('pronunciationButton').textContent='▶ Hear pronunciation';$('shortPhraseButton').textContent='Skip practice';$('nearbyApprove').textContent=phase==='easy-show'?'Finish story':'Next';$('listening').hidden=false;$('listenTitle').textContent=override||'Your turn — try or skip';$('listenDetail').textContent=override?'Listen, then have a try.':currentOralCue();$('nearbyApprove').disabled=false;$('pronunciationButton').disabled=!!override;$('shortPhraseButton').disabled=!!override;$('modelSentence').hidden=phase==='easy-show';$('modelSentence').textContent=phase==='easy-show'?'':'Parent reference: '+speakingTarget();document.body.classList.add('speaking-turn');if(typeof campus!=='undefined'&&campus?.isMuseum&&phase==='campus-say'){$('nearbyApprove').textContent=campus.museumStage==='guess'?'Parent: reveal exhibit':'Next';$('shortPhraseButton').hidden=campus.museumStage==='guess';}else $('shortPhraseButton').hidden=false;if(phase==='phonics-say')updatePhonicsSpeakingUI();if(phase==='easy-show'){$('pronunciationButton').hidden=true;$('shortPhraseButton').hidden=true;}else $('pronunciationButton').hidden=false;if(!override)playOralCue();}
+function updateSpeakingControls(override){if(!speakingPhase())return;if(typeof syncSpeakingBanner==='function')syncSpeakingBanner();parentApprovalReady=true;$('pronunciationButton').textContent='▶ Hear pronunciation';$('shortPhraseButton').textContent='Skip practice';$('nearbyApprove').textContent=phase==='easy-show'?'Finish story':'Next';$('listening').hidden=false;$('listenTitle').textContent=override||'Your turn — try or skip';$('listenDetail').textContent=override?'Listen, then have a try.':currentOralCue();$('nearbyApprove').disabled=false;$('pronunciationButton').disabled=!!override;$('shortPhraseButton').disabled=!!override;$('modelSentence').hidden=phase==='easy-show';$('modelSentence').textContent=phase==='easy-show'?'':'Parent reference: '+speakingTarget();document.body.classList.add('speaking-turn');if(typeof campus!=='undefined'&&campus?.isMuseum&&phase==='campus-say'){$('nearbyApprove').textContent=campus.museumStage==='guess'?'Parent: reveal exhibit':'Next';$('shortPhraseButton').hidden=campus.museumStage==='guess';}else $('shortPhraseButton').hidden=false;if(phase==='phonics-say')updatePhonicsSpeakingUI();if(phase==='easy-show'){$('pronunciationButton').hidden=true;$('shortPhraseButton').hidden=true;}else $('pronunciationButton').hidden=false;}
 
 function startExplore(){phase='explore';$('listening').hidden=true;document.body.classList.remove('speaking-turn');$('playControls').hidden=false;$('targetLabel').hidden=false;$('parentDot').hidden=true;lastNear=true;const p=places[order[step]];beacon.position.copy(p.target);beacon.visible=true;drawSteps(step+1);$('speakerName').textContent='ROSITA';dialogue(`Let’s look ${p.prep} the ${p.name}!`,'Walk onto the yellow spot to look. Use the hand only to pick up an item.');$('targetLabel').textContent=`Walk to the ${p.name} ↓`;parkGuide();speak(`Let's look ${p.prep} the ${p.name}!`)}
 function interact(){if(!townView&&typeof campus!=='undefined'&&campus?.enabled&&phase==='explore'&&campusNearest?.d<4.6){campusStart(campusNearest.s);return;}if(typeof npcTalk!=='undefined'&&npcTalk)return;if(typeof schoolStoryGate==='function'&&!schoolStoryGate())return;if(typeof selectTaskView==='function')selectTaskView();if(workshop?.active&&workshopToken===sessionToken){interactWorkshop();return;}if(phase==='town-free'){interactTown();return;}if(lesson.startsWith('mac-')){familyInteract();return;}if(lesson==='comparison'){interactParade();return;}if(lesson==='cat'){interactCat();return;}if(lesson==='phonics'){interactPhonics();return}if(lesson==='body'){interactBody();return}if(lesson==='wants'){collectWant();return}if(lesson==='letters'){collectAlphabet();return}if(phase!=='explore'||!$('modalShade').hidden||player.position.distanceTo(places[order[step]].target)>=1.75)return;phase='searching';stopInput();$('playControls').hidden=true;$('targetLabel').hidden=true;beacon.visible=false;const k=order[step];if(k==='box')boxLid.rotation.x=-1.55;const token=sessionToken;discoveryRoom?.search(k,places[k].target);if(step<order.length-1){dialogue('Not here. Let’s keep looking!',`We looked ${places[k].prep} the ${k}.`);speak(`The ball is not ${places[k].prep} the ${k}. Let's keep looking!`,()=>{if(sessionToken!==token||phase!=='searching')return;step++;startExplore()})}else{ball.visible=true;phase='found';cheerHelpers();setCharacterPose(player,'joy');setCharacterPose(rosita,'joy');dialogue('You found the ball!','Now tell Rosita where it is.');speak('You found the ball! Thank you!',()=>{if(sessionToken===token&&phase==='found')startSpeaking('answer')})}}
@@ -544,7 +539,7 @@ function friends({startAtHouse=false}={}){const unlocked=availableCharacters();s
  if(startAtHouse)enterTownSession();
  else{closeModal();toast(`${selected} is ready to play!`);}})}
 function journal(){openJournal();}
-function repeat(){if(speakingPhase()){speak(currentOralCue());return;}if(workshop?.active&&workshopToken===sessionToken){speak(phase==='workshop-say'?workshopSpeaking:workshop.config.title+'. '+(workshop.index===0?'Pick up the '+workshop.config.tool:workshop.index===1?workshop.config.action:'Talk to Pip'));return;}if(lesson==='wants'&&phase==='explore'){speak(wantMode==='deliver'?'Carry your food to Baby.':wantIndex<2?'Choose a food from the fridge or table.':'Find the milk.');return;}if(phase==='family-gallery-intro'){playFamilyGalleryIntroLine();return;}if(lesson.startsWith('mac-')&&lesson===FAMILY_GALLERY.id&&phase==='explore'&&familyGalleryWorld.photoReady){speak('Ready? Tap Take photo and ask for a smile.');return;}if(lesson===TRANSPORTATION.id&&transportationWorld?.choosing){speak(transportationWorld.current.prompt);return;}if(lesson.startsWith('mac-')&&phase==='explore'){speak(familyStory.beats[familyIndex].clue);return;}if(lesson==='comparison'&&phase==='explore'){speak(paradePrompt);return;}if(lesson==='cat'&&phase==='explore'){speak(CAT_TURNS[catIndex].prompt);return;}if(lesson==='phonics'&&['explore','phonics-detail','phonics-intro'].includes(phase)){speak(phonicsPrompt(currentPhonicsTask()));return;}if(lesson==='body'&&phase==='explore'){speak(bodyReturning?'Walk to the dance stage.':`Walk to ${bodyWorld.stations[currentBodyMission().actorIndex].spec.name}. ${missionQuestion(currentBodyMission())}`);return}if(lesson==='body'&&phase==='body-find'){speak(missionQuestion(currentBodyMission()));return}if(lesson==='wants'&&['want-find','want-response','want-preference'].includes(phase)){speak(phase==='want-find'?`Find the ${WANT_ITEMS[wantIndex]}.`:phase==='want-response'?wantAnswer(WANT_ITEMS[wantIndex]):'What do you want?');return}if(['vocab-review','vocab-feedback'].includes(phase)){speak(reviewOrder[reviewIndex]);return}if(speakingPhase()){updateSpeakingControls('Listen to the instruction…');const token=sessionToken;speak($('dialogue').textContent,()=>{if(token!==sessionToken||!speakingPhase())return;updateSpeakingControls();})}else speak($('dialogue').textContent)}
+function repeat(){if(speakingPhase()){if(speechActive)return;oralTap=dockedVoiceKey();oralExchange=null;livePractice.releasePrepared();livePractice.cancel();syncLivePractice();return;}if(workshop?.active&&workshopToken===sessionToken){speak(phase==='workshop-say'?workshopSpeaking:workshop.config.title+'. '+(workshop.index===0?'Pick up the '+workshop.config.tool:workshop.index===1?workshop.config.action:'Talk to Pip'));return;}if(lesson==='wants'&&phase==='explore'){speak(wantMode==='deliver'?'Carry your food to Baby.':wantIndex<2?'Choose a food from the fridge or table.':'Find the milk.');return;}if(phase==='family-gallery-intro'){playFamilyGalleryIntroLine();return;}if(lesson.startsWith('mac-')&&lesson===FAMILY_GALLERY.id&&phase==='explore'&&familyGalleryWorld.photoReady){speak('Ready? Tap Take photo and ask for a smile.');return;}if(lesson===TRANSPORTATION.id&&transportationWorld?.choosing){speak(transportationWorld.current.prompt);return;}if(lesson.startsWith('mac-')&&phase==='explore'){speak(familyStory.beats[familyIndex].clue);return;}if(lesson==='comparison'&&phase==='explore'){speak(paradePrompt);return;}if(lesson==='cat'&&phase==='explore'){speak(CAT_TURNS[catIndex].prompt);return;}if(lesson==='phonics'&&['explore','phonics-detail','phonics-intro'].includes(phase)){speak(phonicsPrompt(currentPhonicsTask()));return;}if(lesson==='body'&&phase==='explore'){speak(bodyReturning?'Walk to the dance stage.':`Walk to ${bodyWorld.stations[currentBodyMission().actorIndex].spec.name}. ${missionQuestion(currentBodyMission())}`);return}if(lesson==='body'&&phase==='body-find'){speak(missionQuestion(currentBodyMission()));return}if(lesson==='wants'&&['want-find','want-response','want-preference'].includes(phase)){speak(phase==='want-find'?`Find the ${WANT_ITEMS[wantIndex]}.`:phase==='want-response'?wantAnswer(WANT_ITEMS[wantIndex]):'What do you want?');return}if(['vocab-review','vocab-feedback'].includes(phase)){speak(reviewOrder[reviewIndex]);return}if(speakingPhase()){updateSpeakingControls('Listen to the instruction…');const token=sessionToken;speak($('dialogue').textContent,()=>{if(token!==sessionToken||!speakingPhase())return;updateSpeakingControls();})}else speak($('dialogue').textContent)}
 $('startButton').onclick=enterTownSession;$('actionButton').onclick=interact;$('repeatButton').onclick=repeat;$('parentButton').onclick=parentPanel;$('friendsNav').onclick=friends;$('journalNav').onclick=journal;$('playNav').onclick=()=>{if(townView&&phase==='town-free')openTownMap();else if(phase==='home')closeModal();else toast('You’re in an adventure. Open Parent to leave the adventure.')};document.querySelector('.brand').onclick=e=>{e.preventDefault();if(phase==='home'&&!townSession)showLanding();else parentPanel()};$('soundButton').onclick=()=>{sound=!sound;$('soundButton').textContent=sound?'♫ Sound on':'♫ Sound off';if(!sound)stopSpeech(true)};
 $('modalShade').addEventListener('click',e=>{if(e.target===$('modalShade')&&['shop','wardrobe'].includes(modalKind)){closeShop();return}if(e.target===$('modalShade')&&['parent','plan','friends','journal','exit'].includes(modalKind))closeModal()});
 window.addEventListener('pagehide',()=>{music.stop();stopSpeech()});document.addEventListener('visibilitychange',()=>{if(document.hidden){music.stop();stopInput()}else if(audioUnlocked&&phase!=='town-night')music.start(['landing','chapter','home'].includes(phase)?'front':'game')});
@@ -1045,47 +1040,96 @@ function voiceTurn(){
  }
  return {options,openSentence:true,freeTalk:phase==='easy-show',hint:phase==='easy-show'?'Say one or two sentences in your own words.':'Answer in a full sentence.',accept:()=>approveSpeaking(true)};
 }
+function voiceKey(turn){
+ return JSON.stringify([sessionToken,phase,campus?.active?.index,campus?.pending?.index,turn.options]);
+}
+function voiceTurnAvailable(){
+ return $('modalShade').hidden&&!document.hidden&&!speechActive;
+}
 function syncLivePractice(){
- const dock=$('voiceDock'),button=$('voiceTry'),hint=$('voiceHint');
+ const dock=$('voiceDock'),button=$('voiceTry'),hint=$('voiceHint'),turn=voiceTurn();
  $('voiceOff').hidden=!livePractice.mode;
  $('voiceSettings').hidden=!livePractice.mode;
  hint.hidden=!livePractice.mode||(!livePractice.attempt&&!livePractice.automatic);
  hint.disabled=livePractice.paused;
- const turn=voiceTurn(),shown=!!turn;
- if(dock.hidden===shown){dock.hidden=!shown;resize();}
- if(!turn||!$('modalShade').hidden||document.hidden||speechActive){
-   livePractice.tick(null);
-   if(turn&&speechActive)voiceStatus('Listen to the story first.');
+ if(dock.hidden===!!turn){dock.hidden=!turn;resize();}
+ if(!turn||!$('modalShade').hidden||document.hidden){
+   oralExchange=null;oralTap='';livePractice.releasePrepared();livePractice.tick(null);
    return;
  }
- const key=JSON.stringify([sessionToken,phase,campus?.active?.index,campus?.pending?.index,turn.options]);
- if(dock.dataset.turn!==key||$('voiceStatus').textContent==='Listen to the story first.'){dock.dataset.turn=key;voiceStatus(turn.hint);}
- if(dock.dataset.turn===key&&$('voiceStatus').textContent===turn.hint&&livePractice.mode&&(!livePractice.automatic||livePractice.paused)){
-   voiceStatus('Mic paused. '+turn.hint);
+ const key=voiceKey(turn);
+ if(dock.dataset.turn!==key){
+   if(livePractice.attempt&&livePractice.turn?.key!==key)livePractice.cancel();
+   dock.dataset.turn=key;voiceStatus(turn.hint);
  }
- button.disabled=livePractice.busy;
- button.textContent=livePractice.mode?'My turn':'Enable live voice';
  const current=()=>dockedVoiceKey()===key;
- livePractice.tick({key,status:voiceStatus,valid:current,freeTalk:turn.freeTalk,
+ const readyTurn={key,status:voiceStatus,valid:current,freeTalk:turn.freeTalk,
   match:transcript=>{
     const matches=new Set(turn.options.filter(option=>voiceMatches(transcript,option.model)).map(option=>option.value));
     if(matches.size===1)return matches.values().next().value;
     return turn.openSentence&&isCompleteSpokenSentence(transcript)?true:undefined;
   },
   accept:choice=>turn.accept(choice)
- });
+ };
+ if(!speakingPhase()){
+   if(speechActive){button.disabled=true;livePractice.tick(null);return;}
+   livePractice.tick(readyTurn);
+   if(oralTap===key){oralTap='';livePractice.requestTurn();livePractice.tick(readyTurn);}
+   button.textContent=livePractice.mode?'My turn':'Enable live voice';button.disabled=livePractice.busy;
+   return;
+ }
+ if(oralExchange?.key!==key){
+   livePractice.releasePrepared();oralExchange=null;
+ }
+ // The prompt belongs to the ready speaking turn, never to a demonstration or a previous animation.
+ if(speechActive){button.disabled=true;return;}
+ if(oralExchange?.stage==='prompt'){oralExchange=null;livePractice.releasePrepared();}
+ if(oralExchange?.stage==='ready'){
+   const wantsTap=oralTap===key;
+   if(wantsTap)oralTap='';
+   livePractice.tick(readyTurn);
+   if(wantsTap){livePractice.requestTurn();livePractice.tick(readyTurn);}
+   button.textContent=livePractice.mode?'My turn':'Enable live voice';button.disabled=livePractice.busy;
+   return;
+ }
+ const automatic=livePractice.automatic&&!livePractice.paused,manual=oralTap===key;
+ button.textContent=livePractice.mode?'My turn':'Enable live voice';
+ button.disabled=livePractice.busy||!!oralExchange;
+ if(oralExchange||livePractice.busy)return;
+ if(livePractice.mode&&!automatic&&!manual){voiceStatus('Tap My turn to hear the question.');return;}
+ const exchange=oralExchange={key,stage:'preparing'};
+ if(livePractice.mode)voiceStatus('Getting the microphone ready…');
+ const startPrompt=prepared=>{
+   if(oralExchange!==exchange)return;
+   if(!prepared||!current()){
+     livePractice.releasePrepared();oralExchange=null;return;
+   }
+   exchange.stage='prompt';button.disabled=true;
+   voiceStatus('Listen to the question.');
+   speak(currentOralCue(),()=>{
+     if(oralExchange!==exchange||!current())return;
+     exchange.stage='ready';
+     voiceStatus(livePractice.mode?'Your turn.':'Your turn. You can enable live voice here.');
+     syncLivePractice();
+   });
+ };
+ if(livePractice.mode&&!livePractice.usesBrowserMic)livePractice.prepareForCue(key).then(startPrompt);
+ else startPrompt(true);
 }
 function dockedVoiceKey(){
- if(!$('modalShade').hidden||document.hidden||speechActive)return '';
+ if(!voiceTurnAvailable())return '';
  const turn=voiceTurn();
- return turn?JSON.stringify([sessionToken,phase,campus?.active?.index,campus?.pending?.index,turn.options]):'';
+ return turn?voiceKey(turn):'';
 }
 function chooseLiveVoice(){
- if(livePractice.mode){if(!livePractice.busy&&dockedVoiceKey()){livePractice.requestTurn();syncLivePractice();}return;}
- openVoiceSetup();
+ if(!livePractice.mode){openVoiceSetup();return;}
+ const key=dockedVoiceKey();
+ if(!key||livePractice.busy)return;
+ oralTap=key;
+ syncLivePractice();
 }
 function openVoiceSetup(){
- showModal('voice-practice',`${closeHTML}<h2 id="modalTitle">Live voice practice</h2><p>Tap My turn when your child is ready to say a full sentence. While the mic is paused, you can give a hint. With replay enabled, the game keeps accepted answers in this page until you leave the story. If your browser cannot record and recognise together, you can still review the words it heard.</p><button id="voiceCheck" class="secondary">Test microphone</button><div id="voiceCheckHelp" class="note-caption" role="status"></div><label><input type="checkbox" id="voiceAuto" ${livePractice.automatic?'checked':''}> Listen automatically on each speaking turn</label><label><input id="voiceRecord" type="checkbox" ${(!voiceSetupUsed||livePractice.recordAnswers)?'checked':''}> Record successful answers for replay (optional)</label>${livePractice.supported&&livePractice.localSupported?'<button id="voiceLocal" class="primary" disabled>Checking English packs…</button>':''}<p>Browser speech recognition may send microphone audio to your browser’s speech service. On Android this mode uses one microphone at a time and may advance the story without saving an audio clip.</p><button id="voiceBrowser" class="primary" ${livePractice.supported?'':'disabled'}>Use browser speech recognition</button><p id="voiceSetupStatus" role="status"></p><small id="voicePackReport"></small>${window.top!==window.self?'<a class="secondary" target="_blank" rel="noopener" href="'+escapeHTML(location.href)+'">Open game in a browser tab</a>':''}`);
+ showModal('voice-practice',`${closeHTML}<h2 id="modalTitle">Live voice practice</h2><p>With automatic listening, the game asks one question and opens the mic for the answer. In manual mode, tap My turn to start. Pause to give a hint. With replay enabled, the game keeps accepted answers in this page until you leave the story. If your browser cannot record and recognise together, you can still review the words it heard.</p><button id="voiceCheck" class="secondary">Test microphone</button><div id="voiceCheckHelp" class="note-caption" role="status"></div><label><input type="checkbox" id="voiceAuto" ${(!voiceSetupUsed||livePractice.automatic)?'checked':''}> Listen automatically on each speaking turn</label><label><input id="voiceRecord" type="checkbox" ${(!voiceSetupUsed||livePractice.recordAnswers)?'checked':''}> Record successful answers for replay (optional)</label>${livePractice.supported&&livePractice.localSupported?'<button id="voiceLocal" class="primary" disabled>Checking English packs…</button>':''}<p>Browser speech recognition may send microphone audio to your browser’s speech service. On Android this mode uses one microphone at a time and may advance the story without saving an audio clip.</p><button id="voiceBrowser" class="primary" ${livePractice.supported?'':'disabled'}>Use browser speech recognition</button><p id="voiceSetupStatus" role="status"></p><small id="voicePackReport"></small>${window.top!==window.self?'<a class="secondary" target="_blank" rel="noopener" href="'+escapeHTML(location.href)+'">Open game in a browser tab</a>':''}`);
  wireClose();
  const local=$('voiceLocal'),report=$('voicePackReport'),record=$('voiceRecord');
  record.disabled=!livePractice.canRecord||livePractice.android||livePractice.appleSpeech;
@@ -1133,7 +1177,7 @@ function openVoiceSetup(){
    panel.textContent=mode==='local'?'Preparing English recognition…':'Preparing microphone…';
    try{
      if(await livePractice.enable(mode,message=>{if($('voiceSetupStatus')===panel)panel.textContent=message;})){
-       if($('voiceSetupStatus')===panel){livePractice.automatic=automatic;livePractice.recordAnswers=capture;voiceSetupUsed=true;livePractice.paused=false;closeModal();voiceStatus(automatic?'Ready to listen.':'Mic paused. Tap My turn when ready.');}
+       if($('voiceSetupStatus')===panel){oralExchange=null;oralTap='';livePractice.automatic=automatic;livePractice.recordAnswers=capture;voiceSetupUsed=true;livePractice.paused=false;closeModal();voiceStatus(automatic?'Ready to listen.':'Mic paused. Tap My turn when ready.');}
        else livePractice.mode='';
        return;
      }
@@ -1167,7 +1211,7 @@ $('voiceTry').onclick=chooseLiveVoice;
 $('frontVoiceHelp').onclick=openVoiceSetup;
 $('voiceSettings').onclick=openVoiceSetup;
 $('voiceOff').onclick=()=>{livePractice.mode='';livePractice.pause();voiceStatus('Microphone is off.');};
-$('voiceHint').onclick=()=>{livePractice.pause();voiceStatus('Mic paused. Give your hint, then tap My turn.');};
+$('voiceHint').onclick=()=>{oralExchange=null;oralTap='';livePractice.pause();voiceStatus('Mic paused. Give your hint, then tap My turn.');};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){livePractice.cancel();livePractice.stopPlayback();}});
 window.addEventListener('pagehide',()=>livePractice.reset());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&livePractice.mode)livePractice.pause();});
@@ -3045,7 +3089,7 @@ function schoolKitchenTools(place){const choices=foodChoices(wantRound,wantUsed,
 let campus=null,campusNearest=null,campusMove=null,campusOriginalStart=null;
 let storyFestival=null,stepClock=new StepClock(),storyPromptKey='',storyPromptReady=false,oralContinuation=null;
 function schoolStartFestival(key){happyFeedback?.clear();if(typeof refreshGuide==='function')refreshGuide();if(!storyFestival)storyFestival=new StoryFestival(scene,{orb,cube,cyl,rod,labelBoard,originalNPC:i=>createNativeNeighbour(i,{puppet,orb,cube}),titleFor:id=>CHAPTER_INTROS[id]?.title||familyShelf.get(id)?.title||LESSONS[id]?.title});storyFestival.start(key,CHAPTER_INTROS[key]?.toy||'toy-blocks');storyFestival.open([...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyProps].filter(Boolean));if(environment){environment.root.visible=false;environment.sky.visible=false;}stepClock.clear();storyPromptKey='';storyPromptReady=false;oralContinuation=null;if(CAMPUS_SUPPORTED.has(key)){const words=key==='phonics'?phonicsWords(phonicsPair):key==='letters'?ALPHABET_STEPS.map(s=>s.word):key==='body'?bodyOrder:key==='wants'?wantRound.map(s=>s.word):key===RABBIT_STORY.id?[rabbitRoute.animal||'cat']:[];campus=new CampusExplorer(storyFestival.root,key,{orb,cube,cyl,rod,labelBoard,practiceFriend:mission=>{const spec=CHARACTERS.find(c=>c.name===(mission.actorIndex%2?'Ernie':'Bert')),actor=puppet(spec),station={actor,spec,zones:[]};bodyWorld.addAnatomy(station);const zone=station.zones.find(z=>matchesBodyPart(z.userData.part,mission));if(zone){actor.campusZone=zone;}return actor;},wordModel:word=>gardenItems.find(e=>e.word===word)?.thing.clone(true)},words);storyFestival.hiddenRoots=[...scene.children.filter(o=>o.isMesh&&o!==player&&o!==rosita&&o!==ball),helperCast,...(roomNodes||[]),wantWorld?.root,bodyWorld?.root,phonicsWorld?.root,garden,catWorld?.root,paradeWorld?.root,stationeryWorld?.root,transportationWorld?.root,familyGalleryWorld?.root,rabbitWorld?.root].filter(r=>r?.visible);for(const r of storyFestival.hiddenRoots)r.visible=false;storyFestival.learningRoots=[campus.root];campus.enabled=true;campus.onPerformance=(id,subject)=>storyFestival.cue(id,subject);if(campus.isCircle){campus.classroom=storyFestival.venue.data;campus.storyGuide=campus.classroom.students[0];}const storyFriend=campus.storyGuide||(key==='wants'?createFamilyCharacter('baby'):rosita);if(campus.storyGuide){campus.root.add(storyFriend);rosita.visible=false;}else if(key==='wants'){campus.guideBaby=storyFriend;campus.root.add(storyFriend);rosita.visible=false;}storyFriend.visible=true;storyFriend.position.set(0,0,-6);campus.guide={index:-1,isGuide:true,name:campus.storyGuide?.name||(key==='wants'?'Baby':guideName),g:storyFriend,point:new THREE.Vector3(0,0,-2),action:'Talk to '+(campus.storyGuide?.name||(key==='wants'?'Baby':guideName))};storyFestival.campus=campus;campus.cast=storyFestival.venue.cast;campus.venueData=storyFestival.venue.data;connectCampus(campus,(x,z)=>storyFestival.canWalk(x,z),campusPath);}}
-function schoolCelebrateOral(){if(typeof campus!=='undefined'&&campus?.enabled&&campus.active&&phase==='campus-say'){campusBeginResult();return;}if(!storyFestival?.root.visible){acceptAnswer();return;}const prior=phase,token=sessionToken;closeModal();stopInput();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');phase='story-applause';oralContinuation={phase:prior,token};storyFestival.celebrate(player);setCharacterPose(player,'joy');dialogue('Look what you made happen!',ADVENTURE_LINES.reward);speak(ADVENTURE_LINES.reward);}
+function schoolCelebrateOral(){if(typeof campus!=='undefined'&&campus?.enabled&&campus.active&&phase==='campus-say'){campusBeginResult();return;}if(!storyFestival?.root.visible){acceptAnswer();return;}const prior=phase,token=sessionToken;closeModal();stopInput();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');phase='story-applause';oralContinuation={phase:prior,token};storyFestival.celebrate(player);setCharacterPose(player,'joy');happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});dialogue('Look what you made happen!',ADVENTURE_LINES.reward);speak(ADVENTURE_LINES.reward);}
 function schoolTaskKey(){if(['comparison','letters'].includes(lesson))return ''; if(campus?.isCircle)return ''; if(phase==='explore'&&(typeof campus!=='undefined'&&campus?.enabled||typeof scenicMove!=='undefined'&&scenicMove||storyFestival?.inspection))return '';if(phase==='campus-task')return sessionToken+':campus-action:'+campus.pending.index;if(phase==='campus-say')return sessionToken+':campus:'+campus.active.index+':'+campus.active.sentence;if(!storyFestival?.root.visible||townView||phase==='easy-show')return '';const oral=speakingPhase(),action=['explore','alpha-letter','body-find','phonics-detail','want-preference','vocab-review'].includes(phase);if(!oral&&!action)return '';return [sessionToken,phase,alphaIndex,bodyIndex,catIndex,familyIndex,paradeRound,paradeTurn,wantStage,wantIndex,step,$('dialogue').textContent].join(':');}
 function schoolTickFestival(dt){
  if(typeof tickScenicExploration==='function')tickScenicExploration(dt);
@@ -3147,8 +3191,8 @@ let campusStroke=null;
 function campusPointer(kind,event){const s=campus?.pending;if(phase!=='campus-task'||!s||!['trace','paint'].includes(s.effect))return false;if(speechActive)return false;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1),camera);if(kind==='down'){const hit=ray.intersectObject(s.prop,true)[0];if(!hit)return false;const line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:s.effect==='paint'?0x518ec6:0xc37c75}));line.renderOrder=10;scene.add(line);campusStroke={s,line,points:[],distance:0,x:event.clientX,y:event.clientY,plane:new THREE.Plane(new THREE.Vector3(0,1,0),-s.g.getWorldPosition(new THREE.Vector3()).y-1.42)};}const a=campusStroke;if(!a)return true;if(kind==='move'||kind==='down'){const p=ray.ray.intersectPlane(a.plane,new THREE.Vector3());if(p&&p.distanceTo(s.g.position)<6){a.distance+=Math.hypot(event.clientX-a.x,event.clientY-a.y);a.x=event.clientX;a.y=event.clientY;a.points.push(p);a.line.geometry.dispose();a.line.geometry=new THREE.BufferGeometry().setFromPoints(a.points);}}if(kind==='up'||kind==='cancel'){a.line.removeFromParent();a.line.geometry.dispose();a.line.material.dispose();campusStroke=null;if(kind==='up'&&a.distance>=45)campusDoTask();}return true;}
 function campusContribute(x,y){if(phase!=='campus-task'||!campus?.pending)return false;if(speechActive)return true;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);const s=campus.pending,target=s.kind==='ask'?campus.guide.g:s.prop,hits=ray.intersectObject(target,true).filter(h=>{for(let n=h.object;n;n=n.parent)if(!n.visible)return false;return true;});if(hits.length)campusDoTask();return true;}
 function campusTick(dt){if(!campus?.enabled||townView)return;const paused=document.hidden||!$('modalShade').hidden||!!npcTalk;campus.ambient(dt,{paused,reduced:reducedTownMotion.matches});if(revisedTick(dt,paused))return;if(campus.isCircle&&circleTick(dt,paused))return;if(phase==='explore'&&campus.visit.tick(dt,paused||speechActive||!!storyFestival?.inspection||!!scenicMove))campusBeginVisit();if(campus.catOpening){tickCatHide(dt,paused);return;}if(!paused&&campus.guideMove?.length){const target=campus.guideMove[0],g=campus.guide.g,d=target.clone().sub(g.position);d.y=0;if(d.length()<.2)campus.guideMove.shift();else{g.position.addScaledVector(d.normalize(),Math.min(7*dt,g.position.distanceTo(target)));g.rotation.y=Math.atan2(d.x,d.z);}if(!campus.guideMove.length)campus.guide.point.copy(g.position).add(new THREE.Vector3(0,0,2));}if(phase==='explore'&&campusMove&&!paused){const manual=Math.hypot(joy.x,joy.y)>.1||['a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys.has(k));if(manual){campusMove=null;return;}const m=campusMove,target=m.path[0];if(!target){campusMove=null;if(m.station)campusStart(m.station);return;}const d=target.clone().sub(player.position);d.y=0;if(d.length()<.15)m.path.shift();else{d.normalize();const next=player.position.clone().addScaledVector(d,Math.min(7.5*dt,player.position.distanceTo(target)));if(storyFestival.canWalk(next.x,next.z)){player.position.copy(next);player.rotation.y=Math.atan2(d.x,d.z);walkT+=dt*9;}else campusMove=null;}}
- if(phase==='campus-action'&&campus.tick(dt,{paused:paused||speechActive,reduced:reducedTownMotion.matches,player})){player.position.y=0;setCharacterPose(player,'file');campus.visit.oral();phase='campus-say';schoolLastModel=campus.active.sentence;bodyTools();dialogue(campus.active.name,STAGE_LINES.turn);updateSpeakingControls();storyPromptReady=false;storyPromptKey='';}if(phase==='campus-result'&&!paused){const done=campus.tick(dt,{paused:speechActive,reduced:reducedTownMotion.matches,player});if(done&&!speechActive){campusAccepted();}}if(phase==='explore'&&!paused&&!speechActive&&!campus.foodSelecting&&!campus.pending){const target=lesson==='letters'&&campus.pairLeft&&campus.pairRight?campus.guide:campus.isMuseum||lesson==='cat'&&campus.catAsked?campus.nearest(player.position)?.s:campus.guided?campus.next():campus.guide;if(target&&player.position.distanceTo(target.point)<2.1&&campus.dismissed!==target.index){campus.arrival=(campus.arrival||0)+dt;if(campus.arrival>.28){campus.arrival=0;campusStart(target);}}else{campus.arrival=0;if(!target||player.position.distanceTo(target.point)>=2.1)campus.dismissed=null;}}if($('campusBar'))$('campusBar').hidden=phase!=='explore'||!!townView||!!npcTalk;}
-function campusAccepted(){if(!campus?.active||phase!=='campus-result'||campus.time<STAGE_SECONDS||speechActive)return;const s=campus.active;schoolLastModel=s.sentence;if(lesson==='phonics'&&!phonicsFound.includes(s.word))phonicsFound.push(s.word);if(lesson==='body'&&bodyResults[s.word]){bodyResults[s.word].confirmed++;bodyResults[s.word].sentences.push(s.sentence);}campus.finish();campus.visit.next();if(lesson==='cat'&&!campus.catFound)campus.visit.phase='travel';setCharacterPose(player,'file');campus.result=false;player.position.y=0;bodyTools();if(lesson==='cat'&&campus.catFound){setCharacterPose(player,'joy');schoolLastModel='Yes, I can find the cat. It is '+s.where+'.';happyFeedback?.burst([player,s.model],{reduced:reducedTownMotion.matches});schoolShowTell();return;}if(campus.completed.size>=4){$('campusBar').hidden=true;beacon.visible=false;if(lesson==='body'){schoolFinalAccepted=true;taskCamera.clear();happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});}phase='rating';rating=helpCount>=3?30:helpCount?40:50;ratePanel();}else campusFree();}
+ if(phase==='campus-action'&&campus.tick(dt,{paused:paused||speechActive,reduced:reducedTownMotion.matches,player})){player.position.y=0;setCharacterPose(player,'file');campus.visit.oral();phase='campus-say';schoolLastModel=campus.active.sentence;bodyTools();dialogue(campus.active.name,STAGE_LINES.turn);updateSpeakingControls();storyPromptReady=false;storyPromptKey='';}if(phase==='campus-result'&&!paused){const done=campus.tick(dt,{reduced:reducedTownMotion.matches,player});if(done&&!speechActive){campusAccepted();}}if(phase==='explore'&&!paused&&!speechActive&&!campus.foodSelecting&&!campus.pending){const target=lesson==='letters'&&campus.pairLeft&&campus.pairRight?campus.guide:campus.isMuseum||lesson==='cat'&&campus.catAsked?campus.nearest(player.position)?.s:campus.guided?campus.next():campus.guide;if(target&&player.position.distanceTo(target.point)<2.1&&campus.dismissed!==target.index){campus.arrival=(campus.arrival||0)+dt;if(campus.arrival>.28){campus.arrival=0;campusStart(target);}}else{campus.arrival=0;if(!target||player.position.distanceTo(target.point)>=2.1)campus.dismissed=null;}}if($('campusBar'))$('campusBar').hidden=phase!=='explore'||!!townView||!!npcTalk;}
+function campusAccepted(){if(!campus?.active||phase!=='campus-result'||campus.time<STAGE_SECONDS||speechActive)return;const s=campus.active;schoolLastModel=s.sentence;if(lesson==='phonics'&&!phonicsFound.includes(s.word))phonicsFound.push(s.word);if(lesson==='body'&&bodyResults[s.word]){bodyResults[s.word].confirmed++;bodyResults[s.word].sentences.push(s.sentence);}campus.finish();campus.visit.next();if(lesson==='cat'&&!campus.catFound)campus.visit.phase='travel';setCharacterPose(player,'file');campus.result=false;player.position.y=0;bodyTools();if(lesson==='cat'&&campus.catFound){setCharacterPose(player,'joy');schoolLastModel='Yes, I can find the cat. It is '+s.where+'.';happyFeedback?.burst([player,s.model],{reduced:reducedTownMotion.matches});schoolShowTell();return;}if(campus.completed.size>=4){$('campusBar').hidden=true;beacon.visible=false;if(lesson==='body'){taskCamera.clear();happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});}phase='rating';rating=helpCount>=3?30:helpCount?40:50;ratePanel();}else campusFree();}
 function finishVoiceBallPickup(){
  if(phase!=='ball-pick-voice'||!campus?.active)return;
  livePractice.cancel();campus.active.voicePickup=true;phase='campus-say';bodyTools();campusBeginResult();
@@ -3159,7 +3203,7 @@ function campusBeginResult(){
    dialogue('Pick up the ball','Say “I pick up the ball.”');
    bodyTools('<button id="pickupNext">Pick up the ball</button>');$('pickupNext').onclick=finishVoiceBallPickup;
    return;
- }if(['comparison','letters'].includes(lesson)&&campus?.enabled){revisedAccept();return;}if(campus?.isCircle){circleAccept();return;}if(campus?.isMuseum){museumAccept();return;}if(lesson==='cat'&&campus?.active?.index===-1){stopSpeech();campus.active=null;campus.catAsked=true;campus.guided=true;campusFree();return;}if(!campus?.active||phase!=='campus-say')return;stopInput();closeModal();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');campus.visit.respond();phase='campus-result';setCharacterPose(player,'joy');campus.result=true;campus.showResult=true;campus.time=lesson==='cat'?STAGE_SECONDS-(campus.active.empty?1.1:1.8):0;if(lesson==='cat'&&!campus.active.empty)happyFeedback?.burst([player,campus.active.model],{reduced:reducedTownMotion.matches});dialogue(campus.active.name,STAGE_LINES.result);bodyTools('<button id="campusSkipResult">Skip animation</button>');$('campusSkipResult').onclick=()=>{if(phase==='campus-result'){stopSpeech();campus.time=STAGE_SECONDS;}};const response=lesson==='cat'?(campus.active.empty?'Let’s keep looking!':'You found the cat!'):campus.active.reply||(lesson==='wants'?(campus.active.word==='milk'?'Yes, please!':'No, thank you.'):STAGE_LINES.result);speak(response);taskCamera.select(campus.focus());}
+ }if(['comparison','letters'].includes(lesson)&&campus?.enabled){revisedAccept();return;}if(campus?.isCircle){circleAccept();return;}if(campus?.isMuseum){museumAccept();return;}if(lesson==='cat'&&campus?.active?.index===-1){stopSpeech();campus.active=null;campus.catAsked=true;campus.guided=true;campusFree();return;}if(!campus?.active||phase!=='campus-say')return;stopInput();closeModal();$('listening').hidden=true;$('playControls').hidden=true;document.body.classList.remove('speaking-turn');campus.visit.respond();phase='campus-result';setCharacterPose(player,'joy');campus.result=true;campus.showResult=true;campus.time=lesson==='cat'?STAGE_SECONDS-(campus.active.empty?1.35:3.6):0;if(lesson!=='cat'||!campus.active.empty){storyFestival?.cue(lesson,campus.active.model);happyFeedback?.burst([player,campus.active.model],{reduced:reducedTownMotion.matches});}dialogue(campus.active.name,STAGE_LINES.result);bodyTools('<button id="campusSkipResult">Skip animation</button>');$('campusSkipResult').onclick=()=>{if(phase==='campus-result'){stopSpeech();campus.time=STAGE_SECONDS;}};const response=lesson==='cat'?(campus.active.empty?'Let’s keep looking!':'You found the cat!'):campus.active.reply||(lesson==='wants'?(campus.active.word==='milk'?'Yes, please!':'No, thank you.'):STAGE_LINES.result);speak(response);taskCamera.select(campus.focus());}
 function campusMarkNext(){if(!campus?.enabled)return;const target=campus.guided?campus.next():campus.guide;if(target){beacon.position.copy(target.point);beacon.visible=!campus.isMuseum;}for(const s of campus.stations){const active=campus.isMuseum?campus.available(s):lesson==='cat'?campus.catAsked&&campus.available(s):campus.guided&&s===target;s.ring.visible=false;if(s.searchMarker)s.searchMarker.visible=(campus.isMuseum||lesson==='cat')&&active;s.ring.material.color.setHex(active?0xffd44a:campus.completed.has(s.index)?0xa8d4a2:0xc8dfd5);}}
 function campusTap(x,y){if(campus?.enabled&&['letters','comparison'].includes(lesson)&&revisedTap(x,y))return true;if(campus?.isCircle&&phase==='campus-task')return circlePick(x,y);if(phase==='campus-task')return campusContribute(x,y);if(townView||!storyFestival?.root.visible||phase!=='explore')return false;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);const scenicHit=ray.intersectObjects((storyFestival.venue.data.interactions||[]).map(p=>p.g),true)[0],stationHits=campus?.enabled?[...ray.intersectObject(campus.root,true),...(campus.guide?.g.visible?ray.intersectObject(campus.guide.g,true):[])]:[];if(scenicHit&&(!stationHits.length||scenicHit.distance<stationHits[0].distance)){const p=storyFestival.venue.data.interactions[scenicHit.object.userData.placePOI];if(p){storyInspect(p);return true;}}if(!campus?.enabled)return false;const s=campus.pick(ray);if(s){if(!campus.available(s)){campusInspectStation(s);return true;}if(campus.completed.has(s.index)){speak(CAMPUS_LINES.again);return true;}if(s.point.distanceTo(player.position)<4.6)campusStart(s);else campusTravel(s);return true;}const point=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());if(point&&storyFestival.canWalk(point.x,point.z)){const path=campusPath(player.position,point,(x,z)=>storyFestival.canWalk(x,z));if(path?.length)campusMove={path};return true;}return false;}
 
@@ -3203,10 +3247,10 @@ function museumStart(s){
  s.sentence='This is '+(/^[aeiou]/i.test(s.word)?'an ':'a ')+s.word+'.';phase='campus-instruction';stopInput();stopSpeech();bodyTools();
  $('listening').hidden=true;$('playControls').hidden=true;beacon.visible=false;
  taskCamera.select(c.focus());dialogue(s.name,s.clue);
- const beginClue=()=>{if(campus!==c||sessionToken!==token||c.active!==s||phase!=='campus-instruction')return;const clue=s.clue.match(/[^.!?]+[.!?]?/g)?.[1]?.trim()||'What is it?';speak(clue,()=>{if(campus!==c||sessionToken!==token||c.active!==s||phase!=='campus-instruction')return;
+ const beginClue=()=>{if(campus!==c||sessionToken!==token||c.active!==s||phase!=='campus-instruction')return;const clue=s.clue.match(/[^.!?]+[.!?]?/g)?.map(line=>line.trim()).filter(line=>line&&!line.endsWith('?')).at(-1);const ready=()=>{if(campus!==c||sessionToken!==token||c.active!==s||phase!=='campus-instruction')return;
   phase='campus-say';schoolLastModel=s.sentence;updateSpeakingControls();storyPromptKey=schoolTaskKey();storyPromptReady=true;
   bodyTools('<button id="museumSound">Hear transport sound</button>');$('museumSound').onclick=()=>museumSounds.play(s.sound,sound);resize();
- });};museumSounds.play(s.sound,sound);setTimeout(beginClue,sound?1050:0);resize();
+ };if(clue)speak(clue,ready);else ready();};museumSounds.play(s.sound,sound);setTimeout(beginClue,sound?1050:0);resize();
 }
 function museumAccept(){
  const c=campus,s=c?.active;if(!s||phase!=='campus-say')return;stopSpeech();stopInput();bodyTools();

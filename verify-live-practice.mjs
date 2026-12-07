@@ -245,3 +245,53 @@ for(const [id,phase,model] of [
  assert([ORAL_GUIDANCE_LINES.show,ORAL_GUIDANCE_LINES.picture].includes(oralGuidance(id,'easy-show',model)));
 }
 console.log('PASS: short question-only guidance and open show-and-tell for all eleven activities.');
+
+// A recorder stream can be armed during setup, but no clip or recognizer starts until the cue hands off.
+p.reset();p.automatic=false;p.paused=false;p.recordAnswers=true;
+const beforePreflight=streams;
+assert(await p.prepareForCue(ball.key));
+assert.equal(streams,beforePreflight+1);
+assert.equal(p.attempt,null);
+p.tick(ball);p.requestTurn();p.tick(ball);
+assert.equal(streams,beforePreflight+1,'uses the already-open mic immediately');
+assert.equal(p.attempt.recorder.state,'recording');
+p.cancel();
+const beforeRelease=stopped;
+await p.prepareForCue(ball.key);p.pause();
+assert.equal(stopped,beforeRelease+1,'pausing releases the prepared stream');
+console.log('PASS: microphone prepares before the question, recorder starts on handoff, and pause releases the prepared stream.');
+
+const [{default:fs},{default:vm}]=await Promise.all([import('node:fs'),import('node:vm')]);
+const source=fs.readFileSync('dist/game.js','utf8');
+const exchangeCode=source.slice(source.indexOf('function voiceKey('),source.indexOf('function openVoiceSetup('));
+const dom=new Map(),ui=id=>{
+ if(!dom.has(id))dom.set(id,{hidden:true,dataset:{}});
+ return dom.get(id);
+};
+const exchangeEvents=[];
+let prepare,finishCue;
+const context=vm.createContext({
+ $:ui,sessionToken:1,phase:'campus-say',campus:{active:{index:0}},oralExchange:null,oralTap:'',
+ document:{hidden:false},speechActive:true,resize(){},voiceStatus(){},
+ speakingPhase:()=>true,voiceTurn:()=>({options:[{model:'It is a ball.',value:true}],accept(){}}),
+ currentOralCue:()=>'What is it?',voiceMatches:()=>false,isCompleteSpokenSentence:()=>true,
+ speak(line,done){exchangeEvents.push(line);context.speechActive=true;finishCue=done;},
+ livePractice:{mode:'browser',automatic:true,paused:false,busy:false,usesBrowserMic:false,releasePrepared(){},
+  prepareForCue(){exchangeEvents.push('prepare');return new Promise(resolve=>{prepare=resolve;});},
+  tick(turn){if(turn)exchangeEvents.push('listen');}
+ }
+});
+vm.runInContext(exchangeCode,context);
+context.syncLivePractice();assert.deepEqual(exchangeEvents,[],'wait while prior narration plays');
+context.speechActive=false;context.syncLivePractice();context.syncLivePractice();
+assert.deepEqual(exchangeEvents,['prepare'],'preparation is requested only once');
+prepare(true);await Promise.resolve();
+assert.deepEqual(exchangeEvents,['prepare','What is it?']);
+context.syncLivePractice();assert.equal(exchangeEvents.length,2,'recognition stays closed throughout the question');
+context.speechActive=false;finishCue();
+assert.deepEqual(exchangeEvents,['prepare','What is it?','listen'],'the cue ending itself starts recognition');
+context.campus.active.index=1;context.syncLivePractice();
+context.campus.active.index=2;context.syncLivePractice();
+prepare(false);await Promise.resolve();
+assert.equal(exchangeEvents.filter(e=>e==='listen').length,1,'cancelled preparation never starts a stale answer');
+console.log('PASS: actual game waits for prior narration and microphone readiness, hands off in the prompt callback, and invalidates stale turns.');

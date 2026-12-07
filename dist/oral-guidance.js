@@ -14,14 +14,15 @@ export const ORAL_GUIDANCE_LINES = {
   story: 'What happened?',
   stationery: 'What did you use?',
   gallery: 'Who can you see?',
-  show: 'Can you tell me one thing about your adventure?',
-  picture: 'Can you tell me about your picture?'
+  show: 'Tell me one thing you liked. Take your time.',
+  picture: 'Tell me about your picture. Take your time.'
 };
 
 export function oralGuidance(lesson, phase, model='', context='') {
   const lines=ORAL_GUIDANCE_LINES;
   if(phase==='easy-show')return lesson==='phonics'?lines.picture:lines.show;
   if(context==='guess')return lines.item;
+  if(context==='describe')return lines.see;
   if(phase==='ask'||model.trim().endsWith('?'))return lines.ask;
   if(lesson==='ball'||(lesson==='cat'&&/^I found/i.test(model)))return lines.locate;
   if(lesson==='cat')return lines.catTell;

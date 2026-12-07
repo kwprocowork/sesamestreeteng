@@ -114,7 +114,7 @@ export function trimVoiceClip(buffer){
 
 export class LivePractice{
   constructor(api=globalThis){
-    this.api=api;this.mode='';this.clips=[];this.answers=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;this.recordAnswers=false;this.retiring=null;this.micCheckPending=false;
+    this.api=api;this.mode='';this.clips=[];this.answers=[];this.attempt=null;this.turn=null;this.retryAt=0;this.automatic=false;this.paused=false;this.armed=null;this.recordAnswers=false;this.retiring=null;this.micCheckPending=false;this.prepared=null;
   }
   get Recognizer(){return this.api.SpeechRecognition||this.api.webkitSpeechRecognition;}
   get canRecord(){return !!(this.api.MediaRecorder&&(this.api.AudioContext||this.api.webkitAudioContext)&&this.api.navigator?.mediaDevices?.getUserMedia);}
@@ -180,6 +180,27 @@ export class LivePractice{
     }else this.language='en-US';
     this.mode=mode;this.retryAt=0;return true;
   }
+  async prepareForCue(key){
+    if(this.usesBrowserMic)return true;
+    this.releasePrepared();
+    const prepared={key,stream:null};
+    this.prepared=prepared;
+    try{
+      const stream=await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+      if(this.prepared!==prepared){stream.getTracks().forEach(track=>track.stop());return false;}
+      prepared.stream=stream;
+      return true;
+    }catch{
+      if(this.prepared!==prepared)return false;
+      this.prepared=null;
+      this.recordAnswers=false;
+      return true; // The recognizer can still try its own microphone.
+    }
+  }
+  releasePrepared(){
+    this.prepared?.stream?.getTracks().forEach(track=>track.stop());
+    this.prepared=null;
+  }
   tick(turn){
     if(!turn){
       this.armed=null;this.cancel();
@@ -196,7 +217,7 @@ export class LivePractice{
     this.paused=false;this.armed=this.turn.key;this.retry();
   }
   pause(){
-    this.paused=true;this.armed=null;this.cancel();
+    this.paused=true;this.armed=null;this.releasePrepared();this.cancel();
   }
   retry(){
     this.failures=0;this.retryAt=0;
@@ -206,7 +227,9 @@ export class LivePractice{
     try{
       if(!this.usesBrowserMic&&this.canRecord){
         try{
-          const stream=await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+          const ready=this.prepared?.key===turn.key?this.prepared.stream:null;
+          if(ready)this.prepared=null;
+          const stream=ready??await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
           if(this.attempt!==attempt){stream.getTracks().forEach(t=>t.stop());return;}
           attempt.stream=stream;
           const recorder=attempt.recorder=new this.api.MediaRecorder(stream),parts=[];
@@ -251,7 +274,7 @@ export class LivePractice{
         if(attempt.answers?.length){
           this.api.clearTimeout(attempt.answerTimer);
           turn.status('Heard you. You can add one more sentence.');
-          attempt.answerTimer=this.api.setTimeout(accept,2400);
+          attempt.answerTimer=this.api.setTimeout(accept,3900);
         }else if(!turn.freeTalk)this.retryLater(turn,'Try saying a whole sentence.');
       };
       recognizer.onend=()=>{
@@ -266,7 +289,11 @@ export class LivePractice{
         if(e.error==='no-speech'){this.retryLater(turn,'Ready for another try.');return;}
         this.reportFailure(attempt,e.error);
       };
-      attempt.timer=this.api.setTimeout(()=>{if(this.attempt===attempt)this.retryLater(turn,'Ready for another try.');},22000);
+      attempt.timer=this.api.setTimeout(()=>{
+        if(this.attempt!==attempt)return;
+        if(attempt.answers?.length)accept();
+        else this.retryLater(turn,'Ready for another try.');
+      },22000);
       // The default recognizer opens its own mic directly within the My turn tap.
       if(attempt.stream)recognizer.start(attempt.stream.getAudioTracks()[0]);
       else recognizer.start();
@@ -326,7 +353,7 @@ export class LivePractice{
     try{recognizer.abort();}catch{release();}
   }
   reset(){
-    this.cancel();this.stopPlayback();this.clips=[];this.answers=[];this.turn=null;this.armed=null;this.retry();
+    this.releasePrepared();this.cancel();this.stopPlayback();this.clips=[];this.answers=[];this.turn=null;this.armed=null;this.retry();
   }
   audioContext(){
     this.audio??=new (this.api.AudioContext||this.api.webkitAudioContext)();
