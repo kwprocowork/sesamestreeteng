@@ -30,11 +30,7 @@ for(const aspect of [.74,1.78]){
     camera.updateMatrixWorld(true);
     const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
     const back=-camera.position.dot(forward);
-    const reach=back+4.25;
-    const oldY=2.68+Math.tan(5*Math.PI/180)*reach;
-    const oldAngle=Math.atan2(oldY-2.02,reach);
-    const newAngle=Math.atan2(camera.position.y-2.02,reach);
-    assert(back>4&&Math.abs(newAngle-oldAngle-10*Math.PI/180)<.001,'town follows from exactly ten degrees above the previous elevation');
+    assert(back>6.5&&Math.abs(camera.position.y-3.1)<1e-6,'lower eye level with a wider follow distance');
     assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.90,'street view follows the character heading');
     for(const y of [0,2.75]){
       const onScreen=new T.Vector3(0,y,0).project(camera);

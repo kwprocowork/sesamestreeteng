@@ -127,7 +127,21 @@ export class TownWorld {
     this.facilityEffects=new Map();
     this.bounds=townBounds(places);this.cameraBounds=new THREE.Box3(new THREE.Vector3(this.bounds.left,0,this.bounds.top),new THREE.Vector3(this.bounds.right,8,this.bounds.bottom));
     this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildCompactTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});finishTown(this,places,g);
-    this.blockGrid=new Map();for(const block of this.blocks){for(let x=Math.floor(block[0]/12);x<=Math.floor(block[1]/12);x++)for(let z=Math.floor(block[2]/12);z<=Math.floor(block[3]/12);z++){const key=x+','+z;if(!this.blockGrid.has(key))this.blockGrid.set(key,[]);this.blockGrid.get(key).push(block);}}
+    this.blockGrid=new Map();
+    for(const block of this.blocks)this.indexBlock(block);
+  }
+  indexBlock(block){
+    for(let x=Math.floor(block[0]/12);x<=Math.floor(block[1]/12);x++)for(let z=Math.floor(block[2]/12);z<=Math.floor(block[3]/12);z++){
+      const key=x+','+z;
+      if(!this.blockGrid.has(key))this.blockGrid.set(key,[]);
+      this.blockGrid.get(key).push(block);
+    }
+  }
+  addStreetBlock(block){
+    if(this.blocks.includes(block))return;
+    this.blocks.push(block);
+    if(this.blockGrid)this.indexBlock(block);
+    this.routeCache?.clear();
   }
   findRoute(start,destination){const key=start.join(',')+':'+destination.id+':'+destination.x+':'+destination.lane+':'+destination.doorZ;if(this.routeCache?.has(key))return this.routeCache.get(key);const route=mainRoadRoute(start,destination,this.places,this.bounds,(x,z)=>this.canWalk(x,z,'town'));if(this.routeCache){if(this.routeCache.size>=32)this.routeCache.delete(this.routeCache.keys().next().value);this.routeCache.set(key,route);}return route;}
   onRoad(x,z){return onMainRoad(x,z,this.places);}
@@ -270,28 +284,9 @@ export class TownWorld {
 const wrappedAngle=(angle)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 export class TownCameraHeading{
-  reset(heading){
-    this.heading=heading;
-    this.pending=heading;
-    this.wait=0;
-    this.aligned=true;
-  }
-
-  update(facing,elapsed,blend){
-    if(this.heading===undefined){this.reset(facing);return false;}
-    if(Math.abs(wrappedAngle(facing-this.pending))>.14){
-      this.pending=facing;
-      this.wait=0;
-      this.aligned=false;
-    }else{
-      this.wait+=elapsed;
-    }
-    if(this.wait<1.5||this.aligned)return false;
-    const offset=wrappedAngle(facing-this.heading);
-    this.heading+=offset*blend;
-    if(Math.abs(offset)>.015)return false;
-    this.heading=facing;
-    this.aligned=true;
-    return true;
+  reset(heading){this.heading=heading;}
+  update(facing,_elapsed,blend){
+    if(this.heading===undefined){this.reset(facing);return;}
+    this.heading+=wrappedAngle(facing-this.heading)*blend;
   }
 }

@@ -2,7 +2,7 @@ import {makeToothbrush,animateToothbrushing} from './toothbrushing.js?v=125';
 import {createBittenMeal,disposeBittenMeal,mealBiteCount} from './meal-bites.js?v=124';
 import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=104';
 import {TownLife} from './town-life.js?v=104';
-import {HomeFamily} from '../home-family.js?v=129';
+import {HomeFamily} from '../home-family.js?v=133';
 
 import {addLivingFacilities,tickLivingFacilities} from './living-facilities.js?v=104';
 import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=104';

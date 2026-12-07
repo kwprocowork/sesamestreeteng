@@ -9,7 +9,7 @@ export class DailyLife{
     }
     this.state.completed??=[];this.state.neighbours??=[];}
  get healthy(){return this.state.energy>=HEALTHY&&this.state.hygiene>=HEALTHY;}
- tick(dt,{paused=false,homePaused=paused,moving=false,riding=false,story=false}={}){if(!Number.isFinite(dt)||dt<=0||this.state.stage==='done')return;dt=Math.min(dt,1);const s=this.state;if(s.stage==='home'&&!homePaused)s.homeSeconds=Math.min(HOME_SECONDS,s.homeSeconds+dt);if(paused)return;if(s.stage==='journey')s.journeySeconds+=dt;
+ tick(dt,{paused=false,homePaused=paused,moving=false,riding=false,story=false,waitingForWheel=false}={}){if(!Number.isFinite(dt)||dt<=0||this.state.stage==='done')return;dt=Math.min(dt,1);const s=this.state;if(s.stage==='home'&&!homePaused)s.homeSeconds=Math.min(HOME_SECONDS,s.homeSeconds+dt);if(paused)return;if(s.stage==='journey'&&!waitingForWheel)s.journeySeconds+=dt;
     for(const [key,rate] of [['social',.019],['intelligence',.011],['happiness',.016]])s[key]=Math.max(0,s[key]-dt*rate);s.rest=Math.max(0,s.rest-dt*((moving || story) ? .035 : .012));
     s.comfort=Math.max(0,s.comfort-dt*.030);
     const active=moving||riding||story;s.energy=Math.max(0,s.energy-dt*(riding?.04:moving?.025:story?.008:0));s.hygiene=Math.max(0,s.hygiene-dt*(active?.02:.002));}

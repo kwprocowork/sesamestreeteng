@@ -86,19 +86,12 @@ const chase=new TownCameraHeading();
 chase.reset(Math.PI);
 for(let i=0;i<600;i++)chase.update(Math.PI,1/60,.12);
 assert.equal(chase.heading,Math.PI,'steady facing keeps the same street angle');
-chase.update(Math.PI/2,1/60,.12);
-chase.update(Math.PI/2,1.4,.12);
-assert.equal(chase.heading,Math.PI,'turns wait one and a half seconds');
-chase.update(0,1/60,.12);
-chase.update(0,1.4,.12);
-assert.equal(chase.heading,Math.PI,'a further turn restarts the delay');
-chase.update(0,.1,.15);
-assert(chase.heading<Math.PI&&chase.heading>0,'realignment eases in');
-for(let i=0;i<60;i++)chase.update(0,1/60,.15);
-assert.equal(chase.heading,0);
+chase.update(Math.PI/2,1/60,.2);
+assert(chase.heading<Math.PI&&chase.heading>Math.PI/2,'turns begin following on the next frame');
+for(let i=0;i<60;i++)chase.update(Math.PI/2,1/60,.2);
+assert(Math.abs(chase.heading-Math.PI/2)<1e-5);
 chase.reset(Math.PI-.02);
-chase.update(-Math.PI+.20,0,.5);
-chase.update(-Math.PI+.20,1.5,.5);
+chase.update(-Math.PI+.20,1/60,.5);
 assert(chase.heading>Math.PI,'rotation takes the short turn across the wrap');
 for(const word of ['apple','bread','egg','milk']){
  world.fridgeSelecting=true;
@@ -130,7 +123,7 @@ while(world.activityTime<4.6)world.tick(.05,world.activityTime,child);
 assert(!world.brush.visible&&!world.toothpaste.visible&&world.water.every(drop=>drop.visible),'toothpaste clears as the rinse starts');
 world.cancel(child);
 assert.equal(child.userData.mouth.scale.y,1);
-console.log('PASS: delayed town follow, tent on back, scrub and rinse, and two bite stages per solid food.');
+console.log('PASS: real-time town follow, tent on back, scrub and rinse, and two bite stages per solid food.');
 
 const {BICYCLE_DOCK}=await import('./dist/schoolbus/world.js');
 const {TownWorld,HOME,townDestinations}=await import('./dist/town.js');
@@ -180,28 +173,41 @@ const node=id=>{
  if(!nodes.has(id))nodes.set(id,{style:{},appendChild(){},animate(){return {}; }});
  return nodes.get(id);
 };
+const {StoryWheel,WHEEL_STOP,WHEEL_APPROACH}=await import('./dist/story-wheel.js');
+const wheel=new StoryWheel(city,kit);wheel.mount();wheel.mount();
+assert(!city.canWalk(...WHEEL_STOP,'town'),'wheel has a collision footprint');
+assert(city.canWalk(...WHEEL_APPROACH,'town'));
+assert(findWorldRoute([HOME.x,HOME.doorZ+2],WHEEL_APPROACH,city.bounds,(x,z)=>city.canWalk(x,z,'town')),
+ 'from the house door to the wheel approach');
+const options=Array.from({length:11},(_,i)=>({id:String(i),topic:'Topic '+i}));
+wheel.prepare(options,options.map(({topic})=>({name:topic})));
+assert.equal(new Set(wheel.choices).size,6);
+assert.equal(wheel.sectors.children.length,6);
+assert(wheel.spin(()=>.7));assert(!wheel.spin());
+for(let i=0;i<20;i++)assert.equal(wheel.tick(.1,false),null);
+const outcome=wheel.tick(1.05,false);
+assert.equal(outcome,wheel.choices[4]);
+const pointerAngle=wheel.face.rotation.z+wheel.sectors.children[4].rotation.z;
+assert(Math.abs(Math.sin(pointerAngle))<1e-6&&Math.cos(pointerAngle)>.99);
+assert(!wheel.tick(1,false));
+wheel.prepare(options,[]);
+assert(wheel.spin(()=>.3));assert.ok(wheel.tick(.01,true));
 const context=vm.createContext({
  dailyLife:{healthy:true,state:{stage:'home',completed:[]},leaveHome(){this.state.stage='journey';return true;}},
  schoolRiding:false,HOME:{x:0,doorZ:0},showTownView(){events.push('outside');},
  townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
- schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],wheelTopic:id=>id==='letters'?'Letters':'Find the cat',
+ schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
  randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
- showModal:kind=>events.push(kind),$:node,document:{createElement:()=>({style:{},appendChild(){}})},
- reducedTownMotion:{matches:true},sessionToken:1
+ schoolWheel:null,schoolSpinWheel:()=>events.push('physical wheel')
 });
 const depart=game.slice(game.indexOf('function schoolDepart()'),game.indexOf('function schoolMissionChoices()'));
-const wheel=game.slice(game.indexOf('function schoolSpinWheel('),game.indexOf('function schoolNearest()'));
-vm.runInContext(depart+wheel+'\nschoolDepart()',context);
-assert.deepEqual(events,['outside','school-wheel']);
-node('spinStoryWheel').onclick();
-assert.deepEqual(events,['outside','school-wheel','letters']);
-assert.match(node('storyWheelResult').textContent,/Letters/);
+vm.runInContext(depart+'\nschoolDepart()',context);
+assert.deepEqual(events,['outside','physical wheel']);
 events.length=0;
 context.dailyLife.state.completed=[first.id];
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['outside','letters']);
-console.log('PASS: first departure waits for a manual spin before activating the route; the second departure routes immediately.');
-
+console.log('PASS: contact-safe, walk-up story wheel with six unique choices, one result and no second spin.');
 const enter=game.slice(game.indexOf('function travelToStory('),game.indexOf('function arriveAtTownStory('));
 const entered=[];
 const arrival=vm.createContext({
@@ -213,3 +219,23 @@ const arrival=vm.createContext({
 vm.runInContext(enter+"\ntravelToStory({id:'cat'})",arrival);
 assert.deepEqual(entered,['cat'],'a reached story entrance opens directly');
 assert.equal(node('activityFade').hidden,true);
+
+const {LESSONS}=await import('./dist/learning.js');
+city.buildStreet(townDestinations(LESSONS));wheel.mount();
+for(const venue of city.places.filter(place=>LESSONS[place.id])){
+ assert(city.findRoute(WHEEL_APPROACH,venue),'wheel leads to '+venue.name+' along the road network');
+}
+const departText=game.slice(game.indexOf('function tickHomeDeparture('),game.indexOf('function schoolNearest()'));
+const notices=[];
+const parentState={stage:'home',homeSeconds:119.99};
+const parentFlow=vm.createContext({
+ player:{},townView:'house',dailyLife:{state:parentState},HOME_SECONDS:120,PARENT_DEPARTURE:'Story time',
+ insideHomeRoom:()=>false,speechActive:false,schoolWorld:{activity:null,family:{approachForDeparture:()=>({identity:{name:'Mama'}})}},
+ schoolMove:null,npcTalk:null,quietRoutine:null,reducedTownMotion:{matches:false},saveSchoolDay(){},
+ markMainDoor(){notices.push('door');},setStreetSpeech(name){notices.push(name);},speak(line){notices.push(line);}
+});
+vm.runInContext(departText+'\ntickHomeDeparture(.05)',parentFlow);
+assert(!notices.length,'parent waits until two active minutes');
+parentState.homeSeconds=120;
+vm.runInContext('tickHomeDeparture(.05);tickHomeDeparture(.05)',parentFlow);
+assert.deepEqual(notices,['door','Mama','Story time'],'the parent guides the player to the door once');

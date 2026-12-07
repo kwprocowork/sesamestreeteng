@@ -14,7 +14,7 @@ const bounds={left:-13.4,right:13.4,top:-7.10,bottom:9.62};
 // Invented, playful grown-up variants for this game; they are not claims about canonical families.
 export class HomeFamily{
  constructor(town,kit){this.town=town;this.kit=kit;this.root=new THREE.Group();this.root.name='Home family';this.root.userData.homeFamily=true;town.house.add(this.root);this.view=new ActivityCamera();this.parents=[];this.character='';this.approaching=null;this.time=0;}
- setCharacter(spec){if(!spec||this.character===spec.name)return false;for(const e of this.parents){e.g.removeFromParent();for(const m of e.owned)m.dispose();}this.parents=[];this.clearance=.8;this.character=spec.name;this.approaching=null;
+ setCharacter(spec){if(!spec||this.character===spec.name)return false;for(const e of this.parents){e.g.removeFromParent();for(const m of e.owned)m.dispose();}this.parents=[];this.departure=null;this.clearance=.8;this.character=spec.name;this.approaching=null;
   for(const [i,role]of ['mama','papa'].entries()){const g=this.kit.puppet(spec);sculptAdultParent(g,spec,role);const owned=new Set(g.userData.familyOwnedMaterials||[]);g.traverse(o=>{if(o.isMesh&&o.material){if(o.material.vertexColors||o.material.isMeshPhysicalMaterial)owned.add(o.material);}});g.name=(i?'Papa':'Mama')+' · '+spec.name+' family';g.userData.neighbour=i;g.userData.homeParent=role;g.userData.adultVariant=true;g.scale.setScalar(i?1.25:1.19);const outfit=new THREE.Group();outfit.name=i?'Papa cardigan':'Mama apron';g.add(outfit);const material=new THREE.MeshStandardMaterial({color:i?0x759aab:0xeab6a4,roughness:.88,bumpMap:detailTexture('cloth'),bumpScale:.015});owned.add(material);const box=(w,h,d,x,y,z,m=material)=>{const q=new THREE.Mesh(schoolBox(w,h,d),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;outfit.add(q);return q;};const trunk=spec.name==='Snuffleupagus';if(trunk){outfit.position.set(0,.1,-.3);box(1.2,.6,1.6,0,1.6,0);}
   else{const garment=new THREE.Mesh(i?new THREE.SphereGeometry(1,24,16):new THREE.CylinderGeometry(.42,.61,1.05,24),material);garment.position.set(0,i?1.02:.93,0);if(i)garment.scale.set(.58,.66,.43);garment.castShadow=garment.receiveShadow=true;outfit.add(garment);if(i){box(.13,.9,.04,0,1.04,.49);for(const side of [-1,1])box(.27,.24,.07,side*.27,.77,.49);}else{box(.16,.47,.065,-.23,1.52,.35);box(.16,.47,.065,.23,1.52,.35);box(.48,.28,.07,0,.83,.49);}const trim=new THREE.MeshStandardMaterial({color:0xffe7c1,roughness:.7});owned.add(trim);for(let j=0;j<3;j++)box(.055,.055,.025,0,.9+j*.18,.49,trim);}
   // Familiar facial identity is retained. Adult clothes and a softer, broader silhouette distinguish the parents.
@@ -68,7 +68,7 @@ export class HomeFamily{
   this.nextSeatCheck=this.time+.75;
   for(const seat of seats){
     if(this.parents.some(parent=>parent.chair?.seat.id===seat.id))continue;
-    const waiting=this.parents.filter(parent=>!parent.chair)
+    const waiting=this.parents.filter(parent=>!parent.chair&&parent!==this.departure?.parent)
       .sort((a,b)=>Math.hypot(a.pos.x-seat.x,a.pos.z-seat.z)-Math.hypot(b.pos.x-seat.x,b.pos.z-seat.z));
     for(const parent of waiting){
       const chair=this.chairApproach(parent,seat,player);
@@ -78,6 +78,52 @@ export class HomeFamily{
       break;
     }
   }
+ }
+ approachForDeparture(player,dt,reduced){
+  if(!this.departure){
+   const ordered=[...this.parents].sort((a,b)=>a.pos.distanceToSquared(player.position)-b.pos.distanceToSquared(player.position));
+   if(!ordered.length)return null;
+   const parent=ordered[0];this.releaseChair(parent);parent.route=null;
+   this.departure={parent,route:null,previous:null,refresh:0,elapsed:0};
+  }
+  const d=this.departure,e=d.parent,other=this.parents.find(p=>p!==e);
+  const distance=e.pos.distanceTo(player.position);
+  e.g.rotation.y=e.yaw=Math.atan2(player.position.x-e.pos.x,player.position.z-e.pos.z);
+  d.elapsed+=dt;
+  if(distance<3.85||d.elapsed>=9){
+   e.g.userData.legs?.forEach(leg=>leg.rotation.x=0);
+   return e;
+  }
+  d.refresh-=dt;
+  if(d.refresh<=0&&(!d.route||!d.previous||d.previous.distanceToSquared(player.position)>2)){
+   d.previous=player.position.clone();d.refresh=.65;
+   const facing=Math.atan2(e.pos.x-player.position.x,e.pos.z-player.position.z);
+   const safe=(x,z)=>this.safe(x,z,e.radius)&&
+    (!other||Math.hypot(x-other.pos.x,z-other.pos.z)>e.radius+.7)&&
+    Math.hypot(x-player.position.x,z-player.position.z)>2.45;
+   d.route=null;
+   for(const angle of [0,.70,-.70,1.45,-1.45,Math.PI]){
+    const yaw=facing+angle,x=player.position.x+3.35*Math.sin(yaw),z=player.position.z+3.35*Math.cos(yaw);
+    if(!safe(x,z))continue;
+    const route=findWorldRoute([e.pos.x,e.pos.z],[x,z],bounds,safe);
+    if(route?.length>1){d.route=route.slice(1);break;}
+   }
+  }
+  const next=d.route?.[0];
+  if(next){
+   const dx=next[0]-e.pos.x,dz=next[1]-e.pos.z,length=Math.hypot(dx,dz);
+   if(length<.12)d.route.shift();
+   else{
+    const movement=Math.min(length,dt*2.6)/length,x=e.pos.x+dx*movement,z=e.pos.z+dz*movement;
+    if(this.safe(x,z,e.radius)&&Math.hypot(x-player.position.x,z-player.position.z)>2.45&&
+       (!other||Math.hypot(x-other.pos.x,z-other.pos.z)>e.radius+.7)){
+     e.pos.set(x,0,z);e.g.rotation.y=e.yaw=Math.atan2(dx,dz);e.walkT+=dt*8;
+     e.g.userData.legs?.forEach((leg,i)=>leg.rotation.x=reduced?0:Math.sin(e.walkT+i*Math.PI)*.24);
+    }else d.route=null;
+   }
+  }
+  if(!d.route?.length)d.route=null;
+  return null;
  }
  resetSeating(){
   for(const e of this.parents)this.releaseChair(e);
@@ -139,6 +185,7 @@ export class HomeFamily{
   if(mouth)mouth.scale.y=talking===e&&speaking&&!reduced?.8+Math.abs(Math.sin(t*10))*.3:1;
  }
  tick(dt,t,player,{paused=false,reduced=false,talking=null,speaking=false,activeProp=false}={}){if(paused)return;this.time+=dt;this.syncChairs(player);for(const [i,e]of this.parents.entries()){
+   if(e===this.departure?.parent&&e!==talking)continue;
    if(e.chair){this.tickChair(e,dt,t,player,{reduced,talking,speaking,activeProp,approaching:this.approaching===i});continue;}
    let moving=false;const near=e.pos.distanceTo(player.position)<3.6,busy=talking===e||this.approaching===i||activeProp&&e.pos.distanceTo(player.position)<6;
    if(!busy&&!near){e.wait-=dt;if(!e.route&&e.wait<=0){const target=stops[Math.floor(Math.random()*stops.length)],route=this.route(e.pos,new THREE.Vector3(target[0],0,target[1]));e.wait=3+Math.random()*5;if(route&&route.length>1){e.route=route;e.step=1;}}if(e.route){const [x,z]=e.route[e.step],delta=new THREE.Vector3(x-e.pos.x,0,z-e.pos.z),distance=delta.length();if(distance<.12){e.step++;if(e.step>=e.route.length)e.route=null;}else{const next=e.pos.clone().addScaledVector(delta,Math.min(distance,dt*.95)/distance),other=this.parents[1-i];if(this.safe(next.x,next.z)&&next.distanceTo(player.position)>Math.max(2.6,e.radius+1)&&(!other||next.distanceTo(other.pos)>e.radius+other.radius+.15)){e.pos.copy(next);const yaw=Math.atan2(delta.x,delta.z);e.yaw+=Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw))*Math.min(1,dt*5);moving=true;}else{e.route=null;e.wait=2;}}}}
