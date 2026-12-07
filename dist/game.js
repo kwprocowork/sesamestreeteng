@@ -55,7 +55,7 @@ import {SceneGraphics} from './graphics.js?v=104';
 import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=123';
 import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=132';
 import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=133';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint, TownCameraHeading} from './town.js?v=134';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint, TownCameraHeading} from './town.js?v=135';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {STATIONERY,StationeryWorld} from './stationery.js?v=104';
 import {TRANSPORTATION,TransportationWorld} from './transportation.js';

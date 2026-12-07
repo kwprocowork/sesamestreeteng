@@ -86,12 +86,14 @@ const chase=new TownCameraHeading();
 chase.reset(Math.PI);
 for(let i=0;i<600;i++)chase.update(Math.PI,1/60,.12);
 assert.equal(chase.heading,Math.PI,'steady facing keeps the same street angle');
-chase.update(Math.PI/2,1/60,.2);
-assert(chase.heading<Math.PI&&chase.heading>Math.PI/2,'turns begin following on the next frame');
+chase.update(Math.PI/2,.49,.2);
+assert.equal(chase.heading,Math.PI,'hold the previous heading for the first half second');
+chase.update(Math.PI/2,.01,.2);
+assert(chase.heading<Math.PI&&chase.heading>Math.PI/2,'begin easing at half a second');
 for(let i=0;i<60;i++)chase.update(Math.PI/2,1/60,.2);
 assert(Math.abs(chase.heading-Math.PI/2)<1e-5);
 chase.reset(Math.PI-.02);
-chase.update(-Math.PI+.20,1/60,.5);
+chase.update(-Math.PI+.20,.5,.5);
 assert(chase.heading>Math.PI,'rotation takes the short turn across the wrap');
 for(const word of ['apple','bread','egg','milk']){
  world.fridgeSelecting=true;
@@ -123,7 +125,7 @@ while(world.activityTime<4.6)world.tick(.05,world.activityTime,child);
 assert(!world.brush.visible&&!world.toothpaste.visible&&world.water.every(drop=>drop.visible),'toothpaste clears as the rinse starts');
 world.cancel(child);
 assert.equal(child.userData.mouth.scale.y,1);
-console.log('PASS: real-time town follow, tent on back, scrub and rinse, and two bite stages per solid food.');
+console.log('PASS: half-second town follow, tent on back, scrub and rinse, and two bite stages per solid food.');
 
 const {BICYCLE_DOCK}=await import('./dist/schoolbus/world.js');
 const {TownWorld,HOME,townDestinations}=await import('./dist/town.js');

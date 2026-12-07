@@ -284,9 +284,19 @@ export class TownWorld {
 const wrappedAngle=(angle)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 export class TownCameraHeading{
-  reset(heading){this.heading=heading;}
-  update(facing,_elapsed,blend){
+  reset(heading){
+    this.heading=heading;
+    this.turnAge=0;
+  }
+  update(facing,elapsed,blend){
     if(this.heading===undefined){this.reset(facing);return;}
-    this.heading+=wrappedAngle(facing-this.heading)*blend;
+    const offset=wrappedAngle(facing-this.heading);
+    if(Math.abs(offset)<.015){
+      if(this.turnAge>=.5)this.heading=facing;
+      this.turnAge=0;
+      return;
+    }
+    this.turnAge=Math.min(.5,this.turnAge+elapsed);
+    if(this.turnAge>=.5)this.heading+=offset*blend;
   }
 }
