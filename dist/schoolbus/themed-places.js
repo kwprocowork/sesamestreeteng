@@ -31,11 +31,9 @@ export function buildThemedPlace(root,id,kit,profile){
  const tree=(x,z)=>{const g=new T.Group();root.add(g);g.position.set(x,0,z);parkKit(g).tree(0,0,1.2);return poi('Shady tree',g,'tree',x+2.5,z+1);};
  const bed=(x,z)=>{const g=campusBed(kit);g.position.set(x,0,z);root.add(g);poi('Cosy bed',g,'sofa',x,z+3);};
  const ref=(id,x,z,scale=1.6)=>{referenceProps??=createSchoolPlaymat(new T.Group()).referenceItems;const g=referenceProps[id].clone(true);g.position.set(x,0,z);g.scale.multiplyScalar(scale);g.visible=true;root.add(g);return g;};
- const windowAt=(x,z)=>{k.box(4.4,2.4,.12,x,3,z,0xb9e1e7);for(const dx of[-2.3,0,2.3])k.box(.1,2.6,.2,x+dx,3,z+.1,0xfff8e9);for(const y of[1.7,3,4.3])k.box(4.7,.1,.2,x,y,z+.1,0xfff8e9);k.box(5,.16,.5,x,1.6,z+.1,0xe8ccab);};
  if(inside){
   const back=cz-d/2;k.box(w,5.6,.24,0,2.7,back,0xfff2dd);k.box(w,.12,.34,0,1.3,back+.12,profile.accent);k.box(w,.16,.3,0,.08,back+.16,0xcdb18e);
   for(const x of[-w/2,w/2]){k.box(.22,2.8,d,x,1.3,cz,0xf0e4d1);k.box(.3,.14,d,x,2.75,cz,profile.accent);}
-  if(kind!=='theatre')for(const x of[-w*.34,-w*.11,w*.11,w*.34])windowAt(x,back+.18);
   // One short cross-wall defines real rooms, with a broad central archway.
   if(['house','hideaway','playroom'].includes(kind)){
    for(const side of[-1,1]){const x=side*(w/4+2);k.box(w/2-4,2.5,.22,x,1.15,-12,0xf7ebd9);k.box(w/2-4,.12,.3,x,2.4,-12,profile.accent);}
