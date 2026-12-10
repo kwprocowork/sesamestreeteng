@@ -12,7 +12,8 @@ const parent=new T.Group();parent.position.set(8,0,3);const subject=new T.Group(
 const values=g=>{g.updateMatrixWorld(true);const v=[];g.traverse(o=>v.push(...o.matrixWorld.elements));return v;};
 for(const id of Object.keys(PERFORMANCE_THEMES)){
  assert(effects.start(id,subject));assert(effects.root.position.distanceTo(subject.position)<1e-8);effects.tick(1,{paused:true});assert.equal(effects.active.time,0);
- let visible=false;for(let i=0;i<65;i++){effects.tick(.05);assert(values(effects.root).every(Number.isFinite));if(effects.active)visible||=effects.active.bits.some(b=>b.mat.opacity>.1);}assert(visible,id+' visible feedback');assert(!effects.active);assert(!effects.root.visible);effects.start(id,subject);effects.tick(.1,{reduced:true});assert(!effects.active);assert(!effects.root.visible);
+ assert.equal(effects.active.bits.length,12);assert.equal(effects.ripples.length,2);
+ let visible=false,ringVisible=false;for(let i=0;i<65;i++){effects.tick(.05);assert(values(effects.root).every(Number.isFinite));if(effects.active)visible||=effects.active.bits.some(b=>b.mat.opacity>.1);ringVisible||=effects.ripples.some(r=>r.material.opacity>.1);}assert(visible&&ringVisible,id+' visible layered feedback');assert(!effects.active);assert(!effects.root.visible);effects.start(id,subject);effects.tick(.1,{reduced:true});assert(!effects.active);assert(!effects.root.visible);
 }
 assert(effects.pools.size<=11);effects.start('cat-search',subject);assert.equal(effects.active.kind,'sound','no paw hint at an empty hiding place');effects.clear();
 const partner=new T.Group();partner.position.set(3,0,4);partner.rotation.y=.4;const original=values(partner);for(let replay=0;replay<3;replay++){poseFriendlyDance(partner,.5);assert(Math.abs(partner.rotation.y-.4)<=.25);poseFriendlyDance(partner,1);assert.deepEqual(values(partner),original);poseFriendlyDance(partner,.3);resetStagePose(partner);assert.deepEqual(values(partner),original);}

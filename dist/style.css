@@ -227,3 +227,32 @@ body:not(.playing) #narrationNote{display:none!important}
 #movementTricks{position:absolute;right:clamp(.45rem,2vw,1.4rem);bottom:clamp(170px,24vh,240px);display:flex;gap:.3rem;pointer-events:auto;z-index:4;}
 #movementTricks button{min-height:42px;}
 body:not(.in-town) #movementTricks{bottom:clamp(128px,21vh,205px);}
+
+/* The question has a dedicated row so the turn cue never covers the scene. */
+body.playing:not(.in-town) #speakingBanner:not([hidden]){
+  gap:clamp(8px,2.2vw,24px);padding:5px 12px 7px;
+  background:linear-gradient(115deg,#f7f2db,#fff6e9 50%,#ecf3eb);
+  border-bottom:2px solid #d7b972;color:#203958;
+}
+body.playing:not(.in-town) #speakingBanner small{
+  display:block;font-size:.65rem;color:#445571;margin:0 0 2px;font-weight:900;
+}
+body.playing:not(.in-town) #speakingBanner strong{
+  font-size:clamp(1.05rem,3.2vw,1.65rem);font-weight:900;line-height:1.17;
+}
+body.playing:not(.in-town) #speakingBanner[data-cue="answer"]{
+  background:linear-gradient(118deg,#c8edd9,#effadf 52%,#d5eafa);
+  border-color:#6baf8c;
+}
+body.playing:not(.in-town) #speakingBanner[data-cue="answer"] strong{
+  animation:speech-cue-pop .44s cubic-bezier(.19,.84,.24,1) both;
+}
+body.playing:not(.in-town) #speakingBanner[data-cue="answer"] .speaking-banner-icon{
+  display:block;font-size:clamp(.85rem,3.2vw,1.55rem);color:#57689b;
+  animation:speech-cue-star .58s ease-out both;
+}
+@keyframes speech-cue-pop{0%{opacity:.6;transform:translateY(3px) scale(.96)}65%{transform:translateY(0) scale(1.035)}100%{opacity:1;transform:none}}
+@keyframes speech-cue-star{0%{opacity:0;transform:rotate(-30deg) scale(.45)}70%{transform:rotate(8deg) scale(1.22)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  body.playing:not(.in-town) #speakingBanner[data-cue="answer"] :is(strong,.speaking-banner-icon){animation:none}
+}

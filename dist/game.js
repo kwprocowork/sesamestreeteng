@@ -1,7 +1,7 @@
 import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
 import {MovementActions} from './movement-actions.js?v=129';
 import {STARTER_FURNITURE,starterBox,starterFurnitureState,restoreStarterFurniture} from './storage-furniture.js?v=129';
-import {LivePractice,isCompleteSpokenSentence,voiceMatches} from './live-practice.js?v=132';
+import {LivePractice,isCompleteSpokenSentence,voiceMatches} from './live-practice.js?v=135';
 import {rooms as homeRooms,roomClamp} from './home-rooms.js?v=128';
 import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE} from './school-film.js?v=109';
 import {VideoGallery} from './video-gallery.js?v=109';
@@ -37,7 +37,7 @@ import {foodChoices} from './playhouse-choice.js?v=104';
 import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=115';
 import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=104';
 import {JOBS,SOCIAL_LINES,GREETINGS,pickNeighbourChat} from './neighbour-life.js?v=104';
-import {StoryFestival} from './schoolbus/story-festival.js?v=134';
+import {StoryFestival} from './schoolbus/story-festival.js?v=135';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=104';
@@ -1007,7 +1007,17 @@ function approveSpeaking(fromVoice=false){
  if(typeof livePractice!=='undefined')livePractice.cancel();
  stopSpeech();schoolCelebrateOral();
 }
-function voiceStatus(text){$('voiceStatus').textContent=text;}
+function voiceStatus(text){
+ const status=$('voiceStatus');
+ if(status.textContent!==text)status.textContent=text;
+ const banner=$('speakingBanner');
+ const state=text==='Listening…'||text.startsWith('Your turn.')||text.startsWith('Heard you. You can')?'answer':
+   text==='Listen to the question.'?'question':'waiting';
+ if(banner.dataset.cue!==state){
+   banner.dataset.cue=state;
+   $('speakingCueLabel').textContent=state==='answer'?'Your turn · speak now':state==='question'?'Listen to the question':'Get ready';
+ }
+}
 function voiceTurn(){
  if(townView||npcTalk)return null;
  if(phase==='show-favourite'&&campus?.favourites?.length){
@@ -1081,40 +1091,50 @@ function syncLivePractice(){
  if(oralExchange?.key!==key){
    livePractice.releasePrepared();oralExchange=null;
  }
- // The prompt belongs to the ready speaking turn, never to a demonstration or a previous animation.
- if(speechActive){button.disabled=true;return;}
- if(oralExchange?.stage==='prompt'){oralExchange=null;livePractice.releasePrepared();}
+ // Open the input while the preceding line is still playing; the question waits
+ // for both setup and a free narration channel. Recording starts at handoff.
+ button.textContent=livePractice.mode?'My turn':'Enable live voice';
+ if(!speechActive&&oralExchange?.stage==='prompt'){
+   oralExchange=null;livePractice.releasePrepared();
+ }
  if(oralExchange?.stage==='ready'){
+   if(speechActive){button.disabled=true;return;}
    const wantsTap=oralTap===key;
    if(wantsTap)oralTap='';
    livePractice.tick(readyTurn);
    if(wantsTap){livePractice.requestTurn();livePractice.tick(readyTurn);}
-   button.textContent=livePractice.mode?'My turn':'Enable live voice';button.disabled=livePractice.busy;
+   button.disabled=livePractice.busy;
    return;
  }
- const automatic=livePractice.automatic&&!livePractice.paused,manual=oralTap===key;
- button.textContent=livePractice.mode?'My turn':'Enable live voice';
- button.disabled=livePractice.busy||!!oralExchange;
- if(oralExchange||livePractice.busy)return;
- if(livePractice.mode&&!automatic&&!manual){voiceStatus('Tap My turn to hear the question.');return;}
- const exchange=oralExchange={key,stage:'preparing'};
- if(livePractice.mode)voiceStatus('Getting the microphone ready…');
- const startPrompt=prepared=>{
-   if(oralExchange!==exchange)return;
-   if(!prepared||!current()){
-     livePractice.releasePrepared();oralExchange=null;return;
-   }
+ if(oralExchange?.stage==='primed'&&!speechActive){
+   const exchange=oralExchange;
    exchange.stage='prompt';button.disabled=true;
    voiceStatus('Listen to the question.');
    speak(currentOralCue(),()=>{
      if(oralExchange!==exchange||!current())return;
      exchange.stage='ready';
-     voiceStatus(livePractice.mode?'Your turn.':'Your turn. You can enable live voice here.');
+     voiceStatus(livePractice.mode?'Starting microphone…':'Your turn. You can enable live voice here.');
      syncLivePractice();
    });
+   return;
+ }
+ const automatic=livePractice.automatic&&!livePractice.paused,manual=oralTap===key;
+ button.disabled=livePractice.busy||!!oralExchange||speechActive;
+ if(oralExchange||livePractice.busy)return;
+ if(livePractice.mode&&!automatic&&!manual){if(!speechActive)voiceStatus('Tap My turn to hear the question.');return;}
+ const exchange=oralExchange={key,stage:'preparing'};
+ if(livePractice.mode)voiceStatus('Getting the microphone ready…');
+ const primed=prepared=>{
+   if(oralExchange!==exchange)return;
+   const activeTurn=voiceTurn();
+   if(!prepared||!$('modalShade').hidden||document.hidden||!activeTurn||voiceKey(activeTurn)!==key){
+     livePractice.releasePrepared();oralExchange=null;return;
+   }
+   exchange.stage='primed';
+   syncLivePractice();
  };
- if(livePractice.mode&&!livePractice.usesBrowserMic)livePractice.prepareForCue(key).then(startPrompt);
- else startPrompt(true);
+ if(livePractice.mode)livePractice.prepareForCue(key).then(primed);
+ else primed(true);
 }
 function dockedVoiceKey(){
  if(!voiceTurnAvailable())return '';
@@ -3206,10 +3226,10 @@ function campusTravel(s){if(!s||phase!=='explore'||!campus.available(s)||campus.
 function campusStart(s){if(['comparison','letters','body'].includes(lesson)&&campus?.enabled&&phase==='explore'){revisedStart(s);return;}if(campus?.isCircle&&phase==='explore'){circleStart(s);return;}if(campus?.isMuseum&&phase==='explore'){if(s?.isGuide){speak('Welcome to our transportation museum.');return;}museumStart(s);return;}if(!campus?.enabled||phase!=='explore'||!s||s.point.distanceTo(player.position)>4.6||!campus.available(s)||campus.completed.has(s.index)||!schoolStoryGate())return;if(s.isGuide&&lesson==='cat'){campus.visit.begin();startCatHide();return;}if(s.isGuide){if(!campus.guided){campusBeginVisit();return;}dialogue(campus.guide.name,VISIT_LINES.next[campus.completed.size]);speak(VISIT_LINES.next[campus.completed.size]);return;}if(!campus.guided){campusInspectStation(s);return;}if(lesson==='phonics'&&!s.heard){s.heard=true;soundThenCampus(s);return;}if(lesson==='wants'){s.foodOpen=true;campus.foodSelecting=s;document.body.classList.add('campus-food-mode');taskCamera.select(campus.focus());const words=s.final?['milk']:WANT_ITEMS.filter(w=>w!=='milk'&&!campus.stations.some(a=>campus.completed.has(a.index)&&a.word===w));bodyTools('<section class="food-picture-popup"><div class="food-picture-heading"><strong>Choose a food for Baby</strong><button id="campusFoodClose">Close pictures</button></div>'+foodPictureButtons(words.map(word=>({word})),'data-campus-food')+'</section>');document.querySelectorAll('[data-campus-food]').forEach(b=>b.onclick=()=>{campus.chooseFood(s,b.dataset.campusFood);campusAct(s);});$('campusFoodClose').onclick=()=>{bodyTools();campus.foodSelecting=null;campus.dismissed=s.index;document.body.classList.remove('campus-food-mode');taskCamera.clear();resize();};speak(s.final?'Baby is ready for milk. Tap the milk picture.':'Tap a food picture. Then ask Baby if he wants it.');return;}campusAct(s);}
 function campusAct(s){document.body.classList.remove('campus-food-mode');campus.foodSelecting=null;if(!campus?.enabled||campus.active||campus.pending||!campus.available(s)||(lesson!=='cat'&&!campus.visit.arrive(s.index)))return;if(lesson==='cat'){campus.visit.phase='instruction';campus.visit.index=s.index;}campus.pending=s;if(typeof campusGuideTo==='function')campusGuideTo(s);phase='campus-instruction';stopInput();stopSpeech();beacon.visible=false;bodyTools();$('campusBar').hidden=true;$('playControls').hidden=true;$('listening').hidden=true;$('targetLabel').hidden=true;const cue=taskDirection(lesson,s);dialogue((lesson==='cat'?'Search '+(campus.completed.size+1):'Task '+(s.index+1))+' of 4 · '+s.name,cue);const token=sessionToken;const action=s.action?.trim();
  const spoken=s.kind==='search'?(lesson==='cat'?'Tap the hiding place to look for Cat.':'Tap the highlighted hiding place to look for the ball.'):
-  s.kind==='food'?'What could you ask the baby?':s.kind==='ask'?'What could you ask?':
+  s.kind==='food'||s.kind==='ask'?'Watch what happens first.':
   typeof narrator!=='undefined'&&action&&narrator.clipFor(action)?action:'Tap the story object to help our friend.';
  speak(spoken,()=>{if(token!==sessionToken||!campus?.enabled||campus.pending!==s||phase!=='campus-instruction')return;campus.visit.invite();phase='campus-task';storyPromptKey=schoolTaskKey();storyPromptReady=true;if(s.kind==='food'){campusDoTask();return;}bodyTools('<div class="world-task"><strong>'+escapeHTML(s.action)+'</strong><span>Touch the story object to try</span><button id="campusActionHelp">Help me with the action</button></div>');$('world').append($('bodyMissionTools'));$('bodyMissionTools').classList.add('world-task-tools');$('campusActionHelp').onclick=()=>{if(phase==='campus-task')campusDoTask();};taskCamera.select(campus.focus());});resize();}
-function campusDoTask(){const s=campus?.pending;if(phase!=='campus-task'||!s||speechActive||!campus.visit.act())return;campus.pending=null;bodyTools();$('bodyMissionTools').classList.remove('world-task-tools');$('quest').append($('bodyMissionTools'));if(!campus.start(s.index,player)){campus.visit.phase='travel';campusFree();return;}phase='campus-action';if(s.kind==='ask'){setCharacterPose(player,'joy');setCharacterPose(campus.guide.g,'joy');}happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});bodyTools('<button id="campusSkipDemo">Skip demonstration</button>');$('campusSkipDemo').onclick=()=>{if(phase==='campus-action')campus.time=STAGE_SECONDS;};taskCamera.select(campus.focus());resize();}
+function campusDoTask(){const s=campus?.pending;if(phase!=='campus-task'||!s||speechActive||!campus.visit.act())return;campus.pending=null;bodyTools();$('bodyMissionTools').classList.remove('world-task-tools');$('quest').append($('bodyMissionTools'));if(!campus.start(s.index,player)){campus.visit.phase='travel';campusFree();return;}phase='campus-action';if(s.kind!=='ask')storyFestival?.cue(lesson,s.model);if(s.kind==='ask'){setCharacterPose(player,'joy');setCharacterPose(campus.guide.g,'joy');}happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});bodyTools('<button id="campusSkipDemo">Skip demonstration</button>');$('campusSkipDemo').onclick=()=>{if(phase==='campus-action')campus.time=STAGE_SECONDS;};taskCamera.select(campus.focus());resize();}
 let campusStroke=null;
 function campusPointer(kind,event){const s=campus?.pending;if(phase!=='campus-task'||!s||!['trace','paint'].includes(s.effect))return false;if(speechActive)return false;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1),camera);if(kind==='down'){const hit=ray.intersectObject(s.prop,true)[0];if(!hit)return false;const line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:s.effect==='paint'?0x518ec6:0xc37c75}));line.renderOrder=10;scene.add(line);campusStroke={s,line,points:[],distance:0,x:event.clientX,y:event.clientY,plane:new THREE.Plane(new THREE.Vector3(0,1,0),-s.g.getWorldPosition(new THREE.Vector3()).y-1.42)};}const a=campusStroke;if(!a)return true;if(kind==='move'||kind==='down'){const p=ray.ray.intersectPlane(a.plane,new THREE.Vector3());if(p&&p.distanceTo(s.g.position)<6){a.distance+=Math.hypot(event.clientX-a.x,event.clientY-a.y);a.x=event.clientX;a.y=event.clientY;a.points.push(p);a.line.geometry.dispose();a.line.geometry=new THREE.BufferGeometry().setFromPoints(a.points);}}if(kind==='up'||kind==='cancel'){a.line.removeFromParent();a.line.geometry.dispose();a.line.material.dispose();campusStroke=null;if(kind==='up'&&a.distance>=45)campusDoTask();}return true;}
 function campusContribute(x,y){if(phase!=='campus-task'||!campus?.pending)return false;if(speechActive)return true;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);const s=campus.pending,target=s.kind==='ask'?campus.guide.g:s.prop,hits=ray.intersectObject(target,true).filter(h=>{for(let n=h.object;n;n=n.parent)if(!n.visible)return false;return true;});if(hits.length)campusDoTask();return true;}

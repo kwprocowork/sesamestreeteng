@@ -282,10 +282,11 @@ const context=vm.createContext({
  }
 });
 vm.runInContext(exchangeCode,context);
-context.syncLivePractice();assert.deepEqual(exchangeEvents,[],'wait while prior narration plays');
-context.speechActive=false;context.syncLivePractice();context.syncLivePractice();
-assert.deepEqual(exchangeEvents,['prepare'],'preparation is requested only once');
+context.syncLivePractice();context.syncLivePractice();
+assert.deepEqual(exchangeEvents,['prepare'],'prepare the microphone during the preceding line, once');
 prepare(true);await Promise.resolve();
+assert.deepEqual(exchangeEvents,['prepare'],'a ready mic does not interrupt narration');
+context.speechActive=false;context.syncLivePractice();
 assert.deepEqual(exchangeEvents,['prepare','What is it?']);
 context.syncLivePractice();assert.equal(exchangeEvents.length,2,'recognition stays closed throughout the question');
 context.speechActive=false;finishCue();
@@ -295,3 +296,15 @@ context.campus.active.index=2;context.syncLivePractice();
 prepare(false);await Promise.resolve();
 assert.equal(exchangeEvents.filter(e=>e==='listen').length,1,'cancelled preparation never starts a stale answer');
 console.log('PASS: actual game waits for prior narration and microphone readiness, hands off in the prompt callback, and invalidates stale turns.');
+
+const direct=new LivePractice({...p.api,SpeechRecognition:DesktopRecognizer,
+ navigator:{mediaDevices:{async getUserMedia(){return stream;}}}
+});
+assert(await direct.enable('browser'));
+const released=stopped;
+assert(await direct.prepareForCue('direct'));
+assert.equal(stopped,released+1,'native recognition preflights permission and releases the check stream before narration');
+assert.equal(direct.prepared,null);
+assert(await direct.prepareForCue('direct next'));
+assert.equal(stopped,released+1,'the same session does not repeatedly reopen a permission stream');
+console.log('PASS: direct-mic permission is checked before the cue without holding a competing stream.');

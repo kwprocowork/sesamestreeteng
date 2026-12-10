@@ -181,14 +181,19 @@ export class LivePractice{
     this.mode=mode;this.retryAt=0;return true;
   }
   async prepareForCue(key){
-    if(this.usesBrowserMic)return true;
+    if(!this.api.navigator?.mediaDevices?.getUserMedia)return true;
+    if(this.usesBrowserMic&&this.inputPrimed)return true;
     this.releasePrepared();
     const prepared={key,stream:null};
     this.prepared=prepared;
     try{
       const stream=await this.api.navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
       if(this.prepared!==prepared){stream.getTracks().forEach(track=>track.stop());return false;}
-      prepared.stream=stream;
+      this.inputPrimed=true;
+      if(this.usesBrowserMic){
+        stream.getTracks().forEach(track=>track.stop());
+        this.prepared=null;
+      }else prepared.stream=stream;
       return true;
     }catch{
       if(this.prepared!==prepared)return false;
