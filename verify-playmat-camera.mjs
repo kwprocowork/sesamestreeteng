@@ -31,7 +31,7 @@ for(const [key,id] of [['tent','camp-tent'],['bed','camp-bed'],['horse','camp-ho
  assert(world.start(id,child));
  for(let i=0;i<34;i++)world.tick(.05,i*.05,child);
  if(spot.inside)assert(Math.abs(child.position.x-spot.inside[0])<.1);
- if(key==='tent'){assert(!town.camp.tent.getObjectByName('Roll-down tent door'));assert(child.rotation.x<-1.5);assert(new THREE.Vector3(0,1,0).applyQuaternion(child.quaternion).x>.95,'head toward the wall');assert(new THREE.Vector3(0,0,1).applyQuaternion(child.quaternion).y>.95,'face toward the ceiling');}
+ if(key==='tent'){assert(!town.camp.tent.getObjectByName('Roll-down tent door'));assert(child.rotation.x<-1.3);assert(new THREE.Vector3(0,1,0).applyQuaternion(child.quaternion).x<-.95,'head toward the open entrance');assert(new THREE.Vector3(0,0,1).applyQuaternion(child.quaternion).y>.95,'face toward the ceiling');}
  else if(key==='horse'){
   assert(Math.abs(town.camp.rocker.rotation.x)>.07);
   assert(child.position.distanceTo(town.camp.saddle.getWorldPosition(new THREE.Vector3()))<.01);
@@ -40,7 +40,7 @@ for(const [key,id] of [['tent','camp-tent'],['bed','camp-bed'],['horse','camp-ho
  }else assert(child.position.y>=spot.top);
  let result,maxY=child.position.y,rockMin=0,rockMax=0;
  const horseBase=town.camp.horse.position.clone();
- for(let i=0;i<100&&world.activity;i++){
+ for(let i=0;i<150&&world.activity;i++){
   result=world.tick(.05,i*.05,child);
   maxY=Math.max(maxY,child.position.y);
   rockMin=Math.min(rockMin,town.camp.rocker.rotation.x);
@@ -86,14 +86,14 @@ const chase=new TownCameraHeading();
 chase.reset(Math.PI);
 for(let i=0;i<600;i++)chase.update(Math.PI,1/60,.12);
 assert.equal(chase.heading,Math.PI,'steady facing keeps the same street angle');
-chase.update(Math.PI/2,.49,.2);
-assert.equal(chase.heading,Math.PI,'hold the previous heading for the first half second');
+chase.update(Math.PI/2,1.49,.2);
+assert.equal(chase.heading,Math.PI,'hold the previous heading for the first 1.5 seconds');
 chase.update(Math.PI/2,.01,.2);
-assert(chase.heading<Math.PI&&chase.heading>Math.PI/2,'begin easing at half a second');
+assert(chase.heading<Math.PI&&chase.heading>Math.PI/2,'begin easing at 1.5 seconds');
 for(let i=0;i<60;i++)chase.update(Math.PI/2,1/60,.2);
 assert(Math.abs(chase.heading-Math.PI/2)<1e-5);
 chase.reset(Math.PI-.02);
-chase.update(-Math.PI+.20,.5,.5);
+chase.update(-Math.PI+.20,1.5,.5);
 assert(chase.heading>Math.PI,'rotation takes the short turn across the wrap');
 for(const word of ['apple','bread','egg','milk']){
  world.fridgeSelecting=true;
@@ -125,7 +125,7 @@ while(world.activityTime<4.6)world.tick(.05,world.activityTime,child);
 assert(!world.brush.visible&&!world.toothpaste.visible&&world.water.every(drop=>drop.visible),'toothpaste clears as the rinse starts');
 world.cancel(child);
 assert.equal(child.userData.mouth.scale.y,1);
-console.log('PASS: half-second town follow, tent on back, scrub and rinse, and two bite stages per solid food.');
+console.log('PASS: 1.5-second town follow, low tent pose, scrub and rinse, and two bite stages per solid food.');
 
 const {BICYCLE_DOCK}=await import('./dist/schoolbus/world.js');
 const {TownWorld,HOME,townDestinations}=await import('./dist/town.js');
@@ -200,7 +200,8 @@ const context=vm.createContext({
  townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
  schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
  randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
- schoolWheel:null,schoolSpinWheel:()=>events.push('physical wheel')
+ schoolWheel:null,schoolSpinWheel:()=>events.push('physical wheel'),
+ parkChoice:()=>false,enterFamilyPark:preview=>events.push(preview?'park preview':'Sunday park')
 });
 const depart=game.slice(game.indexOf('function schoolDepart()'),game.indexOf('function schoolMissionChoices()'));
 vm.runInContext(depart+'\nschoolDepart()',context);
@@ -209,6 +210,11 @@ events.length=0;
 context.dailyLife.state.completed=[first.id];
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['outside','letters']);
+events.length=0;
+context.dailyLife.state.completed=[];
+context.parkChoice=()=>true;
+vm.runInContext('schoolDepart()',context);
+assert.deepEqual(events,['Sunday park'],'Sunday departure bypasses the wheel and goes to the park');
 console.log('PASS: contact-safe, walk-up story wheel with six unique choices, one result and no second spin.');
 const enter=game.slice(game.indexOf('function travelToStory('),game.indexOf('function arriveAtTownStory('));
 const entered=[];
@@ -234,6 +240,7 @@ const parentFlow=vm.createContext({
  player:{},townView:'house',dailyLife:{state:parentState},HOME_SECONDS:120,PARENT_DEPARTURE:'Story time',
  insideHomeRoom:()=>false,speechActive:false,schoolWorld:{activity:null,family:{approachForDeparture:()=>({identity:{name:'Mama'}})}},
  schoolMove:null,npcTalk:null,quietRoutine:null,reducedTownMotion:{matches:false},saveSchoolDay(){},
+ parkChoice:()=>false,PARK_LINES:{sunday:'Sunday at the park'},
  markMainDoor(){notices.push('door');},setStreetSpeech(name){notices.push(name);},speak(line){notices.push(line);}
 });
 vm.runInContext(departText+'\ntickHomeDeparture(.05)',parentFlow);
@@ -241,3 +248,18 @@ assert(!notices.length,'parent waits until two active minutes');
 parentState.homeSeconds=120;
 vm.runInContext('tickHomeDeparture(.05);tickHomeDeparture(.05)',parentFlow);
 assert.deepEqual(notices,['door','Mama','Story time'],'the parent guides the player to the door once');
+
+notices.length=0;
+parentState.homeInvited=false;
+parentFlow.parkChoice=()=>true;
+vm.runInContext('tickHomeDeparture(.05);tickHomeDeparture(.05)',parentFlow);
+assert.deepEqual(notices,['door','Mama','Sunday at the park']);
+const stall=city.suite.groups.wash.getObjectByName('Toilet privacy curtain');
+const hood=stall.getObjectByName('Opaque toilet privacy canopy');
+assert(hood&&!hood.material.transparent&&hood.material.opacity===1);
+stall.updateWorldMatrix(true,true);
+const roofBounds=new THREE.Box3().setFromObject(hood);
+assert(roofBounds.max.x-roofBounds.min.x>3.5&&roofBounds.max.z-roofBounds.min.z>3.5);
+const ray=new THREE.Raycaster(new THREE.Vector3(-6.40,7.45,-1.3),new THREE.Vector3(0,-1,0));
+assert.equal(ray.intersectObject(hood)[0]?.object,hood,'looking down meets the opaque privacy cover');
+console.log('PASS: Sunday invitation and no-wheel departure, with an opaque bathroom privacy cover from above.');

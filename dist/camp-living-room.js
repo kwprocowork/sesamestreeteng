@@ -142,6 +142,17 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0x85cfda,x,.23,z,.43,.16,.40,tent);
   }
 
+  const tentGlow=group('Tent lantern and fireflies',tent,.86,-.66);
+  orb(0x594b69,0,.32,0,.24,.12,.24,tentGlow);
+  const lantern=orb(0xffcf62,0,.56,0,.17,.25,.17,tentGlow);
+  lantern.material=lantern.material.clone();lantern.material.emissive.setHex(0xffaa45);
+  lantern.material.emissiveIntensity=.10;
+  orb(0x6b5871,0,.79,0,.19,.062,.19,tentGlow);
+  const fireflies=Array.from({length:9},(_,i)=>{
+    const fly=orb(0xffe49a,0,0,0,.056+i%3*.023,.057,.057,tentGlow);
+    fly.material=fly.material.clone();fly.material.emissive.setHex(0xf9aa32);
+    fly.visible=false;return fly;
+  });
   // A small carpet extension at the tent entrance keeps the horse beside the hideaway path.
   const porch=group('Blue and yellow tent carpet',house,7.6,3.61);
   box(0x3586bc,0,.055,0,3.40,.11,2.78,porch);
@@ -200,7 +211,7 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0xfff5df,-.89,y,.17,.75,.18,.48,cloud);
     orb(0xfff5df,.91,y,.15,.70,.18,.41,cloud);
   }
-  return {tent,bed,cushions,horse,rocker,saddle,lounge};
+  return {tent,bed,cushions,horse,rocker,saddle,lounge,lantern,fireflies};
 }
 
 export const isCampPlay=id=>typeof id==='string'&&id.startsWith('camp-')&&Object.hasOwn(CAMP,id.slice(5));
@@ -220,8 +231,8 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
     });
     return time>=7;
   }
-  const duration={tent:4.6,bed:4.35,horse:5.6}[key];
-  const climb={tent:1.25,bed:.92,horse:1.0}[key];
+  const duration={tent:6.9,bed:4.35,horse:5.6}[key];
+  const climb={tent:1.7,bed:.92,horse:1.0}[key];
   const dismount=duration-.84;
   const travel=smooth(time/climb)*(1-smooth((time-dismount)/.84));
   const side=player.userData.legs||[];
@@ -243,21 +254,31 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
     const [endX,endZ]=spot.inside;
     player.position.set(THREE.MathUtils.lerp(startX,endX,travel),0,THREE.MathUtils.lerp(startZ,endZ,travel));
     if(key==='tent'){
-      const lie=smooth((time-.67)/.73)*(1-smooth((time-dismount)/.70));
-      const cheer=reduced?0:Math.sin(time*7.4)*lie;
-      player.position.y=.16+.12*lie;
-      rig.position.y=.43-.18*lie;
+      // Crouch before crossing the flap, then lie with the head toward the open entrance.
+      const lie=smooth((time-.18)/1.12)*(1-smooth((time-dismount)/.84));
+      const wonder=smooth((time-2.0)/.58)*(1-smooth((time-5.55)/.5));
+      const reach=smooth((time-1.78)/.55)*(1-smooth((time-3.2)/.4));
+      const cheer=reduced?0:Math.sin(time*5.2)*wonder;
+      player.position.y=.13+.085*lie;
+      rig.position.y=.43-.26*lie;
       player.rotation.order='YXZ';
-      player.rotation.y=Math.PI/2+Math.PI*lie;
-      player.rotation.x=-Math.PI/2*lie;
-      rig.rotation.z=cheer*.055;
+      player.rotation.y=Math.PI/2;
+      player.rotation.x=-1.36*lie;
+      rig.rotation.z=cheer*.054;
       side.forEach((leg,i)=>{
-        leg.rotation.x=lie*(i?-.58:-.75)+(i?1:-1)*cheer*.33;
-        leg.rotation.z=(i?-1:1)*.15*lie;
+        leg.rotation.x=lie*(i?-.39:-.54)+(i?1:-1)*cheer*.16;
+        leg.rotation.z=(i?-1:1)*.11*lie;
       });
       arms.forEach((arm,i)=>{
-        arm.rotation.x=-1.18*lie+(i?1:-1)*cheer*.37;
-        arm.rotation.z=(i?1:-1)*(.74*lie+cheer*.17);
+        arm.rotation.x=-.56*lie-i*.45*reach+(i?1:-1)*cheer*.22;
+        arm.rotation.z=(i?1:-1)*(.34*lie+i*.49*reach);
+      });
+      model.lantern.material.emissiveIntensity=.10+1.2*wonder;
+      model.fireflies.forEach((fly,i)=>{
+        const phase=(reduced?i*.68:time*(1+i*.09)+i*1.3);
+        fly.visible=wonder>.05;
+        fly.position.set(-.57+.56*Math.cos(phase),.84+.35*Math.sin(phase*.77)+i*.075,.18+.61*Math.sin(phase));
+        fly.scale.setScalar(.55+.45*wonder*(.5+.5*Math.cos(phase)));
       });
     }else{
       const cycles=THREE.MathUtils.clamp((time-climb)/.81,0,3);

@@ -1,4 +1,4 @@
-import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=128';
+import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=141';
 import {decorateMusicRoom} from './music-living-room.js?v=128';
 import {makeRoomDoors,hallDoors} from './home-rooms.js?v=128';
 import {HOME_ROUTINES,PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=123';

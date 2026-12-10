@@ -125,3 +125,18 @@
 @media (prefers-reduced-motion: reduce){
   .garden-title,.garden-tools,.garden-start {transition:none}
 }
+
+.garden-start.park-shortcut {
+  display: block;
+  margin: .55rem 0 0;
+  padding: .48rem 1rem;
+  min-height: 44px;
+  font-size: .86rem;
+  background: #f8efcf;
+  color: #245042;
+  border: 2px solid #86ab7c;
+}
+#parkTools:not([hidden]) {display:flex; justify-content:flex-end; padding:.35rem .75rem;}
+#parkHome {min-height:44px; padding:.42rem .92rem; border-radius:1rem;}
+
+.park-visit #storyWalkButton {display:none;}

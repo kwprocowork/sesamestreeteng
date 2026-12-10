@@ -1,4 +1,4 @@
-import {roomWalk} from './home-rooms.js?v=128';
+import {roomWalk} from './home-rooms.js?v=141';
 import {buildCompactTown} from './compact-town.js?v=122';
 import {finishTown} from './schoolbus/environment-finish.js?v=104';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=127';
@@ -7,8 +7,8 @@ import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './s
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=132';
-export {ROOM} from './town-house.js?v=132';
+import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=141';
+export {ROOM} from './town-house.js?v=141';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
@@ -281,6 +281,7 @@ export class TownWorld {
 }
 
 
+export const TOWN_TURN_DELAY = 1.5;
 const wrappedAngle=(angle)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 export class TownCameraHeading{
@@ -292,11 +293,11 @@ export class TownCameraHeading{
     if(this.heading===undefined){this.reset(facing);return;}
     const offset=wrappedAngle(facing-this.heading);
     if(Math.abs(offset)<.015){
-      if(this.turnAge>=.5)this.heading=facing;
+      if(this.turnAge>=TOWN_TURN_DELAY)this.heading=facing;
       this.turnAge=0;
       return;
     }
-    this.turnAge=Math.min(.5,this.turnAge+elapsed);
-    if(this.turnAge>=.5)this.heading+=offset*blend;
+    this.turnAge=Math.min(TOWN_TURN_DELAY,this.turnAge+elapsed);
+    if(this.turnAge>=TOWN_TURN_DELAY)this.heading+=offset*blend;
   }
 }

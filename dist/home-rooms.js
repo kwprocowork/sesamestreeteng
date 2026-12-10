@@ -87,6 +87,10 @@ function modelRoom(kit,key,root){
       mesh.position.y=2.32;mesh.castShadow=true;mesh.receiveShadow=true;sheet.add(mesh);
       box(0xe8c984,0,4.63,1.69,3.52,.095,.095,sheet);
     }
+    // Opaque canopy seals the full stall footprint during use, including above an orbiting camera.
+    const privacyRoof=box(0x78b6b7,0,4.62,0,3.56,.23,3.56,curtain);
+    privacyRoof.name='Opaque toilet privacy canopy';
+    for(const side of [-1,1])box(0xe8c984,side*1.76,4.76,0,.065,.055,3.57,curtain);
     // Ripple tiles, a porthole over the sink, and a whale-shaped soaking tub.
     for(let i=0;i<8;i++)for(let j=0;j<3;j++)box((i+j)%2?0x64d4cd:0x91e1e3,l+.17,1.5+j*.72,b+.98+i*1.67,.14,.67,1.59,root);
     for(const [rad,col,dx] of [[1.02,0xf9ca59,.26],[.80,0xa9deef,.36]])orb(col,l+dx,4.72,-3.9,.09,rad,rad,root);

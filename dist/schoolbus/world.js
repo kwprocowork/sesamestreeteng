@@ -13,8 +13,8 @@ import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js
 import {createSchoolPlaymat} from './playmat.js?v=123';
 import {createSchoolBicycle,makeBicycleRack} from './bicycle.js?v=129';
 import {createSchoolActor} from './actor.js?v=104';
-import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=128';
-import {ROOM} from '../town-house.js?v=128';
+import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=141';
+import {ROOM} from '../town-house.js?v=141';
 import {HOME_FOODS} from '../home-meals.js?v=104';
 import {WantWorld} from '../wants.js?v=104';
 export const BICYCLE_DOCK={x:10.82,z:39.65,yaw:-.18};
@@ -41,7 +41,7 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
  }
  poseRig(player){if(player.userData.schoolBody)return player.userData.schoolBody;const rig=new THREE.Group();rig.name='Schoolbus activity body pose';rig.position.y=.43;for(const child of [...player.children])if(!player.userData.legs?.includes(child)){child.position.y-=.43;rig.add(child);}player.add(rig);player.userData.schoolBody=rig;return rig;}
  cancel(player){this.setWashStep(false,player);this.fridgeSelecting=false;this.home.stop();this.activity=null;this.toyView=null;this.caption='';this.fridgeDoor.rotation.y=0;this.brush.visible=false;this.toothpaste.visible=false;this.meal.visible=false;this.food.visible=true;this.water.forEach(d=>d.visible=false);this.finishPose(player);}
- finishPose(player){if(player.userData.mouth)player.userData.mouth.scale.y=1;if(this.town.camp){this.town.camp.cushions.scale.y=1;this.town.camp.rocker.rotation.x=0;}const rig=player.userData.schoolBody;if(rig){rig.rotation.set(0,0,0);rig.position.y=.43;}player.userData.legs?.forEach(l=>l.rotation.set(0,0,0));player.userData.arms?.forEach(a=>a.rotation.set(0,0,0));player.position.y=0;player.rotation.x=0;player.visible=true;this.pointer?.removeFromParent();this.pointer=null;this.view.reset();}
+ finishPose(player){if(player.userData.mouth)player.userData.mouth.scale.y=1;if(this.town.camp){this.town.camp.cushions.scale.y=1;this.town.camp.rocker.rotation.x=0;this.town.camp.lantern.material.emissiveIntensity=.10;this.town.camp.fireflies.forEach(fly=>{fly.visible=false;});}const rig=player.userData.schoolBody;if(rig){rig.rotation.set(0,0,0);rig.position.y=.43;}player.userData.legs?.forEach(l=>l.rotation.set(0,0,0));player.userData.arms?.forEach(a=>a.rotation.set(0,0,0));player.position.y=0;player.rotation.x=0;player.visible=true;this.pointer?.removeFromParent();this.pointer=null;this.view.reset();}
 
  attachTown(){if(!this.districts){this.living=addLivingFacilities(this.street,this.kit,{places:this.town.places||[]});this.districts=new Map();this.bike=createSchoolBicycle();this.bike.scale.multiplyScalar(1.5);this.bike.position.set(BICYCLE_DOCK.x,0,BICYCLE_DOCK.z);this.bike.rotation.y=BICYCLE_DOCK.yaw;
  this.bike.name='Town bicycle';this.street.add(makeBicycleRack(this.kit,BICYCLE_DOCK.x,BICYCLE_DOCK.z),this.bike);for(let i=0;i<24;i++){const e=this.kit.puppet&&i%6===0?createNativeNeighbour(i,this.kit):this.actorFactory.create(neighbourAppearance(i));const rows=this.town.places?.length?[...new Set(this.town.places.map(p=>p.lane))].sort((a,b)=>a-b):[-51.5,-22.5,6,29,44];let x=i<4?[3,9,30,46][i]:[-46,-30,-14,14,30,46][Math.floor((i-4)/rows.length)%6],z=i<4?44:rows[(i-4)%rows.length];if(!['walk','deliver','sweep'].includes(neighbourIdentity(i).job))z+=4;for(let j=0;j<15&&(!this.town.canWalk(x,z,'town')||!clearBicycleDock(x,z));j++){x+=2;z+=1;}e.identity=neighbourIdentity(i);giveNeighbourJob(e,e.identity.job);e.g.position.set(x,0,z);e.pos=e.g.position;e.yaw=i;e.wander=0;e.g.userData.neighbour=i;e.g.name='Walking neighbour '+(i+1);this.street.add(e.g);this.neighbours.push(e);}}
@@ -143,6 +143,8 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
  const bed=this.activity==='camp-bed';
  position.set(spot.x-(bed?6.3:6.9),bed?4.7:2.08,spot.z+(bed?2.5:.05));
  if(this.activity==='camp-tent'){
+  look.set(spot.x-.18,.87,spot.z);
+  position.set(spot.x-6.45,1.84,spot.z+.37);
   const roots=this.town.house.children
    .filter(node=>node!==this.town.camp.tent&&node!==this.home.root&&!node.name.startsWith('house '))
    .filter(node=>node.isGroup||node.isMesh)
