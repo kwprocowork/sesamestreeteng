@@ -13,7 +13,7 @@ let safariSession=null,safariReport=null;
 import {poseFriendlyDance,resetStagePose,stageBeat} from './schoolbus/stage-motion.js?v=104';
 import {faceGardenCards} from './schoolbus/garden-scatter.js?v=104';
 import {bindSceneGestures} from './scene-gestures.js?v=104';
-import {allowedStories} from './story-settings.js?v=104';
+import {allowedStories,normalizeStoryPlan,storyJourneyOptions} from './story-settings.js?v=146';
 import {MAGIC_LINES} from './schoolbus/learning-revision.js?v=104';
 import {CIRCLE_ID,SCHOOL_ITEMS,circleAnimate,circleReset} from './schoolbus/stationery-circle.js?v=104';
 import {MUSEUM_ID,MUSEUM_WELCOME,MuseumSounds} from './schoolbus/transport-museum.js?v=104';
@@ -42,7 +42,7 @@ import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GU
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=104';
 import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=141';
-import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=133';
+import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=146';
 import {TaskCamera} from './task-camera.js?v=104';
 import {StoryNarrator} from './narrator.js?v=104';
 import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=104';
@@ -54,7 +54,7 @@ import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=104';
 import {SceneGraphics} from './graphics.js?v=104';
 import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=123';
 import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=141';
-import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=133';
+import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=146';
 import {findWorldRoute} from './town-navigation.js?v=104';
 import {HomeRoutineEffects} from './home-routine-effects.js?v=141';
 import {FamilyPark,PARK_LINES,PARK_PLAY_SECONDS,chooseParkDay,parkTimeLeft} from './family-park.js?v=144';
@@ -529,7 +529,7 @@ function updateSpeakingControls(override){if(!speakingPhase())return;if(typeof s
 
 function startExplore(){phase='explore';$('listening').hidden=true;document.body.classList.remove('speaking-turn');$('playControls').hidden=false;$('targetLabel').hidden=false;$('parentDot').hidden=true;lastNear=true;const p=places[order[step]];beacon.position.copy(p.target);beacon.visible=true;drawSteps(step+1);$('speakerName').textContent='ROSITA';dialogue(`Let’s look ${p.prep} the ${p.name}!`,'Walk onto the yellow spot to look. Use the hand only to pick up an item.');$('targetLabel').textContent=`Walk to the ${p.name} ↓`;parkGuide();speak(`Let's look ${p.prep} the ${p.name}!`)}
 function interact(){if(!townView&&typeof campus!=='undefined'&&campus?.enabled&&phase==='explore'&&campusNearest?.d<4.6){campusStart(campusNearest.s);return;}if(typeof npcTalk!=='undefined'&&npcTalk)return;if(typeof schoolStoryGate==='function'&&!schoolStoryGate())return;if(typeof selectTaskView==='function')selectTaskView();if(workshop?.active&&workshopToken===sessionToken){interactWorkshop();return;}if(phase==='town-free'){interactTown();return;}if(lesson.startsWith('mac-')){familyInteract();return;}if(lesson==='comparison'){interactParade();return;}if(lesson==='cat'){interactCat();return;}if(lesson==='phonics'){interactPhonics();return}if(lesson==='body'){interactBody();return}if(lesson==='wants'){collectWant();return}if(lesson==='letters'){collectAlphabet();return}if(phase!=='explore'||!$('modalShade').hidden||player.position.distanceTo(places[order[step]].target)>=1.75)return;phase='searching';stopInput();$('playControls').hidden=true;$('targetLabel').hidden=true;beacon.visible=false;const k=order[step];if(k==='box')boxLid.rotation.x=-1.55;const token=sessionToken;discoveryRoom?.search(k,places[k].target);if(step<order.length-1){dialogue('Not here. Let’s keep looking!',`We looked ${places[k].prep} the ${k}.`);speak(`The ball is not ${places[k].prep} the ${k}. Let's keep looking!`,()=>{if(sessionToken!==token||phase!=='searching')return;step++;startExplore()})}else{ball.visible=true;phase='found';cheerHelpers();setCharacterPose(player,'joy');setCharacterPose(rosita,'joy');dialogue('You found the ball!','Now tell Rosita where it is.');speak('You found the ball! Thank you!',()=>{if(sessionToken===token&&phase==='found')startSpeaking('answer')})}}
-function parentPanel(){stopInput();let body='';if(speakingPhase()){const expected=speakingTarget();body=`<div class="learning-card"><small>TARGET SENTENCE</small><strong>${expected}</strong></div><p>Your child can try, then tap Hear pronunciation below the scene. She can try or skip each practice. Your child can finish show-and-tell when she is ready.</p><button id="acceptAnswer" class="primary">Parent: accept answer & continue →</button><div class="hint-list"><button id="model" class="secondary">Hear pronunciation</button><button id="shorter" class="secondary">Skip this practice</button></div>`}else if((townSession&&townView)||phase==='home'){body='<p>Leave home whenever you’re ready. After two minutes at home, one sticker is used. A warning appears 30 seconds before. Food and washing keep your friend ready. Play renews at 6:00 a.m. Hong Kong time. A story already in progress can be finished.</p><button id="openJournal" class="secondary">Read my notes</button>';}else if(['landing','chapter'].includes(phase)){body=`<p>Today’s adventure practises <strong>${lesson==='phonics'?'two letter forms, initial sounds and four words':lesson==='body'?'your chosen body-part words':lesson==='wants'?'What do you want? and six food words':lesson==='letters'?'A, a, B, b and four words':'in, on, under'}</strong>. You approve learning targets before each play.</p><button id="openPlan" class="primary">Review today’s adventure →</button><button id="openJournal" class="secondary">Read my notes</button><div class="status-box">Five guided adventures are available. Worksheet uploads and automatic scene creation are not available yet.</div>`}else if(['intro','preparing'].includes(phase)){body=`<p>${lesson==='letters'?'Rosita introduces the four garden deliveries. Your child will identify each letter form, say each word with a or an, and review four words with pictures and spoken prompts.':`The ten-second opening shows ${selected} and Rosita playing catch. When the ball rolls away, the storyteller invites her to ask for help.`}</p>`}else{body=`<p>Help her follow Rosita’s clues. Move using the movement pad, joystick, or arrow keys, then use the hand button near the golden marker.</p><button id="parentHint" class="secondary">Repeat the current clue</button>`}showModal('parent',`${closeHTML}<div class="eyebrow">A MOMENT FOR THE GROWN-UP</div><h2 id="modalTitle">Playing together</h2>${body}<button id="parentShop" class="secondary">Sticker shop & wardrobe</button><button id="parentVocabulary" class="secondary">Vocabulary bank & word sets</button><button id="experienceSettings" class="secondary">Experience & surprise rewards</button><p class="note-caption">${storageOK?'Notes and progress stay in this browser.':'Browser storage unavailable: progress is temporary.'} Live voice is optional. Successful clips can be replayed at the end of this story. Story narration uses an AI-generated American-English voice.</p>${(!townSession||!townView)&&!['home','landing','chapter'].includes(phase)?'<button id="exitAdventure" class="text-button">Leave this adventure</button>':''}`);wireClose();$('parentShop').onclick=()=>openShop('shop');$('parentVocabulary').onclick=vocabularyBank;$('experienceSettings').onclick=experiencePanel;$('acceptAnswer')?.addEventListener('click',approveSpeaking);$('model')?.addEventListener('click',()=>giveHint(false));$('shorter')?.addEventListener('click',()=>giveHint(true));$('openPlan')?.addEventListener('click',plan);$('openJournal')?.addEventListener('click',journal);$('parentHint')?.addEventListener('click',()=>{helpCount++;closeModal();repeat()});$('exitAdventure')?.addEventListener('click',()=>{showModal('exit',`${closeHTML}<h2 id="modalTitle">Leave the adventure?</h2><p>XP is awarded when the adventure is finished. Her previous progress will stay safe.</p><button class="primary" id="stay">Keep playing</button><button class="secondary" id="leave">Leave for now</button>`);wireClose();$('stay').onclick=closeModal;$('leave').onclick=home})}
+function parentPanel(){stopInput();let body='';if(speakingPhase()){const expected=speakingTarget();body=`<div class="learning-card"><small>TARGET SENTENCE</small><strong>${expected}</strong></div><p>Your child can try, then tap Hear pronunciation below the scene. She can try or skip each practice. Your child can finish show-and-tell when she is ready.</p><button id="acceptAnswer" class="primary">Parent: accept answer & continue →</button><div class="hint-list"><button id="model" class="secondary">Hear pronunciation</button><button id="shorter" class="secondary">Skip this practice</button></div>`}else if((townSession&&townView)||phase==='home'){body='<p>Leave home whenever you’re ready. After two minutes at home, one sticker is used. A warning appears 30 seconds before. Food and washing keep your friend ready. Play renews at 6:00 a.m. Hong Kong time. A story already in progress can be finished.</p><button id="openJournal" class="secondary">Read my notes</button>';}else if(['landing','chapter'].includes(phase)){body=`<p>Today’s adventure practises <strong>${lesson==='phonics'?'two letter forms, initial sounds and four words':lesson==='body'?'your chosen body-part words':lesson==='wants'?'What do you want? and six food words':lesson==='letters'?'A, a, B, b and four words':'in, on, under'}</strong>. You approve learning targets before each play.</p><button id="openPlan" class="primary">Review today’s adventure →</button><button id="openJournal" class="secondary">Read my notes</button><div class="status-box">Five guided adventures are available. Worksheet uploads and automatic scene creation are not available yet.</div>`}else if(['intro','preparing'].includes(phase)){body=`<p>${lesson==='letters'?'Rosita introduces the four garden deliveries. Your child will identify each letter form, say each word with a or an, and review four words with pictures and spoken prompts.':`The ten-second opening shows ${selected} and Rosita playing catch. When the ball rolls away, the storyteller invites her to ask for help.`}</p>`}else{body=`<p>Help her follow Rosita’s clues. Move using the movement pad, joystick, or arrow keys, then use the hand button near the golden marker.</p><button id="parentHint" class="secondary">Repeat the current clue</button>`}showModal('parent',`${closeHTML}<div class="eyebrow">A MOMENT FOR THE GROWN-UP</div><h2 id="modalTitle">Playing together</h2>${body}<button id="parentStoryPlan" class="secondary">Plan two activities</button><button id="parentShop" class="secondary">Sticker shop & wardrobe</button><button id="parentVocabulary" class="secondary">Vocabulary bank & word sets</button><button id="experienceSettings" class="secondary">Experience & surprise rewards</button><p class="note-caption">${storageOK?'Notes and progress stay in this browser.':'Browser storage unavailable: progress is temporary.'} Live voice is optional. Successful clips can be replayed at the end of this story. Story narration uses an AI-generated American-English voice.</p>${(!townSession||!townView)&&!['home','landing','chapter'].includes(phase)?'<button id="exitAdventure" class="text-button">Leave this adventure</button>':''}`);wireClose();$('parentStoryPlan').onclick=openStoryPlan;$('parentShop').onclick=()=>openShop('shop');$('parentVocabulary').onclick=vocabularyBank;$('experienceSettings').onclick=experiencePanel;$('acceptAnswer')?.addEventListener('click',approveSpeaking);$('model')?.addEventListener('click',()=>giveHint(false));$('shorter')?.addEventListener('click',()=>giveHint(true));$('openPlan')?.addEventListener('click',plan);$('openJournal')?.addEventListener('click',journal);$('parentHint')?.addEventListener('click',()=>{helpCount++;closeModal();repeat()});$('exitAdventure')?.addEventListener('click',()=>{showModal('exit',`${closeHTML}<h2 id="modalTitle">Leave the adventure?</h2><p>XP is awarded when the adventure is finished. Her previous progress will stay safe.</p><button class="primary" id="stay">Keep playing</button><button class="secondary" id="leave">Leave for now</button>`);wireClose();$('stay').onclick=closeModal;$('leave').onclick=home})}
 function giveHint(short){demonstratePronunciation(short)}
 function acceptAnswer(){if(phase==='campus-say'){campusBeginResult();return;}if(phase==='easy-show'){schoolFinalAccepted=true;phase='rating';ratePanel();return;}if(phase==='workshop-say'){acceptWorkshop();return;}if(phase==='family-say'){familyAccept();return;}if(phase==='parade-say'){acceptParade();return;}if(phase==='cat-say'){catIndex=schoolNextCat(catIndex);routeCat();return;}if(phase==='phonics-say'){acceptPhonics();return}if(phase==='body-say'){acceptBody();return}if(phase==='want-say'){acceptWant();return}if(phase==='alpha-say'){acceptAlphabet();return}if(!speakingPhase())return;const previous=phase;closeModal();$('parentDot').hidden=true;if(previous==='ask'){startExplore()}else{phase='rating';$('listening').hidden=true;document.body.classList.remove('speaking-turn');drawSteps(5);dialogue('You did it. Thank you, friend!','A little adventure, a growing voice.');stopSpeech();rating=helpCount>=3?30:helpCount>0?40:50;ratePanel()}}
 function ratePanel(){
@@ -2697,6 +2697,7 @@ function interactTown(){if(townView==='park'){playFamilyPark(familyPark.nearest(
  travelToStory(townNear);
 }
 function markTownDestination(destination){
+ if(!canChooseStoryDestination(destination))return;
  townFocus=destination;townFacilityMessage='';townFacilityUntil=0;
  beacon.position.set(destination.x,0,destination.doorZ);beacon.visible=true;const route=townWorld.findRoute([player.position.x,player.position.z],destination);if(route)townWorld.showRoute(route);
 }
@@ -2711,7 +2712,7 @@ function exploreStreet(){if(typeof schoolDepart==='function'){schoolDepart();ret
  showTownView('town',[TOWN_SPINE,HOME.doorZ+.7]);
  if(destination)markTownDestination(destination);
 }
-function travelToStory(place){if(!place)return;if(typeof schoolTravelAllowed==='function'&&!schoolTravelAllowed())return;
+function travelToStory(place){if(!place)return;if(typeof schoolTravelAllowed==='function'&&!schoolTravelAllowed(place))return;
  if(phase!=='town-free'||!(LESSONS[place.id]||place.action||place.id===HOME.id))return;
  tickTownBudget();
  if(phase!=='town-free')return;
@@ -2789,10 +2790,37 @@ function mapCard(place){
  const sub=place.action||LESSONS[place.id]?.title||place.district;
  return `<button class="town-activity-card" data-town-place="${escapeHTML(place.id)}" ${place.action?'disabled':''} data-color style="--landmark:${place.swatch}"><span class="town-icon" aria-hidden="true">${place.icon}</span><span><strong>${escapeHTML(text)}</strong><small>${escapeHTML(sub)}</small></span></button>`;
 }
+function openStoryPlan(){
+ const [first,second]=normalizeStoryPlan(data.storyPlan,LESSONS);
+ const activities=Object.values(LESSONS);
+ const options=selected=>'<option value="">Surprise me</option>'+activities.map(activity=>
+  `<option value="${escapeHTML(activity.id)}" ${activity.id===selected?'selected':''}>${escapeHTML(CHAPTER_INTROS[activity.id]?.title||activity.title)}</option>`).join('');
+ showModal('story-plan',`${closeHTML}<h2 id="modalTitle">Plan two activities</h2>
+  <p>The Story Wheel still spins and lands on your first pick. Your second pick is ready if your child chooses one more adventure.</p>
+  <form id="storyPlanForm" class="story-plan-form">
+   <label>First activity<select id="storyPlanFirst">${options(first)}</select></label>
+   <label>Second activity<select id="storyPlanSecond">${options(second)}</select></label>
+   <p>Your plan applies to future departures. Choose Surprise me for a random activity.</p>
+   <button class="primary" type="submit">Save activity plan</button>
+  </form>`);
+ wireClose();
+ const selects=[$('storyPlanFirst'),$('storyPlanSecond')];
+ const disableDuplicates=()=>selects.forEach((select,index)=>{
+  for(const option of select.options)option.disabled=!!option.value&&option.value===selects[1-index].value;
+ });
+ selects.forEach(select=>{select.onchange=disableDuplicates;});
+ disableDuplicates();
+ $('storyPlanForm').onsubmit=event=>{
+  event.preventDefault();
+  data.storyPlan=normalizeStoryPlan(selects.map(select=>select.value),LESSONS);
+  save();closeModal();toast('Activity plan saved.');
+ };
+}
 function openParentsCorner(){
  const shortcuts=['schoolHomePlay','schoolRoutine','arrangeBought','familyTalk0','familyTalk1','homeWashDirect','schoolChat','schoolRide']
    .map(id=>$(id)).filter(button=>button&&!button.hidden&&!button.disabled);
  const commands=[
+  {label:'Plan two activities',run:openStoryPlan},
   {label:'Parent settings',run:parentPanel},
   {label:'Parent journal',run:journal},
   ...(townView==='house'?[{label:'Import a Mac story',run:openTownActivities}]:[]),
@@ -3167,9 +3195,14 @@ function schoolDepart(){if(!dailyLife.healthy){schoolRoutineMenu();return;}if(da
  }
  schoolRiding=false;showTownView('town',[HOME.x,HOME.doorZ+2]);schoolWorld.attachTown();
  townWorld.showRoute([]);beacon.visible=false;
- const choices=schoolMissionChoices(),saved=choices.find(p=>p.id===dailyLife.state.journeyDestination);
- if(saved||dailyLife.state.completed.length)schoolChooseMission(saved||randomPick(choices));
- else if(choices.length)schoolSpinWheel(choices);
+ const available=schoolMissionChoices(),state=dailyLife.state;
+ const saved=available.find(venue=>venue.id===state.journeyDestination);
+ const plan=normalizeStoryPlan(data.storyPlan,LESSONS);
+ const {choices,planned}=storyJourneyOptions(available,plan,state.completed.length);
+ if(!Object.hasOwn(state,'journeyPreset'))state.journeyPreset=saved?null:planned?.id??null;
+ const preset=available.find(venue=>venue.id===state.journeyPreset);
+ if(saved||state.completed.length)schoolChooseMission(saved||preset||randomPick(choices));
+ else if(choices.length)schoolSpinWheel(preset&&!choices.includes(preset)?available:choices,preset?.id);
  if(schoolWheel?.root.visible)schoolWheel.mount();
  saveSchoolDay();
 }
@@ -3197,7 +3230,7 @@ function wheelTopic(id){
  const fallback=LESSONS[id]?.targets?.find(word=>typeof word==='string'&&word.length<=13);
  return labels[id]||fallback||'Story';
 }
-function schoolSpinWheel(choices){
+function schoolSpinWheel(choices,presetId){
  if(!schoolWheel){
   schoolWheel=new StoryWheel(townWorld,{cube,orb,labelBoard});
   const guide=schoolWorld.actorFactory.create({s:2.2,skin:0xf4bf9e,hair:0x503428,
@@ -3216,7 +3249,7 @@ function schoolSpinWheel(choices){
  }
  schoolWheel.mount();
  schoolWheel.prepare(choices.map(venue=>({...venue,topic:wheelTopic(venue.id)})),
-  CHARACTERS.map(({name})=>({name,src:portraits[name]})));
+  CHARACTERS.map(({name})=>({name,src:portraits[name]})),presetId);
  beacon.position.copy(schoolWheel.approach);beacon.visible=true;
  setStreetSpeech('Ms Rachel',WHEEL_LINES.invite);speak(WHEEL_LINES.invite);
 }
@@ -3282,7 +3315,20 @@ function showNeighbourMini(){if(!npcTalk?.mini)return;const talk=npcTalk,m=talk.
 function miniPointer(kind,event){const m=npcTalk?.mini;if(!m)return false;const rect=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),camera);m.pointer(kind,{ray,x:event.clientX,y:event.clientY});return true;}
 function schoolNeighbourReward(index){const key=dailyLife.state.completed.length+'-'+index;if(!dailyLife.help(key))return;happyFeedback?.burst([player,npcTalk?.e||schoolWorld?.neighbours[index]],{reduced:reducedTownMotion.matches});data.stickers++;save();updateProgress();saveSchoolDay();speak(LIFE_LINES.thanks);toast('+1 sticker · thank you for helping our neighbour!');}
 
-function schoolTravelAllowed(){if(!townSession)return true;if(townView==='town'&&schoolWheel?.stage==='ready'&&!schoolMission){toast('Spin the Story Wheel with Ms Rachel first.');return false;}if(townView==='town'&&schoolWheel?.stage==='spinning')return false;if(dailyLife.state.stage==='home'){schoolDepart();return false;}if(!dailyLife.healthy){showTownView('house',SCHOOL_HOME_START);schoolRoutineMenu();return false;}if(dailyLife.state.completed.length>=2){schoolNight();return false;}return true;}
+function canChooseStoryDestination(place){
+ if(!place||!Object.hasOwn(LESSONS,place.id)||!schoolMission||place.id===schoolMission.id)return true;
+ const state=dailyLife.state;
+ if(state.journeyPreset===schoolMission.id){
+  toast('Follow the yellow marker to '+schoolMission.name+'.');
+  return false;
+ }
+ if(state.completed.length===0&&normalizeStoryPlan(data.storyPlan,LESSONS)[1]===place.id){
+  toast('That activity is planned for the second adventure.');
+  return false;
+ }
+ return true;
+}
+function schoolTravelAllowed(place){if(!townSession)return true;if(townView==='town'&&schoolWheel?.stage==='ready'&&!schoolMission){toast('Spin the Story Wheel with Ms Rachel first.');return false;}if(townView==='town'&&schoolWheel?.stage==='spinning')return false;if(dailyLife.state.stage==='home'){schoolDepart();return false;}if(!dailyLife.healthy){showTownView('house',SCHOOL_HOME_START);schoolRoutineMenu();return false;}if(dailyLife.state.completed.length>=2){schoolNight();return false;}return canChooseStoryDestination(place);}
 function schoolStartStory(){schoolRiding=false;return dailyLife.startStory(lesson);}
 function schoolCompletedStory(){schoolRiding=false;if(townWorld?.bounds)schoolWorld?.parkBicycle();if(dailyLife.completeStory(lesson))saveSchoolDay();}
 function schoolAfterReward(){schoolRiding=false;if(typeof schoolWorld!=='undefined')schoolWorld?.parkBicycle();if(dailyLife.state.stage==='continue'){showModal('school-continue',`<h2 id="modalTitle">Do you want to continue your adventure?</h2><p>One more story is waiting at another place in town.</p><button id="schoolContinueYes" class="primary">Yes, one more adventure</button><button id="schoolContinueNo" class="secondary">Go home</button>`);speak(LIFE_LINES.continue);$('schoolContinueYes').onclick=()=>{dailyLife.continue(true);closeModal();schoolDepart();};$('schoolContinueNo').onclick=()=>{dailyLife.continue(false);closeModal();schoolNight();};return;}if(['night','done'].includes(dailyLife.state.stage)){schoolNight();return;}dailyLife.state.stage='home';Object.assign(dailyLife.state,{homeSeconds:0,homeInvited:false,homeWarned:false,homeCharged:false});dailyLife.state.activeStory=null;schoolEnterHome();}
@@ -3632,10 +3678,7 @@ function circleFinish(){
  if(c.completed.size===3){c.active=null;phase='rating';rating=helpCount>=3?30:helpCount?40:50;ratePanel();}else circleFree();
 }
 
-$('frontStorySettings').onclick=()=>{
- showModal('story-settings',closeHTML+'<h2 id="modalTitle">How stories work</h2><p>Each visit draws a story from the available activities. Each story has three or four tasks and up to three minutes of play.</p>');
- wireClose();
-};
+$('frontStorySettings').onclick=openStoryPlan;
 function revisedFree(initial=false){
  const c=campus;c.guided=true;c.visit.phase='travel';c.active=null;stopInput();taskCamera.clear();bodyTools();$('listening').hidden=true;document.body.classList.remove('speaking-turn');
  if(lesson==='comparison'){

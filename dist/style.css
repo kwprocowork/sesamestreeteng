@@ -256,3 +256,9 @@ body.playing:not(.in-town) #speakingBanner[data-cue="answer"] .speaking-banner-i
 @media(prefers-reduced-motion:reduce){
   body.playing:not(.in-town) #speakingBanner[data-cue="answer"] :is(strong,.speaking-banner-icon){animation:none}
 }
+
+.story-plan-form{display:grid;gap:1rem;margin-top:1.15rem}
+.story-plan-form label{display:grid;gap:.45rem;font-weight:750}
+.story-plan-form select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid #b6c6b4;border-radius:.75rem;background:#fffdf5;color:var(--ink);font:inherit}
+.story-plan-form p{margin:0}
+.story-plan-form .primary{justify-self:start}

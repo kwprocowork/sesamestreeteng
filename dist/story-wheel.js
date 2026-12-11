@@ -12,6 +12,13 @@ export function wheelSample(items,random=Math.random){
   while(pool.length&&result.length<6)result.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
   return result;
 }
+
+function wheelChoices(choices, winnerId) {
+  const preset = choices.find(choice => choice.id === winnerId);
+  if (!preset) return wheelSample(choices);
+  const others = wheelSample(choices.filter(choice => choice !== preset)).slice(0, 5);
+  return wheelSample([preset, ...others]);
+}
 const colors=[0xf08e95,0x85c9bc,0xffcd64,0xab9bdf,0x77bedf,0xf3a375];
 const tau=2*Math.PI;
 
@@ -54,12 +61,12 @@ export class StoryWheel{
     if(this.root.parent!==this.town.street)this.town.street.add(this.root);
     this.town.addStreetBlock(WHEEL_FOOTPRINT);
   }
-  prepare(choices,portraits){
+  prepare(choices,portraits,winnerId){
     for(const sector of [...this.sectors.children]){
       sector.traverse(mesh=>{if(mesh.isMesh){mesh.geometry.dispose();mesh.material.map?.dispose();mesh.material.dispose();}});
       sector.removeFromParent();
     }
-    this.choices=wheelSample(choices);this.stage='ready';this.face.rotation.z=0;
+    this.choices=wheelChoices(choices,winnerId);this.winnerId=winnerId;this.stage='ready';this.face.rotation.z=0;
     this.root.visible=true;
     const characters=wheelSample(portraits),step=tau/this.choices.length;
     this.choices.forEach((choice,i)=>{
@@ -100,7 +107,8 @@ export class StoryWheel{
   near(player,range=3.5){return this.approach.distanceTo(player.position)<range;}
   spin(random=Math.random){
     if(this.stage!=='ready'||!this.choices.length)return false;
-    this.winner=Math.floor(random()*this.choices.length);
+    const preset=this.choices.findIndex(choice=>choice.id===this.winnerId);
+    this.winner=preset>=0?preset:Math.floor(random()*this.choices.length);
     this.spinTime=0;this.stage='spinning';return true;
   }
   tick(dt,reduced){

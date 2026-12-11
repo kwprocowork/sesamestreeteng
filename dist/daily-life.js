@@ -14,7 +14,7 @@ export class DailyLife{
     s.comfort=Math.max(0,s.comfort-dt*.030);
     const active=moving||riding||story;s.energy=Math.max(0,s.energy-dt*(riding?.04:moving?.025:story?.008:0));s.hygiene=Math.max(0,s.hygiene-dt*(active?.02:.002));}
  leaveHome(){if(!this.healthy||this.state.stage!=='home')return false;this.state.stage='journey';this.newJourney();return true;}
- newJourney(){this.state.journeyDestination=null;this.state.journeySeconds=0;this.state.delayWarned=false;this.state.delayCharged=false;this.state.journeyHelps=0;}
+ newJourney(){delete this.state.journeyPreset;this.state.journeyDestination=null;this.state.journeySeconds=0;this.state.delayWarned=false;this.state.delayCharged=false;this.state.journeyHelps=0;}
  startStory(id){if(!this.healthy||this.state.completed.length>=2||this.state.stage==='night'||this.state.stage==='done')return false;this.state.stage='story';this.state.activeStory=id;return true;}
  completeStory(id){const s=this.state;if(s.activeStory!==id||s.completed.includes(id))return false;s.completed.push(id);this.refill('intelligence',30);s.earned+=3;s.activeStory=null;s.stage=s.completed.length>=2?'night':'continue';return true;}
  continue(yes){if(this.state.stage!=='continue')return false;if(yes){this.state.stage='journey';this.newJourney();}else this.state.stage='night';return true;}

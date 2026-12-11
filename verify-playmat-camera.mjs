@@ -194,13 +194,25 @@ assert(Math.abs(Math.sin(pointerAngle))<1e-6&&Math.cos(pointerAngle)>.99);
 assert(!wheel.tick(1,false));
 wheel.prepare(options,[]);
 assert(wheel.spin(()=>.3));assert.ok(wheel.tick(.01,true));
+const {normalizeStoryPlan,storyJourneyOptions}=await import('./dist/story-settings.js');
+assert.deepEqual(normalizeStoryPlan(['cat','cat'],{cat:{}}),['cat',null]);
+assert.deepEqual(normalizeStoryPlan(['retired','letters'],{letters:{}}),[null,'letters']);
+wheel.prepare(options,[],options[10].id);
+assert.equal(wheel.choices.length,6);
+assert.ok(wheel.choices.includes(options[10]));
+assert(wheel.spin(()=>{throw Error('A preset has no random winner');}));
+assert.equal(wheel.tick(3,false),options[10]);
+const fixedAngle=wheel.face.rotation.z+wheel.sectors.children[wheel.winner].rotation.z;
+assert(Math.abs(Math.sin(fixedAngle))<1e-6&&Math.cos(fixedAngle)>.99);
+
 const context=vm.createContext({
+ data:{},LESSONS:{cat:{},letters:{}},normalizeStoryPlan,storyJourneyOptions,
  dailyLife:{healthy:true,state:{stage:'home',completed:[]},leaveHome(){this.state.stage='journey';return true;}},
  schoolRiding:false,HOME:{x:0,doorZ:0},showTownView(){events.push('outside');},
  townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
  schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
  randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
- schoolWheel:null,schoolSpinWheel:()=>events.push('physical wheel'),
+ schoolWheel:null,schoolSpinWheel:(choices,preset)=>events.push(preset||'physical wheel'),
  parkChoice:()=>false,enterFamilyPark:preview=>events.push(preview?'park preview':'Sunday park')
 });
 const depart=game.slice(game.indexOf('function schoolDepart()'),game.indexOf('function schoolMissionChoices()'));
@@ -215,7 +227,19 @@ context.dailyLife.state.completed=[];
 context.parkChoice=()=>true;
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['Sunday park'],'Sunday departure bypasses the wheel and goes to the park');
-console.log('PASS: contact-safe, walk-up story wheel with six unique choices, one result and no second spin.');
+events.length=0;
+context.parkChoice=()=>false;
+context.data.storyPlan=['letters','cat'];
+delete context.dailyLife.state.journeyPreset;
+vm.runInContext('schoolDepart()',context);
+assert.deepEqual(events,['outside','letters'],'preset first activity still requires the physical wheel');
+events.length=0;
+context.dailyLife.state.completed=['letters'];
+delete context.dailyLife.state.journeyPreset;
+vm.runInContext('schoolDepart()',context);
+assert.deepEqual(events,['outside','cat'],'optional second journey goes straight to its planned activity');
+assert.deepEqual(storyJourneyOptions([first,second],[null,second.id],0).choices,[first],'reserve the second pick from a random first spin');
+console.log('PASS: contact-safe story wheel with six unique choices, deterministic presets, random fallback and no second spin.');
 const enter=game.slice(game.indexOf('function travelToStory('),game.indexOf('function arriveAtTownStory('));
 const entered=[];
 const arrival=vm.createContext({
