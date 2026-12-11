@@ -1,7 +1,8 @@
 import {roomWalk} from './home-rooms.js?v=141';
 import {buildCompactTown} from './compact-town.js?v=122';
 import {finishTown} from './schoolbus/environment-finish.js?v=104';
-import {CHAPTER_INTROS} from './chapter-intros.js?v=127';
+import {WEATHER} from './weather.js?v=145';
+import {CHAPTER_INTROS} from './chapter-intros.js?v=145';
 import {mainRoadRoute,onMainRoad} from './main-roads.js?v=104';
 import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './storage-furniture.js?v=129';
 import {placedHouseBlocks} from './home-goods.js?v=123';
@@ -59,8 +60,9 @@ export function townDestinations(lessons) {
   const extras = Object.keys(lessons).filter(id=>id.startsWith('mac-') && !fixed.some(place=>place.id===id));
   return [HOME,...fixed.filter(place=>place.action||lessons[place.id]),...extras.map((id,index)=>{
     const x = [-44,-27.5,-12.5,12.5,27.5,44][index%6], z = -90 - 18*Math.floor(index/6);
+    const theme=id===WEATHER.id?{icon:'🌦️',swatch:'#a9d6d9',color:0x83bdc4,style:'garden'}:{};
     return {id,name:CHAPTER_INTROS[id]?.title||lessons[id].title,icon:'📚',swatch:'#e6b6f8',x,z,lane:z+10,doorZ:z+5.25,
-      color:0xaf7ac6,style:'rowhouse',district:'Storybook Village',width:11,depth:9.4};
+      color:0xaf7ac6,style:'rowhouse',district:'Storybook Village',width:11,depth:9.4,...theme};
   })];
 }
 export function townBounds(places) {

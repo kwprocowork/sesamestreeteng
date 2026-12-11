@@ -5,10 +5,10 @@ import {CIRCLE_ID,circleLessons,circleDummy} from './stationery-circle.js?v=104'
 import {MUSEUM_ID,museumLessons,museumExhibit,animateMuseum} from './transport-museum.js?v=104';
 import {createDestinationMarker} from './destination-marker.js?v=104';
 import {ActivityVisit} from './activity-visit.js?v=104';
-import {episodePlan} from './episode-plan.js?v=104';
+import {episodePlan} from './episode-plan.js?v=145';
 import {comparisonLessons,comparisonStage,tickComparisonStage} from './comparison-stages.js?v=104';
 import {addSearchMotion,tickSearchMotion,clearSearchMotion} from './search-motions.js?v=104';
-import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=104';
+import {STORY_IDS,STORY_STAGE_IDS,storyLessons,storyProp,storyGuide,tickStoryProp} from './story-stations.js?v=145';
 import {STAGE_SECONDS} from './lesson-stages.js?v=104';
 import {campusBed} from './interior-furniture.js?v=104';
 import {PLACE_LINES} from './themed-places.js?v=104';
@@ -67,7 +67,7 @@ const prop=new THREE.Group();g.add(prop);let model;
  }else if(this.id==='cat'&&this.showResult&&!s.empty){s.model.position.z+=wave*.45;s.model.rotation.y=(reduced?0:stageBeat('sway',u))*.12;}else if(!this.showResult)s.model.position.y+=wave*.12;}else if(s.kind==='reveal'){s.model.rotation.y=(reduced?0:stageBeat('sway',u))*.18;s.model.position.y+=wave*.28;}else if(s.kind==='dance'){poseFriendlyDance(s.model,u,reduced);}
  for(const m of s.model.campusMotions||[]){if(m.blades)m.blades.rotation.z=reduced?0:stageBeat('sway',u)*.3;if(m.shovel)m.shovel.rotation.z=reduced?0:stageBeat('sway',u)*.4;if(m.fin)m.fin.rotation.z=reduced?0:stageBeat('sway',u)*.2;if(m.door)m.door.rotation.y=reduced?-1:-stageBeat('open',u)*1.5;}if(player&&s.kind==='dance')poseFriendlyDance(player,u,reduced,{actor:true});return this.time>=STAGE_SECONDS;}
  finish(){if(!this.active)return;const s=this.active;s.voicePickup=false;if(s.kind==='demonstrate')clearPoint(s.model);clearSearchMotion(s);this.completed.add(s.index);if(this.id==='cat'&&!s.empty)this.catFound=true;s.ring.material.color.setHex(0x81be78);resetStagePose(s.model);s.model.position.copy(s.home);this.showResult=false;if(s.baby)s.baby.visible=false;if(this.guideBaby)this.guideBaby.visible=true;this.active=null;if(this.id==='comparison')this.stations.forEach((s,i)=>s.g.visible=i===this.completed.size);}
- focus(){const s=this.active||this.foodSelecting||this.pending;return s?{key:'campus-'+s.index,point:(this.foodSelecting&&s.g.campusFridge?s.g.campusFridge:s.model).getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,this.foodSelecting?1.5:s.kind==='dance'?1.4:.4,0)),approach:s.point,width:this.id==='wants'?6:this.id==='cat'?3.3:5,height:3.5,force:true,hold:true,avoidObjects:this.cast?.filter(e=>e.g.visible).map(e=>e.g)||[],subjects:[s.model,...(s.baby?.visible?[s.baby,s.g.getObjectByName('Baby offering high chair')].filter(Boolean):[]),...(this.cast?.filter(e=>e.g.visible&&e.lessonStation===s.index&&e.pos.distanceTo(s.point)<9).map(e=>e.g)||[]),...(this.foodSelecting&&s.g.campusFridge?[s.g.campusFridge]:[])]}:null;}
+ focus(){const s=this.active||this.foodSelecting||this.pending;return s?{key:'campus-'+s.index,point:(this.foodSelecting&&s.g.campusFridge?s.g.campusFridge:s.model).getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,this.foodSelecting?1.5:s.kind==='dance'||s.model.weatherFX?1.4:.4,0)),approach:s.point,frontView:!!s.model.weatherFX,width:this.id==='wants'?6:this.id==='cat'?3.3:5,height:3.5,force:true,hold:true,avoidObjects:this.cast?.filter(e=>e.g.visible).map(e=>e.g)||[],subjects:[s.model,...(s.baby?.visible?[s.baby,s.g.getObjectByName('Baby offering high chair')].filter(Boolean):[]),...(this.cast?.filter(e=>e.g.visible&&e.lessonStation===s.index&&e.pos.distanceTo(s.point)<9).map(e=>e.g)||[]),...(this.foodSelecting&&s.g.campusFridge?[s.g.campusFridge]:[])]}:null;}
  dispose(){if(this.active){resetStagePose(this.active.model);clearSearchMotion(this.active);if(this.active.kind==='demonstrate')clearPoint(this.active.model);}for(const n of this.carriedNodes||[])n.removeFromParent();if(this.isMuseum)for(const s of this.stations){s.model.museum.cloth.geometry.dispose();s.model.museum.cloth.material.dispose();}this.root.removeFromParent();}
 
 }

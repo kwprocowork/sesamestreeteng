@@ -1,5 +1,9 @@
 // Authored connected floor plans, not four identical stage pads.
+import {WEATHER,WEATHER_HOSTS} from '../weather.js?v=145';
+
 export const EPISODE_PLANS={
+ [WEATHER.id]:{size:[48,43],centre:-11,stations:[[-12.2,-3.4],[-12.2,-16],[10.6,-24.2],[12.2,-4.8]],
+  approaches:[[-12.2,.65],[-12.2,-11.85],[10.6,-19.85],[12.2,-.8]],hosts:WEATHER_HOSTS.map(host=>host.name)},
  'mac-e5ffd6e65424dd64':{inside:true,size:[62,58],centre:-16,stations:[[-14,-8],[14,-8],[-14,-32],[14,-32]],rooms:['Mystery gallery A','Mystery gallery B','Mystery gallery C','Mystery gallery D'],hosts:['Museum guide','Exhibit guide','Exhibit guide','Exhibit guide'],jobs:['read','read','read','read']},
  cat:{inside:true,size:[44,42],centre:-11,stations:[[-9,0],[-10,-23],[10,-21],[11,0]],rooms:['Living room','Bedroom','Kitchen','Bathroom'],hosts:['Home helper','Bedtime reader','Family cook','Laundry helper'],jobs:['read','read','deliver','sweep']},
  wants:{inside:true,size:[46,44],centre:-12,stations:[[-11,-20],[10,-18],[-10,0],[10,0]],rooms:['Kitchen','Dining room','Living room','Nursery'],hosts:['Kitchen helper','Picnic helper','Family cook','Baby’s helper'],jobs:['deliver','deliver','read','read']},

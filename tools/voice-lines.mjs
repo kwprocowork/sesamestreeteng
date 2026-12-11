@@ -34,6 +34,7 @@ import {EXTRA_PLACES} from '../dist/discovery-room.js';
 import {FAMILY_GALLERY,createFamilyGalleryRound} from '../dist/family-gallery.js';
 import {TRANSPORTATION} from '../dist/transportation.js';
 import {RABBIT_STORY} from '../dist/rabbit-delivery.js';
+import {WEATHER, WEATHER_HOSTS, WEATHER_TELL, WEATHER_PICTURES} from '../dist/weather.js';
 import {STATIONERY} from '../dist/stationery.js';
 import {CAT_TURNS} from '../dist/cat-story.js';
 import {WORKSHOPS} from '../dist/adventure-workshop.js';
@@ -55,7 +56,8 @@ export function publicVoiceLines(){
   if(Array.isArray(value)){value.forEach(v=>visit(v,key));return;}
   if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))visit(v,k);
  };
- for(const data of [FAMILY_GALLERY,TRANSPORTATION,RABBIT_STORY,STATIONERY,CAT_TURNS,WORKSHOPS,CHAPTER_INTROS,PARADES])visit(data);
+ for(const picture of Object.values(WEATHER_PICTURES))lines.add(picture.line);
+ for(const data of [WEATHER,WEATHER_HOSTS,WEATHER_TELL,WEATHER_PICTURES,FAMILY_GALLERY,TRANSPORTATION,RABBIT_STORY,STATIONERY,CAT_TURNS,WORKSHOPS,CHAPTER_INTROS,PARADES])visit(data);
  // Exercise the actual gallery factory, including every relative in pointing/craft roles.
  let seed=712067;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const pointing=new Set(),crafting=new Set();

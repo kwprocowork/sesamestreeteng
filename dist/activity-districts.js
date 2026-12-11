@@ -1,5 +1,7 @@
 // Invented supporting neighbourhoods; source-story learning props/events remain authoritative.
+import {WEATHER} from './weather.js?v=145';
 export const DISTRICTS={
+ [WEATHER.id]:{title:WEATHER.title,setting:'weather',tint:0xe9efd9,accent:0x85bfc5,roles:['read','read','read','read']},
  ball:{title:'Discovery Playroom',setting:'play',tint:0xe9e6cc,accent:0x85bfc5,school:true,ride:true,roles:['read','deliver','water','sweep']},
  letters:{title:'Letter Garden',setting:'garden',tint:0xe0edcf,accent:0x95bf8a,school:true,roles:['water','read','paint','deliver']},
  phonics:{title:'Sound Safari Park',setting:'nature',tint:0xddebd5,accent:0x78bfb4,pond:true,roles:['water','read','sweep','deliver']},

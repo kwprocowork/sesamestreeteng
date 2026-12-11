@@ -1,7 +1,9 @@
 import * as THREE from './assets/three.module.js';
 import {homeModel} from './home-models.js?v=123';
 import {StoryOpeningScene} from './story-opening-scene.js?v=127';
+import {WEATHER} from './weather.js?v=145';
 export const CHAPTER_INTROS={
+ [WEATHER.id]:{title:WEATHER.title,lines:[WEATHER.intro],toy:'toy-duck',kind:'weather'},
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
  phonics:{title:'Sound Safari Park',lines:['Our park friends are playing with sounds!','Listen for a starting sound, then explore and find its word.'],toy:'toy-duck',kind:'sound'},
@@ -37,7 +39,7 @@ export class ChapterIntro{
       this.root.add(this.ballGlow);
       this.ballMotes=Array.from({length:11},(_,i)=>this.kit.orb(i%3?0xffe6a7:0xc7ede1,
         0,.7,0,.036,.042,.036,this.root));
-    }else{
+    }else if(this.spec.kind!=='weather'){
       this.shot=new StoryOpeningScene(this.spec.kind,{
         actors:this.kit.cameos?.(this.spec.kind)||[],
         visual,
@@ -50,7 +52,7 @@ export class ChapterIntro{
   tick(dt,{paused=false,reduced=false}={}){
     if(!this.active||paused)return false;
     this.elapsed=Math.min(this.duration,this.elapsed+dt);
-    this.line=this.elapsed<this.duration/2?0:1;
+    this.line=this.elapsed<this.duration/2?0:Math.min(1,this.spec.lines.length-1);
     if(this.ballMotes){
       this.ballGlow.intensity=13+(reduced?0:5*Math.sin(this.elapsed*.65));
       this.ballMotes.forEach((o,i)=>{
