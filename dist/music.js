@@ -25,12 +25,14 @@ const WELCOME_SONGS=[
  {title:'Old MacDonald Had a Farm',notes:[72,0,72,0,72,0,67,0,69,0,69,0,67,0,0,0,76,0,76,0,74,0,74,0,72,0,0,0,0,0,67,0,
  72,0,72,0,72,0,67,0,69,0,69,0,67,0,0,0,76,0,76,0,74,0,74,0,72,0,0,0,0,0,0,0],bass:[48,53,48,48,48,53,48,48]}
 ];
-export const MUSIC_LEVELS={front:.26,game:.038,frontDuck:.032,gameDuck:.004};
+const GARDEN_NOTES=[76,0,79,81,79,0,74,0,76,0,72,0,69,0,74,0,72,0,67,0,69,74,72,0,76,0,74,0,72,0,0,0];
+const GARDEN_CHORDS=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]];
+export const MUSIC_LEVELS={front:.26,garden:.095,game:.038,frontDuck:.032,gardenDuck:.014,gameDuck:.004};
 export class GardenMusic{
- constructor(quiet=()=>false){this.quiet=quiet;this.enabled=true;this.active=false;this.ctx=null;this.master=null;this.timer=null;this.index=0;this.generation=0;this.next=0;this.mode='game';this.welcomeSong=0;this.welcomeStep=0;}
- setScene(mode){if(!['front','game'].includes(mode))return;const changed=this.mode!==mode;this.mode=mode;if(changed&&this.ctx){this.next=this.ctx.currentTime+.05;this.master.gain.setTargetAtTime(this.enabled&&this.active?this.gainLevel():0,this.ctx.currentTime,.25)}}
- gainLevel(){return this.quiet()?(this.mode==='front'?MUSIC_LEVELS.frontDuck:MUSIC_LEVELS.gameDuck):MUSIC_LEVELS[this.mode];}
- async start(mode=this.mode){this.setScene(mode);this.active=true;const serial=++this.generation;if(!this.enabled)return;try{if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination)}await this.ctx.resume();if(serial!==this.generation||!this.active||!this.enabled)return;if(!this.timer){this.next=this.ctx.currentTime+.05;this.timer=setInterval(()=>this.schedule(),100)}this.schedule()}catch{}}
+ constructor(quiet=()=>false){this.quiet=quiet;this.enabled=true;this.active=false;this.ctx=null;this.master=null;this.timer=null;this.index=0;this.gardenStep=0;this.generation=0;this.next=0;this.mode='game';this.welcomeSong=0;this.welcomeStep=0;}
+ setScene(mode){if(!['front','garden','game'].includes(mode))return;const changed=this.mode!==mode;this.mode=mode;if(changed&&this.ctx){this.next=this.ctx.currentTime+.05;this.master.gain.setTargetAtTime(this.enabled&&this.active?this.gainLevel():0,this.ctx.currentTime,.25)}}
+ gainLevel(){return MUSIC_LEVELS[this.quiet()?this.mode+'Duck':this.mode];}
+ async start(mode=this.mode){this.setScene(mode);this.active=true;const serial=++this.generation;if(!this.enabled)return;try{if(!this.ctx){this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination)}await this.ctx.resume();if(serial!==this.generation||!this.active||!this.enabled||this.ctx.state!=='running')return false;if(!this.timer){this.next=this.ctx.currentTime+.05;this.timer=setInterval(()=>this.schedule(),100)}this.schedule();return true;}catch{return false;}}
  welcomeBeat(at){
   const song=WELCOME_SONGS[this.welcomeSong],step=this.welcomeStep,midi=song.notes[step];
   const bass=song.bass[Math.floor(step/8)];
@@ -70,6 +72,19 @@ export class GardenMusic{
    if(this.mode==='front'){
     this.welcomeBeat(this.next);
     this.next+=this.welcomeStep%2?.26:.21;
+   }else if(this.mode==='garden'){
+    const step=this.gardenStep;
+    const midi=GARDEN_NOTES[step%GARDEN_NOTES.length];
+    if(midi){
+     this.note(midi,this.next,1.1,.25);
+     this.note(midi+12,this.next+.014,.51,.038);
+    }
+    if(step%8===0){
+     const chord=GARDEN_CHORDS[Math.floor(step/8)%GARDEN_CHORDS.length];
+     chord.forEach((note,i)=>this.note(note,this.next+i*.045,3.15,.088,'triangle'));
+    }
+    this.next+=.43;
+    this.gardenStep++;
    }else{
     const melody=MELODIES[Math.floor(this.index/32)%MELODIES.length],midi=melody[this.index%32];
     if(midi)this.note(midi,this.next,.65,.2);

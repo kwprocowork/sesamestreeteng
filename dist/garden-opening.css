@@ -76,7 +76,7 @@
   gap:8px;
   transition:opacity 1.05s ease;
 }
-.garden-tools :is(summary,#gardenPause) {
+.garden-tools :is(summary,#gardenPause),#frontMusic {
   min-height:44px;
   display:grid;
   place-items:center;
@@ -88,6 +88,12 @@
   border-radius:30px;
   font:700 .84rem 'Trebuchet MS',sans-serif;
   cursor:pointer;
+}
+#frontMusic {
+  position:absolute;
+  z-index:2;
+  top:max(17px,env(safe-area-inset-top));
+  left:max(13px,env(safe-area-inset-left));
 }
 .garden-tools summary::-webkit-details-marker {display:none}
 .garden-tools #gardenPause[hidden] {display:none}
@@ -140,3 +146,5 @@
 #parkHome {min-height:44px; padding:.42rem .92rem; border-radius:1rem;}
 
 .park-visit #storyWalkButton {display:none;}
+
+#parkClock {align-self:center; margin-right:.65rem; font-weight:800; font-variant-numeric:tabular-nums;}

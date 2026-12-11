@@ -1,4 +1,5 @@
 import {SchoolTHREE as T, schoolMaterial as M, schoolBox} from './schoolbus/core.js?v=104';
+import {findWorldRoute} from './town-navigation.js?v=104';
 import {parkKit} from './schoolbus/park-kit.js?v=104';
 
 export const PARK_LINES={
@@ -12,7 +13,17 @@ export function chooseParkDay(day,random=Math.random){
 
 const green=0x9fc734, orange=0xe36d37, gold=0xf3c746, post=0xe9e5cc, deck=0x4e5148;
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const walkingBounds={left:-27,right:27,top:-19,bottom:19};
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
+export const PARK_PLAY_SECONDS=120;
+const rideTiming={
+  tube:{duration:2.85,covered:1.72,exit:1.72},
+  open:{duration:3.55,covered:0,exit:2.65},
+  leaf:{duration:3.05,covered:.95,exit:2.20}
+};
+export function parkTimeLeft(remaining,elapsed){
+  return Math.max(0,remaining-Math.max(0,elapsed));
+}
 const palette=[0x9ec743,0xe1b484,0xadd648,0xd4a574];
 
 function rubber(){
@@ -74,7 +85,7 @@ function slideSection(parent,curve,radius,closed=false){
     if(closed)parent.add(ring);
   }
 }
-function houseTower(k,x,z,height,w=4,roof=true){
+function houseTower(k,x,z,height,w=4,roof=true,entry=null){
   k.box(w,.28,w,x,height,z,deck);
   for(const a of [-1,1])for(const b of [-1,1]){
     const px=x+a*w*.46,pz=z+b*w*.46;
@@ -82,8 +93,16 @@ function houseTower(k,x,z,height,w=4,roof=true){
     for(const y of [.31,height,height+2.03])k.box(.37,.16,.37,px,y,pz,post);
   }
   for(const side of [-1,1]){
-    for(let i=0;i<6;i++) k.box(.065,1.56,.065,x+(i-2.5)*w*.15,height+.85,z+side*(w*.47),post);
-    k.box(w,.095,.14,x,height+1.61,z+side*w*.47,side<0?orange:post);
+    const railZ=z+side*w*.47;
+    const opening=side===1&&entry!==null;
+    for(let i=0;i<6;i++){
+      const px=x+(i-2.5)*w*.15;
+      if(!opening||Math.abs(px-entry)>1.02)k.box(.065,1.56,.065,px,height+.85,railZ,post);
+    }
+    if(!opening)k.box(w,.095,.14,x,height+1.61,railZ,side<0?orange:post);
+    else for(const [left,right] of [[x-w/2,entry-1.04],[entry+1.04,x+w/2]]){
+      if(right>left)k.box(right-left,.095,.14,(left+right)/2,height+1.61,railZ,post);
+    }
   }
   if(roof)for(const side of [-1,1])for(let i=0;i<6;i++){
     const q=k.box(w*.57,.14,.21,x+side*w*.25,height+2.49,z+(i-2.5)*w*.21,0xd9bb90);q.rotation.z=-side*.37;
@@ -107,7 +126,9 @@ function canopy(k,x,z,height){
 
 export class FamilyPark{
   constructor(kit){
-    this.root=new T.Group();this.root.name='Family Park';this.stations=[];this.blocks=[];
+    this.root=new T.Group();this.root.name='Family Park';this.stations=[];this.blocks=[];this.surfaces=[];this.trees=[];
+    this.exitFocus=new T.Mesh(new T.BoxGeometry(.9,1.8,.55));
+    this.exitFocus.visible=false;this.root.add(this.exitFocus);
     const k=parkKit(this.root);
     const floor=new T.Mesh(new T.PlaneGeometry(58,42),M(0xffffff,{map:rubber(),roughness:.97}));
     floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;this.root.add(floor);
@@ -120,19 +141,31 @@ export class FamilyPark{
       marker.userData.parkStation=this.stations.length;
       this.stations.push({label,point,visual,group,play});this.blocks.push(block);
     };
+    const climb=(x,foot,upper,height,deckBounds,launch)=>{
+      this.surfaces.push({bounds:[x-1.10,x+1.10,upper,foot],height:z=>height*(foot-z)/(foot-upper)});
+      this.surfaces.push({bounds:deckBounds,height:()=>height});
+      const s=this.stations.at(-1);
+      s.launch=V(...launch);
+      s.stairs=[V(x,0,foot),V(x,height,upper),s.launch];
+      const marker=new T.Mesh(new T.RingGeometry(.40,.53,28),
+        new T.MeshBasicMaterial({color:0xffd668,side:T.DoubleSide,toneMapped:false}));
+      marker.rotation.x=-Math.PI/2;marker.position.copy(s.launch).add(V(0,.024,0));
+      marker.userData.parkStation=s.group.userData.parkStation;this.root.add(marker);
+    };
     // Twin treetop towers, alternating tan and green slide tubes and orange access stairs.
     station('Treetop tube slide',[-13,0,6],(g,q)=>{
-      houseTower(q,-13,-5,5.7);houseTower(q,-17.15,-7.9,4.8,3.6);
+      houseTower(q,-13,-5,5.7,4,true,-13);houseTower(q,-17.15,-7.9,4.8,3.6);
       q.box(2.06,.22,3.4,-15,4.95,-6.8,deck).rotation.y=.62;
-      q.box(2.5,2.1,.15,-13,7.14,-2.94,0xc7494c);
-      const porthole=new T.Mesh(new T.TorusGeometry(.62,.095,8,24),M(post));
-      porthole.position.set(-13,7.23,-2.82);g.add(porthole);
+      q.box(1.5,1.45,.15,-12.25,6.96,-6.91,0xc7494c);
+      const porthole=new T.Mesh(new T.TorusGeometry(.48,.095,8,24),M(post));
+      porthole.position.set(-12.25,6.96,-6.81);g.add(porthole);
       [-16.75,-16.35,-15.95].forEach(x=>q.box(.20,4.11,.14,x,2.39,-5.99,0xb1976e));
-      stairs(g,q,-13,3.2,5.7,6.1);
+      stairs(g,q,-13,3.90,5.7,6.8);
       const chute=path([[-14.1,5.65,-6.55],[-16.3,4.8,-5.6],[-18.7,3.85,-3.8],[-19.4,2.42,-1.7],[-18.7,1.15,.9],[-17.0,.97,2.8]]);
       slideSection(g,chute,1.33,true);
       return chute;
-    },{kind:'slide',start:[-13,0,3.8],top:[-13,5.7,-3.5],out:[-16.1,0,4.8]},[-20.8,-11.1,-10.5,3.8]);
+    },{kind:'slide',ride:'tube',start:[-13,0,3.8],top:[-13,5.7,-3.5],out:[-16.1,0,4.8]},[-20.8,-11.1,-9.45,3.8]);
+    climb(-13,4.15,-2.90,5.84,[-14.85,-11.15,-6.83,-2.90],[-13.89,5.84,-5.78]);
     station('Rope bridge',[-4,0,4.6],(g,q)=>{
       for(const x of [-7,1]){houseTower(q,x,-2,2.64,2.35,false);canopy(q,x,-2,5.4);}
       const span=path([[-7,2.73,-2],[-4,2.04,-2],[-1.5,2.13,-2],[1,2.73,-2]]);
@@ -155,18 +188,20 @@ export class FamilyPark{
       }return pods;
     },{kind:'pods',out:[.1,0,2.3]},[-7.0,.1,-.05,1.02]);
     station('Garden spiral slide',[8.5,0,5.7],(g,q)=>{
-      houseTower(q,9,-3,4.3,3.8,false);canopy(q,9,-3,6.65);stairs(g,q,8,2.6,4.3,3.8);
+      houseTower(q,9,-3,4.3,3.8,false,8);canopy(q,9,-3,6.65);stairs(g,q,8,3.80,4.3,5.05);
       const chute=path([[10.3,4.55,-4.2],[13.2,3.85,-4.4],[15.1,3.12,-1.8],[13.95,2.18,.6],[12.2,1.26,1.6],[12.35,.86,3.4]]);
       slideSection(g,chute,1.04);return chute;
-    },{kind:'slide',start:[8,0,3.15],top:[8.5,4.30,-2.1],out:[12.35,0,5.2]},[6.4,16.4,-5.6,3.9]);
-    station('Leaf tunnel and little slide',[-18.45,0,-13.3],(g,q)=>{
-      houseTower(q,-15,-16,1.65,2.82,false);canopy(q,-15,-16,3.84);
+    },{kind:'slide',ride:'open',start:[8,0,3.15],top:[8.5,4.30,-2.1],out:[12.35,0,5.2]},[6.4,16.4,-5.6,3.9]);
+    climb(8,4.05,-1.25,4.44,[7.12,10.82,-4.73,-1.25],[9.80,4.44,-3.75]);
+    station('Leaf tunnel and little slide',[-15,0,-10.6],(g,q)=>{
+      houseTower(q,-15,-16,1.65,2.82,false,-15);canopy(q,-15,-16,3.84);stairs(g,q,-15,-11.14,1.65,3.51);
       houseTower(q,-8.1,-16,1.37,2.47,false);canopy(q,-8.1,-16,3.52);
       const tunnel=path([[-14,2,-16],[-11.4,1.94,-16],[-8.9,1.66,-16]]);
       slideSection(g,tunnel,1.16,true);
       const chute=path([[-8.1,1.64,-15.6],[-7.45,1.41,-14.1],[-6.65,.79,-12.4],[-5.8,.65,-11.15]]);
       slideSection(g,chute,.76);return {tunnel,chute};
-    },{kind:'leaf',start:[-15,0,-14.3],top:[-15,1.65,-16],out:[-5.4,0,-9.85]},[-16.8,-4.8,-18,-11]);
+    },{kind:'leaf',ride:'leaf',start:[-15,0,-14.3],top:[-15,1.65,-16],out:[-5.4,0,-9.85]},[-16.8,-4.8,-18,-11]);
+    climb(-15,-10.89,-14.65,1.79,[-16.32,-13.62,-17.30,-14.65],[-14.31,1.79,-15.88]);
     station('Climbing net',[-23,0,-2.5],(g,q)=>{
       const net=path([[-22.4,.13,-4.7],[-22.4,.83,-6.2],[-22.4,1.7,-7.5],[-22.4,2.29,-8.7]]);
       for(const side of [-1,1]){
@@ -223,8 +258,13 @@ export class FamilyPark{
         return tiles;
       },{kind:'panel'},[x-2.1,x+2.1,z-.55,z+.65]);
     }
+    const tree=(x,z,scale)=>{
+      const group=new T.Group();group.name='Park tree';this.root.add(group);
+      parkKit(group).tree(0,0,scale);group.position.set(x,0,z);
+      this.trees.push(group);
+    };
     for(const x of [-26,-23,23,26])for(const z of [-18,-12,-1,17]){
-      k.tree(x,z,.88+(Math.abs(x)%3)*.19);
+      tree(x,z,.88+(Math.abs(x)%3)*.19);
       if(z<12)k.planter(x*.91,z+2,.95);
     }
     for(const x of [-23,-10,20]){k.lamp(x,-18);k.lamp(x,17);k.bench(x+2,16,Math.PI);}
@@ -238,7 +278,7 @@ export class FamilyPark{
     for(let i=0;i<13;i++){
       const x=-27.5+i*4.58;
       k.box(.25,2.2,.15,x,1,-21.1,0xd4c7a8);
-      if(i%2===0)k.tree(x,-23.8,1.23);
+      if(i%2===0)tree(x,-23.8,1.23);
     }
     for(const [i,x] of [-26,-14,3,17,28].entries()){
       const h=6.0+i%3*1.8;
@@ -252,23 +292,164 @@ export class FamilyPark{
     this.active=null;
   }
   canWalk(x,z){return Math.abs(x)<27.3&&Math.abs(z)<19.3&&!this.blocks.some(([l,r,t,b])=>x>l&&x<r&&z>t&&z<b);}
-  nearest(at){return this.stations.filter(s=>s.point.distanceTo(at)<2.7).sort((a,b)=>a.point.distanceToSquared(at)-b.point.distanceToSquared(at))[0];}
-  start(station,player){
-    if(this.active||!station)return false;
-    this.active={station,age:0,origin:player.position.clone()};return true;
-  }
-  reset(){
-    for(const s of this.stations){
-      if(s.play.kind==='panel')s.visual.forEach(v=>{v.rotation.y=0;});
-      if(s.play.kind==='pods')s.visual.forEach(v=>{v.rotation.z=0;});
-      if(s.play.kind==='bounce')s.visual.position.y=.145;
+  heightAt(x,z){
+    for(const s of this.surfaces){
+      const [left,right,back,front]=s.bounds;
+      if(x>=left&&x<=right&&z>=back&&z<=front)return s.height(z);
     }
+    return 0;
+  }
+  walkableFrom(at,x,z){
+    if(Math.abs(x)>=27.3||Math.abs(z)>=19.3)return false;
+    const here=this.heightAt(at.x,at.z),next=this.heightAt(x,z);
+    if(Math.abs(next-here)>.37)return false;
+    if(next>0)return true;
+    return this.canWalk(x,z);
+  }
+  canUse(station,at){
+    return station.launch?station.launch.distanceTo(at)<1.56:station.point.distanceTo(at)<2.7;
+  }
+  nearest(at){
+    return this.stations.filter(s=>!this.childOn(s)&&this.canUse(s,at))
+      .sort((a,b)=>(a.launch||a.point).distanceToSquared(at)-(b.launch||b.point).distanceToSquared(at))[0];
+  }
+  childOn(station){
+    return this.children?.some(child=>child.ride?.station===station);
+  }
+  makeRide(station,rider){
+    const slide=rideTiming[station.play.ride];
+    if(slide?.covered)rider.visible=false;
+    return {station,age:0,origin:rider.position.clone(),slide};
+  }
+  start(station,player){
+    if(this.active||!station||this.childOn(station)||!this.canUse(station,player.position))return false;
+    this.active=this.makeRide(station,player);
+    return true;
+  }
+  exitView(position,look,portrait){
+    if(!this.active?.slide)return false;
+    const {station,slide}=this.active;
+    if(!slide.covered)return false;
+    const chute=station.play.kind==='leaf'?station.visual.chute:station.visual;
+    const mouth=chute.getPointAt(1),out=V(...station.play.out);
+    const direction=out.clone().sub(mouth).setY(0).normalize();
+    look.copy(mouth).lerp(out,.34);look.y=1.31;
+    if(station.play.kind==='leaf'){look.lerp(chute.getPointAt(0),.40);look.y=1.6;}this.exitFocus.position.copy(look);
+    position.copy(out).addScaledVector(direction,portrait?6.9:6.2);
+    position.addScaledVector(V(direction.z,0,-direction.x),station.play.kind==='leaf'?2.9:3.8);
+    position.y=3.40;
+    return true;
+  }
+  addChildren(factory,appearance){
+    const homes=[V(-10,0,7.3),V(9,0,14.8),V(19,0,11.4)];
+    this.children=homes.map((home,index)=>{
+      const actor=factory.create({...appearance(index+1),age:0,s:1.46+index*.07});
+      actor.g.name='Park child '+(index+1);
+      actor.g.userData.arms=[actor.armL,actor.armR];
+      actor.g.userData.legs=[actor.legL,actor.legR];
+      this.root.add(actor.g);
+      return {actor,home,index,visited:new Set()};
+    });
+    this.resetChildren();
+  }
+  resetChildren(){
+    for(const child of this.children||[]){
+      if(child.ride)this.resetStation(child.ride.station,child.actor.g);
+      const {actor,home,index}=child;
+      actor.pos.copy(home);actor.g.visible=true;actor.g.rotation.set(0,0,0);
+      actor.yaw=0;actor.mv=0;
+      child.ride=null;child.retreating=false;child.route=[];child.station=null;child.wait=.35+index*.4;child.visited.clear();
+    }
+  }
+  planChildVisit(child,player){
+    const {actor,visited}=child;
+    const candidates=this.stations.filter(station=>
+      station!==this.active?.station&&!this.canUse(station,player)&&
+      !this.children.some(other=>other!==child&&other.station===station));
+    if(candidates.every(station=>visited.has(station)))visited.clear();
+    const choices=candidates.filter(station=>!visited.has(station))
+      .sort((a,b)=>actor.pos.distanceToSquared(a.point)-actor.pos.distanceToSquared(b.point));
+    const preferred=Math.floor(Math.random()*Math.min(3,choices.length));
+    if(preferred){
+      const [first]=choices.splice(preferred,1);
+      choices.unshift(first);
+    }
+    for(const station of choices){
+      const route=findWorldRoute([actor.pos.x,actor.pos.z],[station.point.x,station.point.z],
+        walkingBounds,(x,z)=>this.canWalk(x,z));
+      if(!route)continue;
+      child.station=station;
+      child.route=route.slice(1).map(([x,z])=>V(x,0,z));
+      if(station.stairs)child.route.push(...station.stairs);
+      return;
+    }
+    child.wait=.8;
+  }
+  updateChildren(factory,dt,age,reduced,player){
+    for(const child of this.children){
+      const {actor}=child;
+      if(child.ride){
+        actor.yaw=actor.g.rotation.y;
+        factory.animate(actor,dt,age);
+        if(this.advanceRide(child.ride,dt,actor.g,reduced)){
+          child.visited.add(child.station);child.ride=null;child.station=null;
+          actor.yaw=actor.g.rotation.y;child.wait=.6+Math.random()*.8;
+        }
+        continue;
+      }
+      actor.mv=0;
+      if(!child.station){
+        child.wait-=dt;
+        if(child.wait<=0)this.planChildVisit(child,player);
+      }
+      const next=child.route[0];
+      if(next){
+        const delta=next.clone().sub(actor.pos),distance=delta.length();
+        const step=Math.min(distance,dt*(next.y||actor.pos.y?2.7:3.8));
+        if(distance>.001){
+          actor.yaw=Math.atan2(delta.x,delta.z);actor.mv=1;
+          actor.pos.addScaledVector(delta,step/distance);
+        }
+        if(step>=distance){
+          child.route.shift();
+          if(!child.route.length&&child.retreating){
+            child.retreating=false;child.station=null;child.wait=.65;
+          }
+        }
+      }else if(child.station){
+        const station=child.station;
+        if(station!==this.active?.station&&!this.canUse(station,player)){
+          child.ride=this.makeRide(station,actor.g);
+        }else if(station.stairs&&actor.pos.y>.1){
+          child.retreating=true;
+          child.route=[...station.stairs.slice(0,2).reverse(),station.point];
+        }else{
+          child.station=null;child.wait=.65;
+        }
+      }
+      factory.animate(actor,dt,age);
+    }
+  }
+  resetStation(station,rider){
+    rider.visible=true;
+    const {kind}=station.play;
+    if(kind==='panel')station.visual.forEach(tile=>{tile.rotation.y=0;});
+    if(kind==='pods')station.visual.forEach(pod=>{pod.rotation.z=0;});
+    if(kind==='bounce')station.visual.position.y=.145;
+  }
+  reset(player){
+    if(this.active&&player)this.resetStation(this.active.station,player);
     this.active=null;
+    this.resetChildren();
   }
   tick(dt,player,reduced){
-    const a=this.active;if(!a)return false;
+    if(!this.active||!this.advanceRide(this.active,dt,player,reduced))return false;
+    this.active=null;
+    return true;
+  }
+  advanceRide(a,dt,player,reduced){
     const {station:s,origin}=a;const {kind,start,top,out}=s.play;
-    const duration=({slide:7,bridge:6.5,leaf:6.7,bounce:5,pods:5,panel:3.5,climb:5.5})[kind];
+    const duration=a.slide?.duration??({bridge:6.5,bounce:5,pods:5,panel:3.5,climb:5.5})[kind];
     a.age=Math.min(duration,a.age+dt);const time=a.age;
     let finish=out?V(...out):s.point.clone();
     const move=(from,to,u)=>player.position.lerpVectors(from,to,ease(u));
@@ -280,35 +461,33 @@ export class FamilyPark{
       player.position.copy(curve.getPointAt(t));player.position.y+=y;
       const dir=curve.getTangentAt(t);player.rotation.y=Math.atan2(dir.x,dir.z);
     };
-    if(['slide','bridge','leaf'].includes(kind)){
-      const main=kind==='leaf'?s.visual.tunnel:s.visual;
-      const boarding=.65, landing=1.58, ready=2.26, rideEnd=duration-.90;
-      const slideDepth=kind==='bridge'?0:kind==='leaf'?-.72:-.79;
-      const entrance=main.getPointAt(0);
-      entrance.y+=slideDepth;
-      if(time<boarding)move(origin,V(...start),time/boarding);
-      else if(time<landing){
-        move(V(...start),V(...top),(time-boarding)/(landing-boarding));
-        player.rotation.y=Math.PI;leg(i=>pulse*(i?-.55:.55));arm(i=>pulse*(i?.46:-.46));
-      }else if(time<ready){
-        move(V(...top),entrance,(time-landing)/(ready-landing));
-        const tangent=main.getTangentAt(0);
-        player.rotation.y=Math.atan2(tangent.x,tangent.z);
+    if(a.slide){
+      const trough=kind==='leaf'?s.visual.chute:s.visual;
+      const {covered,exit:rideEnd}=a.slide;
+      const seat=kind==='leaf'?-.32:-.44;
+      player.visible=time>=covered;
+      if(time<covered)return false;
+      if(!covered&&time<.25){
+        const entry=trough.getPointAt(0);entry.y+=seat;
+        move(origin,entry,time/.25);
       }else if(time<rideEnd){
-        const u=(time-ready)/(rideEnd-ready);
-        if(kind==='leaf'&&u>.57)curveRide(s.visual.chute,(u-.57)/.43,-.32);
-        else if(kind==='leaf'&&u>.47){
-          const from=main.getPointAt(1),to=s.visual.chute.getPointAt(0);
-          from.y+=slideDepth;to.y-=.32;
-          move(from,to,(u-.47)/.10);
-        }else curveRide(main,kind==='leaf'?u/.47:u,slideDepth);
-        leg(i=>kind==='bridge'?pulse*(i?-.55:.55):-1.03);
-        arm(i=>kind==='bridge'?pulse*(i?-.3:.3):-.75+(i?pulse:-pulse)*.09);
+        const enter=covered||.25;
+        const progress=(time-enter)/(rideEnd-enter);
+        curveRide(trough,progress,seat);
       }else{
-        const exit=(kind==='leaf'?s.visual.chute:s.visual).getPointAt(1);
-        exit.y+=kind==='leaf'?-.32:slideDepth;
-        move(exit,finish,(time-rideEnd)/.9);
+        const exit=trough.getPointAt(1);exit.y=Math.max(0,exit.y+seat);
+        move(exit,finish,(time-rideEnd)/(duration-rideEnd));
+        player.rotation.y=Math.atan2(finish.x-exit.x,finish.z-exit.z);
       }
+      const seated=1-ease((time-rideEnd)/(duration-rideEnd));
+      leg(()=>-1.05*seated);arm(()=>-.76*seated);
+    }else if(kind==='bridge'){
+      const boarding=.65,landing=1.58,rideEnd=duration-.90;
+      if(time<boarding)move(origin,V(...start),time/boarding);
+      else if(time<landing)move(V(...start),V(...top),(time-boarding)/(landing-boarding));
+      else if(time<rideEnd)curveRide(s.visual,(time-landing)/(rideEnd-landing));
+      else move(s.visual.getPointAt(1),finish,(time-rideEnd)/.90);
+      leg(i=>pulse*(i?-.55:.55));arm(i=>pulse*(i?-.3:.3));
     }else if(kind==='climb'){
       const first=s.visual.getPointAt(0);
       if(time<.75)move(origin,first,time/.75);
@@ -342,6 +521,6 @@ export class FamilyPark{
       finish=origin;
     }
     if(time<duration)return false;
-    player.position.copy(finish);this.reset();return true;
+    player.position.copy(finish);this.resetStation(s,player);return true;
   }
 }
