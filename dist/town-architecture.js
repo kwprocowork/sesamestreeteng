@@ -209,7 +209,7 @@ function fountain(x,z,r,g,water){
     water.push({dot,x,y:1.68,z,radius:r*.79});
   }
 }
-function facility(p,g,world,box){
+function facility(p,g,world,box,{withFacade=true}={}){
   const {x,z,doorZ,id}=p,front=z+p.depth/2;
   const addEffect=(duration,update)=>{update(0,Infinity,false);world.facilityEffects.set(id,{duration,update,started:-Infinity});};
   if(id==='carousel'){
@@ -266,6 +266,7 @@ function facility(p,g,world,box){
       lip.rotation.x=tilt;
     }
     for(let i=0;i<6;i++)box(0xb3dce9,slideX, .53+i*.29,z-4.3+i*.24,1.16,.16,.29,pool);
+    world.batchStreet(pool);
     const bubbles=Array.from({length:19},(_,i)=>{
       const bead=ball(0xd5faff,x,0,z,.11+i%4*.055,.11+i%4*.055,.11+i%4*.055,g);
       bead.userData.townAnimated=true;return bead;
@@ -275,7 +276,7 @@ function facility(p,g,world,box){
       o.position.set(x+Math.cos(i*2.4)*4,1.1+(u+i*.091)%1*6,z+Math.sin(i*2.4)*2.8);
     }));
   }else{
-    facade(p,g,box);
+    if(withFacade)facade(p,g,box);
     if(id==='star'){
       const stars=Array.from({length:12},(_,i)=>star(PALETTE[i%6],x+(i%6-2.5)*1.7,4.75+Math.floor(i/6)*1.28,front+.7,.35,g));
       addEffect(4,(u,e,calm)=>stars.forEach((o,i)=>{o.visible=calm?u===1:u>0&&u<1;o.rotation.z=u*6+i;}));

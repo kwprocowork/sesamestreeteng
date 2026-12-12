@@ -1,6 +1,5 @@
 import {roomWalk} from './home-rooms.js?v=141';
-import {buildCompactTown} from './compact-town.js?v=122';
-import {finishTown} from './schoolbus/environment-finish.js?v=104';
+import {buildCompactTown} from './compact-town.js?v=149';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
@@ -129,7 +128,7 @@ export class TownWorld {
     this.water=[];this.kites=[];this.blocks=[];
     this.facilityEffects=new Map();
     this.bounds=townBounds(places);this.cameraBounds=new THREE.Box3(new THREE.Vector3(this.bounds.left,0,this.bounds.top),new THREE.Vector3(this.bounds.right,8,this.bounds.bottom));
-    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildCompactTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});finishTown(this,places,g);
+    this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildCompactTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});
     this.blockGrid=new Map();
     for(const block of this.blocks)this.indexBlock(block);
   }
@@ -177,7 +176,7 @@ export class TownWorld {
         if(o.isInstancedMesh)o.dispose();
         if(o.userData.privateGeometry)o.geometry.dispose();
         if(o.userData.townOwned) {o.geometry.dispose();o.material.dispose();}
-        if(o.material?.map?.isCanvasTexture) {o.material.map.dispose();o.material.dispose();o.geometry.dispose();}
+        if(o.material?.map?.isCanvasTexture&&!o.userData.townSharedMaterial) {o.material.map.dispose();o.material.dispose();o.geometry.dispose();}
       });
       group.remove(root);
     }
@@ -253,10 +252,10 @@ export class TownWorld {
     this.night.visible=night;
     this.mainDoor.rotation.y=0;this.mainDoor.userData.reveal?.(0);
     this.window.material=night?this.nightWindowMaterial:this.dayWindowMaterial;
-    this.scene.background.set(night?0x414265:view==='house'?0xd4edf4:0x9edbf2);
+    this.scene.background.set(night?0x414265:view==='house'?0xd4edf4:0xb8d1e0);
     this.scene.fog.color.copy(this.scene.background);
-    this.scene.fog.near=view==='house'?38:105;
-    this.scene.fog.far=view==='house'?77:470;
+    this.scene.fog.near=view==='house'?38:73;
+    this.scene.fog.far=view==='house'?77:276;
   }
   hide() {this.setHomeArea('hall');this.house.visible=false;this.street.visible=false;}
   canWalk(x,z,view) {
@@ -268,6 +267,7 @@ export class TownWorld {
       && !blockers.some(([l,r,t,d])=>x>l&&x<r&&z>t&&z<d);
   }
   tick(seconds,reduced) {
+    this.townWater?.(seconds,reduced);
     this.fantasyTick?.(seconds,reduced);
     for(const effect of this.facilityEffects.values()){
       const elapsed=seconds-effect.started;
