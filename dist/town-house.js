@@ -1,6 +1,7 @@
 import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=141';
 import {decorateMusicRoom} from './music-living-room.js?v=128';
-import {makeRoomDoors,hallDoors} from './home-rooms.js?v=128';
+import {makeRoomDoors,hallDoors} from './home-rooms.js?v=151';
+import {finishHomeDepth} from './schoolbus/scene-depth.js?v=151';
 import {HOME_ROUTINES,PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=123';
 import {detailTexture} from './graphics.js?v=104';
 import {HOME_ITEM,slotById} from './home-goods.js?v=123';
@@ -530,7 +531,7 @@ export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait
     walls[name]=g;house.add(g);return g;
   }
   const backWall=wall('back'),frontWall=wall('front'),leftWall=wall('left'),rightWall=wall('right');
-  box(0x3b4169,0,-.15,mid,width+.32,.30,depth+.32,house);
+  const floor=box(0x3b4169,0,-.15,mid,width+.32,.30,depth+.32,house);
   box(0xc7e3e6,0,height/2,back,width,height,.25,backWall);
   box(0x769ac1,0,.69,back+.17,width,1.38,.13,backWall);
   box(PALE,0,1.4,back+.19,width,.12,.15,backWall);
@@ -567,6 +568,7 @@ export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait
   const camp=furnishCampLivingRoom(kit,SHELL);
   camp.window=sceneryCurtain;
   const suite=makeRoomDoors(kit);
+  finishHomeDepth(house,'hall',SHELL,floor,suite.doors.hall);
   wardrobe({...kit,house:suite.groups.bedroom});
   const refreshCabinet=displayCabinet(kit);
   const rack=new THREE.Group();rack.name='Tall six-level furniture shelf';rack.position.set(10.10,0,27.10);rack.rotation.y=Math.PI/2;suite.groups.storage.add(rack);

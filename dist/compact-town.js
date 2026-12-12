@@ -3,7 +3,7 @@ import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=149';
 import {townGrade} from './hillside-streets.js?v=150';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=150';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=151';
 
 const venues = {
  house: [3, 0xedb759, 0x538278],
@@ -71,7 +71,7 @@ export function buildCompactTown(world,places,g,{spine,loop}){
  };
  for(let z=b.top+4,i=0;z<b.bottom-2;z+=8.5,i++){
    for(const x of [b.left+.72,b.right-.72]){
-     if(i%2!==0||lanes.some(lane=>Math.abs(z-lane)<4.9))continue;
+     if((i+Number(x>0))%4!==0||lanes.some(lane=>Math.abs(z-lane)<4.9))continue;
      tree(x,z,i*3+2,i%3===1?1.18:.96);
    }
  }

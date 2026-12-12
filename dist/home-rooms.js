@@ -1,3 +1,4 @@
+import {finishHomeDepth} from './schoolbus/scene-depth.js?v=151';
 import * as THREE from './assets/three.module.js';
 
 export const rooms={
@@ -37,7 +38,8 @@ function door(kit,parent,x,z,color,text,key){
 }
 function modelRoom(kit,key,root){
   const {box,orb,cyl}=kit,r=rooms[key],[l,e,b,f]=r.bounds,x=(l+e)/2,z=(b+f)/2,w=e-l,d=f-b;
-  for(const [y,c] of [[-.14,r.floor],[8.13,cream]])box(c,x,y,z,w+.5,.30,d+.5,root);
+  const floor=box(r.floor,x,-.14,z,w+.5,.30,d+.5,root);
+  box(cream,x,8.13,z,w+.5,.30,d+.5,root);
   for(const at of [b,f]){
     box(r.wall,x,4,at,w+.28,8.2,.28,root);
     box(r.color,x,.62,at+(at===b?.19:-.19),w,1.18,.13,root);
@@ -147,15 +149,18 @@ function modelRoom(kit,key,root){
     box(0xffca64,11.64,3.19,b+.48,.22,1.45,.14,root);
     box(0xffca64,12,2.56,b+.48,.85,.23,.14,root);
   }
+  return floor;
 }
 export function makeRoomDoors(kit){
   const groups={},doors={hall:[]};
   for(const [key,r] of Object.entries(rooms)){
     const group=new THREE.Group();group.name=r.name+' interior';groups[key]=group;
     const doorColor=ROOM_DOOR_PALETTE[key];
-    modelRoom(kit,key,group);
+    const floor=modelRoom(kit,key,group);
     doors.hall.push(door(kit,kit.house,r.hallX,-7.24,doorColor,r.name,key));
     doors[key]=[door(kit,group,r.doorX,r.bounds[2]+.35,doorColor,'Playroom','hall')];
+    const [left,right,back,front]=r.bounds;
+    finishHomeDepth(group,key,{left,right,back,front,ceiling:8.13},floor,doors[key]);
   }
   return {groups,doors};
 }

@@ -4,7 +4,7 @@ import {townGrade,townRoadX,townRoadZ} from './hillside-streets.js?v=150';
 const stone = 0xbeaf9c;
 const iron = 0x3c4140;
 const cream = 0xe1caaa;
-const walls = [0xdd806b, 0xf1b86a, 0xc8a5ca, 0x8cb9b2, 0xe7a285, 0x9cb1ce, 0xe8bf72];
+const walls = [0xf29a78, 0xf6bc58, 0xc9a4db, 0x76c7bf, 0xf4a1a9, 0x9fbde6, 0xf1d37b];
 const shutters = [0x4f766b, 0x4d7484, 0x5c805f, 0x9e615e, 0x697da5];
 const plants = [0x496933, 0x6a8b3d, 0x879d47, 0x537237];
 const flowers = [0xc47ab8, 0xe08e79, 0xf1be54, 0xe3a4ca, 0xffebc8];
@@ -292,19 +292,9 @@ function doorway(kit,next,w,z,shutter,shop,index) {
       box(i===4?cream:stone,r*Math.cos(a),2.58+r*.39*Math.sin(a),z+.253,.22,.18,.23,0,0,a-Math.PI/2);
     }
   }
-  if(shop){
-    const awning = [0xa85448,0x557666,0xbc8554,0x537687][index%4];
-    const width = Math.min(w*.57,5.6);
-    for(let i=0;i<14;i++){
-      const color=i%2?cream:awning, x=(i-6.5)*width/14;
-      box(color,x,3.45,z+.83,width/14+.006,.072,1.48,.27);
-      box(color,x,3.20,z+1.54,width/14+.006,.21,.071);
-    }
-    for(const side of [-1,1])beam(box,iron,[side*width*.47,2.72,z+.12],[side*width*.47,3.22,z+1.53],.035);
-  }
-  for(const side of [-1,1]){
-    const x=side*Math.min(w*.36,3.05);
-    round(0xb16e4c,x,.25,z+.37,.31,.43,.29);
+  if(index%4===0){
+    const x=-Math.min(w*.36,3.05);
+    round(0xb16c4c,x,.25,z+.37,.31,.43,.29);
     round(0xc58e65,x,.455,z+.37,.34,.08,.33);
     planter(kit,next,x,.49,z+.39,.47,flowers);
   }
@@ -399,7 +389,82 @@ function roofBadge(kit,label,x,y,z) {
   }
 }
 
-export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,landmark=false,perimeter=false,elevation=null}) {
+const streets = [
+  {name:'Harbour Walk',color:0x5eabae,light:0xf0ca78,shape:'wave'},
+  {name:'Ribbon Row',color:0xd575a1,light:0xf5bd74,shape:'scallop'},
+  {name:'Puzzle Lane',color:0x609bcf,light:0xf5cc5e,shape:'step'},
+  {name:'Festival Bend',color:0xb47dcf,light:0xeeb36f,shape:'fan'},
+  {name:'Station Rise',color:0xce7e57,light:0xf3ce7e,shape:'gable'},
+  {name:'Storybook Lane',color:0x779dbe,light:0xf0a5a0,shape:'button'},
+  {name:'Kite Terrace',color:0x6ba9a8,light:0xf0aa61,shape:'sail'}
+];
+
+const shopLooks={
+  'Cookie Café': {color:0xe08867,light:0xf8c476,shape:'scallop'},
+  'Storybook Library': {color:0x568faf,light:0xf6cc74,shape:'step'},
+  'Video Gallery': {color:0x55799f,light:0xeba6bb,shape:'fan'},
+  'Abby’s Toy Theatre': {color:0xb971aa,light:0xffca7e,shape:'button'},
+  'Starlight Dome': {color:0x7777bf,light:0xe9c684,shape:'fan'},
+  'Rainbow Station': {color:0x609aa0,light:0xf7c75e,shape:'gable'},
+  'Little Playhouse': {color:0xef987d,light:0xffdb89,shape:'sail'}
+};
+
+function shopFront(group,kit,w,z,look,seed) {
+  const {box,round,oval}=kit;
+  const half=Math.min(w*.31,3.55), depth=look.shape==='fan'?.66:.53;
+  const shape=new T.Shape();
+  shape.moveTo(-half,0);shape.lineTo(half,0);
+  if(look.shape==='step'){
+    shape.lineTo(half,.20);shape.lineTo(half*.66,.20);shape.lineTo(half*.66,.47);
+    shape.lineTo(half*.32,.47);shape.lineTo(half*.32,.81);shape.lineTo(-half*.32,.81);
+    shape.lineTo(-half*.32,.47);shape.lineTo(-half*.66,.47);shape.lineTo(-half*.66,.2);shape.lineTo(-half,.2);
+  }else if(look.shape==='gable'){
+    shape.lineTo(half,.16);shape.lineTo(0,1.00);shape.lineTo(-half,.16);
+  }else if(look.shape==='sail'){
+    shape.lineTo(half,.23);shape.bezierCurveTo(half*.55,1.04,-half*.40,.47,-half,1.04);
+  }else if(look.shape==='fan'||look.shape==='button'){
+    shape.lineTo(half,.20);shape.quadraticCurveTo(0,look.shape==='fan'?1.68:1.05,-half,.20);
+  }else{
+    shape.lineTo(half,.26);
+    for(let i=0;i<5;i++){
+      const right=half-2*half*i/5,left=right-2*half/5;
+      shape.quadraticCurveTo((left+right)/2,.91,left,.26);
+    }
+  }
+  shape.closePath();
+  const crown=new T.ExtrudeGeometry(shape,{depth,bevelSize:.055,bevelThickness:.045,bevelSegments:1});
+  mesh(group,crown,look.color,0,3.57,z+.16,1,1,1).userData.privateGeometry=true;
+  box(look.light,0,3.58,z+.83,2*half+.16,.112,.14);
+  if(look.shape==='fan'||look.shape==='button'){
+    for(let i=0;i<=8;i++){
+      const x=(i-4)*half/4.5;
+      oval(i%2?cream:look.light,x,3.74+(.29*(1-Math.abs(i-4)/4)),z+.86,.085,.085,.045,0,0,0,'light');
+    }
+  }
+  for(const side of [-1,1]){
+    const x=side*(half+.05);
+    box(look.color,x,1.59,z+.18,.28,3.17,.36);
+    box(look.light,x,.32,z+.39,.42,.22,.40);
+    round(look.light,x,3.34,z+.41,.17,.21,.17);
+    if(w<8)continue;
+    const px=side*(half*.67+.86), ww=Math.min(w*.24,2.52),cy=1.95;
+    box(0x685e57,px,cy,z+.14,ww+.2,1.28,.28);
+    box(0x54767a,px,cy,z+.30,ww,1.10,.06,0,0,0,'glass');
+    box(cream,px,cy-.64,z+.33,ww+.25,.11,.41);
+    for(let i=0;i<3;i++){
+      const sizes=[.13,.17,.12],nx=px+(i-1)*ww*.23;
+      oval([look.light,look.color,0xf4d6a0][i],nx,cy-.37,z+.397,sizes[i],.16+i*.018,.058);
+    }
+  }
+  if(seed%3!==1){
+    const x=half+.46;
+    beam(box,iron,[x,3.15,z+.13],[x,3.23,z+1.08],.071);
+    round(look.light,x,2.92,z+.96,.34,.075,.34,Math.PI/2);
+    round(look.color,x,2.92,z+1.01,.25,.065,.25,Math.PI/2);
+  }
+}
+
+export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,landmark=false,perimeter=false,elevation=null,street=null}) {
   const group=new T.Group();
   group.name=label ? label+' street frontage' : 'Terracotta terrace house';
   const y=elevation??townGrade(x+Math.sin(angle)*d/2,z+Math.cos(angle)*d/2);
@@ -410,6 +475,7 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   const h=3.12+(floors-1)*2.39, shutter=accent??shutters[seed%shutters.length], front=d/2;
   const palette=color??walls[seed%walls.length];
   const cafe=label==='Cookie Café';
+  const look=shop?(shopLooks[label]??street??streets[seed%streets.length]):null;
   if(cafe){
     mesh(group,boxGeometry,0xd7a057,0,2.48,0,w,4.96,d,'stucco');
     mesh(group,boxGeometry,0xcc7458,0,(h+4.96)/2,0,w,h-4.96,d,'stucco');
@@ -426,34 +492,34 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   // Each face has actual trim and depth, so the street remains composed when orbiting.
   for(const [rotation,length,offset] of [[0,w,front],[Math.PI,w,front],[Math.PI/2,d,w/2],[-Math.PI/2,d,w/2]]){
     kit.turn(rotation);
-    const exterior=angle!==0 && rotation!==0;
     if(perimeter&&rotation===Math.PI)continue;
     const facade=kit, face=kit.box;
     const isFront=rotation===0;
-    const n=Math.max(1,Math.floor((length-.35)/2.65));
-    const spacing=length/(n+1);
+    const positions=isFront&&w>9?[-length*.26,length*.26]:[0];
+    const spacing=length/(positions.length+1);
     for(let row=0;row<floors;row++){
       const cy=row===0?1.79:1.79+row*2.39+.14;
-      if(row>0 && (row===floors-1 || landmark || seed%4===0)) {
+      if(row>0&&row===floors-1&&(landmark||seed%4===0)){
         face(stone,0,cy-1.25,offset+.052,length+.16,.13,.185);
         face(cream,0,cy-1.18,offset+.112,length+.19,.05,.14);
       }
-      for(let col=1;col<=n;col++){
-        const wx=spacing*col-length/2;
-        if(isFront && row===0 && Math.abs(wx)<Math.max(1.48,length*.18))continue;
-        if(isFront && Math.abs(wx)<1 && row===floors-1 && ['Storybook Library','Abby’s Toy Theatre','Rainbow Station'].includes(label))continue;
-        if(cafe && isFront && row<2 && Math.abs(wx+w*.31)<1.83)continue;
-        if(exterior && col%2===0)continue;
-        const v=exterior?6:seed+row+col;
-        const ww=Math.min(spacing*.56,1.24);
-        window(facade,next,wx,cy,offset,ww,1.38,shutter,v);
-        if(row===1 && !exterior && (landmark && isFront || v%7===0))
-          balcony(facade,next,wx,cy-.78,offset,Math.min(2.23,spacing*.88));
+      if(isFront&&row===0&&look)continue;
+      if(!isFront&&(row===0||row%2===0&&row!==floors-1))continue;
+      for(const [col,wx] of positions.entries()){
+        if(isFront&&row===0&&Math.abs(wx)<1.6)continue;
+        if(isFront&&Math.abs(wx)<1&&row===floors-1&&['Storybook Library','Abby’s Toy Theatre','Rainbow Station'].includes(label))continue;
+        if(cafe&&isFront&&row<2&&Math.abs(wx+w*.31)<1.83)continue;
+        const v=seed+row+col;
+        if(isFront&&positions.length===2&&row>=2&&v%3===0)continue;
+        const ww=Math.min(spacing*.68,isFront?1.46:1.29);
+        window(facade,next,wx,cy,offset,ww,isFront?1.40:1.21,shutter,v);
+        if(row===1&&isFront&&landmark&&col===positions.length-1)
+          balcony(facade,next,wx,cy-.78,offset,Math.min(2.21,spacing*.88));
       }
     }
     for(const side of [-1,1]){
       for(let y=.79,i=0;y<h-.36;y+=.4,i++){
-        if(!landmark&&seed%3===0&&y>2.68&&y<h-1.4)continue;
+        if(!landmark&&y>1.60&&y<h-.95)continue;
         const qw=i%2?.34:.49;
         face(i%3?stone:0xbba68e,side*(length/2-qw*.47),y,offset+.045,qw,.31,.119);
       }
@@ -465,8 +531,9 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   }
   kit.turn(0);
   doorway(kit,next,w,front,shutter,shop,seed);
+  if(look)shopFront(group,kit,w,front,look,seed);
   if(cafe)cafeCorner(group,kit,next,w,front,shutter);
-  if(label)nameplate(label,group,0,shop?3.98:3.28,front+.25,Math.min(w*.78,7));
+  if(label)nameplate(label,group,0,shop?3.25:3.28,front+(shop?.53:.26),Math.min(w*(shop?.56:.78),7));
   if(landmark) {
     const corner=w*.39;
     box(0x927862,corner,h*.48,front+.09,.10,h*.88,.095);
@@ -767,6 +834,23 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       box(iron,-4,.36,z+side*4.31,7.1,.061,.093);
     }
   }
+  for(const [i,lane] of lanes.entries()){
+    const style=streets[(lanes.length-1-i)%streets.length];
+    for(const x of [-44,-30,-16,16,30,44]){
+      const z=townRoadZ(lane,x)+3.97;
+      for(let j=0;j<5;j++){
+        const size=j===2?.34:.19;
+        box(j%2?style.light:style.color,x+(j-2)*.43,.090,z,size,.017,size,0,Math.PI/4);
+      }
+    }
+    for(const side of [i%2===0?-1:1]){
+      const x=side<0?-49.2:49.2,z=townRoadZ(lane,x)+4.38;
+      if(places.some(p=>Math.abs(p.x-x)<p.width/2+.55&&Math.abs(p.z-z)<p.depth/2+.42))continue;
+      box(0x555c5a,x,1.01,z,.085,2.02,.095);
+      box(style.color,x,1.96,z,.14,.24,.14);
+      nameplate(style.name,root,x,townGrade(x,z)+1.96,z+.084,2.45);
+    }
+  }
   const streetside=(x,z,w,d) => {
     const area=[x-w/2-.12,x+w/2+.12,z-d/2-.12,z+d/2+.12];
     if(area[0]<=bounds.left||area[1]>=bounds.right||area[2]<=bounds.top||area[3]>=bounds.bottom)return false;
@@ -783,7 +867,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       world.blocks.push([x-w/2-.13,x+w/2+.13,z-d/2-.13,z+d/2+.16]);
       pavedSurface(root,'terrace',x,.105,z-1.04,w+1.25,d+2.5);
       buildStreetHouse(root,{x,z,width:w,depth:d,floors:[2,1,3,2,4,2,1][(i+j)%7],color:walls[(i+j+2)%walls.length],
-        angle:Math.PI,seed:i*31+j*7+11,shop:j%3===1,landmark:(i+j)%5===0});
+        angle:Math.PI,seed:i*31+j*7+11,shop:j%3===1,landmark:(i+j)%5===0,street:streets[(lanes.length-1-i)%streets.length]});
     }
   }
   for(const [i,z] of mids.entries()){
@@ -795,6 +879,18 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       round(0xb27555,x+2.6,.28,z+.12,.34,.54,.35);
       planter(kit,random(i+12),x+2.6,.58,z,.52,flowers);
       world.blocks.push([x-1.90,x-.09,z-.55,z+.54],[x+.42,x+2.98,z-.49,z+.49]);
+    }
+  }
+  for(const [i,lane] of lanes.entries()){
+    const style=streets[(lanes.length-1-i)%streets.length];
+    const variants=['harbour','ribbon','puzzle','festival','station','books','kites'];
+    const variant=variants[(lanes.length-1-i)%variants.length];
+    for(const x of [-22,34,-38,22]){
+      const z=lane+6.54;
+      if(!streetside(x,z,1.52,.94))continue;
+      curbDetail(kit,x,z,style,variant);
+      world.blocks.push([x-.79,x+.79,z-.53,z+.53]);
+      break;
     }
   }
   for (const [i,z] of lanes.entries()) {
@@ -872,6 +968,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   // The outer terraces are outside the playable footprint and close the side vistas.
   for(const side of [-1,1]){
     for(let z=bounds.top+4,i=0;z<bounds.bottom;z+=13.2,i++){
+      if(i%8===6)continue;
       buildStreetHouse(root,{x:side*(widths/2+6.2),z,width:11.5,depth:8.8,
         floors:[2,3,1,4,2,3][(i+side+6)%6],angle:-side*Math.PI/2,seed:i*3+4+side,shop:i%3===0,perimeter:true});
     }
@@ -892,6 +989,37 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   kit.finish();
   hills(root,bounds);
   summerSky(root,bounds);
+}
+
+function curbDetail(kit,x,z,style,variant) {
+  const {box,round,oval}=kit;
+  box(0xad987d,x,.11,z,1.49,.18,.89);
+  if(variant==='harbour'){
+    box(style.color,x,.57,z,1.34,.78,.77);
+    for(const side of [-1,1]){
+      round(style.light,x+side*.43,.90,z,.18,.16,.18);
+      box(style.light,x+side*.43,.54,z+.4,.11,.45,.035);
+    }
+  }else if(variant==='station'){
+    for(let i=0;i<3;i++){
+      const y=.34+i*.27,w=1.33-i*.24;
+      box(i%2?style.color:style.light,x,y,z,w,.26,.61-i*.1);
+      box(cream,x,y-.06,z+.32-i*.05,w*.95,.026,.026);
+      box(iron,x,y+.049,z+.33-i*.05,.17,.07,.055);
+    }
+  }else if(variant==='puzzle'||variant==='festival'||variant==='kites'){
+    for(let i=0;i<3;i++){
+      const px=x+(i-1)*.43;
+      round(style.color,px,.45,z,.14,.64,.14);
+      if(variant==='puzzle')box(style.light,px,.90,z,.29,.25,.29,0,0,i%2?.34:-.29);
+      else oval(i%2?style.light:style.color,px,1.01,z,.2,.25,.18);
+    }
+  }else{
+    box(style.color,x,.75,z,1.25,1.15,.69);
+    box(style.light,x,1.33,z,1.38,.17,.80);
+    box(0x5c6660,x,1.06,z+.36,.53,.10,.046);
+    for(let i=0;i<3;i++)box(i%2?cream:style.light,x+(i-1)*.26,.66,z+.36,.12,.28,.047,0,0,(i-1)*.15);
+  }
 }
 
 function hangFlags(parent,left,right,z,seed) {
