@@ -1,7 +1,11 @@
 // Authored connected floor plans, not four identical stage pads.
 import {WEATHER,WEATHER_HOSTS} from '../weather.js?v=145';
 
+import {KITE_KING, KITE_HOSTS} from '../kite-and-king.js?v=148';
+
 export const EPISODE_PLANS={
+ [KITE_KING.id]:{size:[46,48],centre:-10,stations:[[-10,-5],[-10,-20],[10,-20],[10,-5]],
+  approaches:[[-10,-1.2],[-10,-16.9],[10,-17.3],[10,-1.8]],hosts:KITE_HOSTS.map(host=>host.name)},
  [WEATHER.id]:{size:[48,43],centre:-11,stations:[[-12.2,-3.4],[-12.2,-16],[10.6,-24.2],[12.2,-4.8]],
   approaches:[[-12.2,.65],[-12.2,-11.85],[10.6,-19.85],[12.2,-.8]],hosts:WEATHER_HOSTS.map(host=>host.name)},
  'mac-e5ffd6e65424dd64':{inside:true,size:[62,58],centre:-16,stations:[[-14,-8],[14,-8],[-14,-32],[14,-32]],rooms:['Mystery gallery A','Mystery gallery B','Mystery gallery C','Mystery gallery D'],hosts:['Museum guide','Exhibit guide','Exhibit guide','Exhibit guide'],jobs:['read','read','read','read']},

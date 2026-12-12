@@ -14,3 +14,12 @@ export function storyJourneyOptions(venues, plan, completedCount) {
   const choices = unreserved.length ? unreserved : venues;
   return {choices, planned: choices.find(venue => venue.id === plan[completedCount])};
 }
+
+export function resolveStoryJourney(venues, plan, state) {
+  const {choices, planned} = storyJourneyOptions(venues, plan, state.completed.length);
+  const preset = planned?.id ?? null;
+  const previousPreset = state.journeyPreset ?? null;
+  const saved = choices.find(venue => venue.id === state.journeyDestination &&
+    (preset ? venue.id === preset : previousPreset === null));
+  return {choices, planned, preset, saved};
+}

@@ -194,7 +194,7 @@ assert(Math.abs(Math.sin(pointerAngle))<1e-6&&Math.cos(pointerAngle)>.99);
 assert(!wheel.tick(1,false));
 wheel.prepare(options,[]);
 assert(wheel.spin(()=>.3));assert.ok(wheel.tick(.01,true));
-const {normalizeStoryPlan,storyJourneyOptions}=await import('./dist/story-settings.js');
+const {normalizeStoryPlan,storyJourneyOptions,resolveStoryJourney}=await import('./dist/story-settings.js');
 assert.deepEqual(normalizeStoryPlan(['cat','cat'],{cat:{}}),['cat',null]);
 assert.deepEqual(normalizeStoryPlan(['retired','letters'],{letters:{}}),[null,'letters']);
 wheel.prepare(options,[],options[10].id);
@@ -206,10 +206,11 @@ const fixedAngle=wheel.face.rotation.z+wheel.sectors.children[wheel.winner].rota
 assert(Math.abs(Math.sin(fixedAngle))<1e-6&&Math.cos(fixedAngle)>.99);
 
 const context=vm.createContext({
- data:{},LESSONS:{cat:{},letters:{}},normalizeStoryPlan,storyJourneyOptions,
+ data:{},LESSONS:{cat:{},letters:{}},normalizeStoryPlan,resolveStoryJourney,
  dailyLife:{healthy:true,state:{stage:'home',completed:[]},leaveHome(){this.state.stage='journey';return true;}},
  schoolRiding:false,HOME:{x:0,doorZ:0},showTownView(){events.push('outside');},
  townWorld:{showRoute(points){assert.equal(points.length,0);}},beacon:{visible:true},
+ schoolMission:null,townFocus:null,townNear:null,
  schoolWorld:{attachTown(){}},saveSchoolDay(){},schoolMissionChoices:()=>[first,second],
  randomPick:choices=>choices.at(-1),schoolChooseMission:venue=>events.push(venue.id),
  schoolWheel:null,schoolSpinWheel:(choices,preset)=>events.push(preset||'physical wheel'),
@@ -228,17 +229,50 @@ context.parkChoice=()=>true;
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['Sunday park'],'Sunday departure bypasses the wheel and goes to the park');
 events.length=0;
-context.parkChoice=()=>false;
 context.data.storyPlan=['letters','cat'];
 delete context.dailyLife.state.journeyPreset;
 vm.runInContext('schoolDepart()',context);
-assert.deepEqual(events,['outside','letters'],'preset first activity still requires the physical wheel');
+assert.deepEqual(events,['outside','letters'],'explicit plan takes priority over a park day and still uses the wheel');
+events.length=0;
+context.dailyLife.state.journeyDestination='letters';
+context.schoolMission=second;
+context.data.storyPlan=['cat','letters'];
+vm.runInContext('applySchoolJourney()',context);
+assert.deepEqual(events,['cat'],'changed first pick starts a fresh spin');
+assert.equal(context.dailyLife.state.journeyDestination,null);
+assert.equal(context.schoolMission,null);
+assert.equal(context.beacon.visible,false);
+events.length=0;
+context.data.storyPlan=['letters','cat'];
 events.length=0;
 context.dailyLife.state.completed=['letters'];
 delete context.dailyLife.state.journeyPreset;
 vm.runInContext('schoolDepart()',context);
 assert.deepEqual(events,['outside','cat'],'optional second journey goes straight to its planned activity');
 assert.deepEqual(storyJourneyOptions([first,second],[null,second.id],0).choices,[first],'reserve the second pick from a random first spin');
+assert.equal(resolveStoryJourney([first,second],[null,second.id],{completed:[],journeyDestination:second.id}).saved,undefined);
+assert.equal(resolveStoryJourney([first,second],[null,null],{completed:[],journeyDestination:first.id,journeyPreset:first.id}).saved,undefined,'switching to Surprise me cancels a preset result');
+assert.equal(resolveStoryJourney([first,second],[first.id,second.id],{completed:[],journeyDestination:first.id,journeyPreset:first.id}).saved,first);
+assert.equal(resolveStoryJourney([first],[second.id,first.id],{completed:[second.id],journeyDestination:second.id}).planned,first);
+const destinationGate=game.slice(game.indexOf('function canChooseStoryDestination('),game.indexOf('function schoolTravelAllowed('));
+const gate=vm.createContext({townView:'town',dailyLife:{state:{stage:'journey'}},schoolMission:first,schoolWheel:null,HOME:{id:'house'},toast(){}});
+vm.runInContext(destinationGate,gate);
+assert(vm.runInContext("canChooseStoryDestination({id:'cat'})",gate));
+assert(!vm.runInContext("canChooseStoryDestination({id:'letters'})",gate),'atlas or arrival cannot replace the wheel result');
+const mark=game.slice(game.indexOf('function markTownDestination('),game.indexOf('function markMainDoor('));
+const choose=game.slice(game.indexOf('function schoolChooseMission('),game.indexOf('function wheelTopic('));
+const pathChecks=[];
+Object.assign(gate,{
+ player:{position:new THREE.Vector3(0,0,0)},beacon:{position:new THREE.Vector3()},
+ townFocus:null,townFacilityMessage:'',townFacilityUntil:0,saveSchoolDay(){},schoolLifeUI(){},
+ townWorld:{findRoute(_start,place){pathChecks.push(place.id);return [[place.x,place.doorZ]];},showRoute(points){pathChecks.push(points);}}
+});
+vm.runInContext(mark+choose+"\nschoolChooseMission({id:'letters',x:4,doorZ:7},{narrate:false});markTownDestination({id:'cat'});",gate);
+assert.equal(gate.dailyLife.state.journeyDestination,'letters');
+assert.equal(gate.townFocus.id,'letters');
+assert.deepEqual(gate.beacon.position.toArray(),[4,0,7]);
+assert.deepEqual(pathChecks,['letters',[[4,7]]],'the wheel result is the only destination passed to the path finder');
+
 console.log('PASS: contact-safe story wheel with six unique choices, deterministic presets, random fallback and no second spin.');
 const enter=game.slice(game.indexOf('function travelToStory('),game.indexOf('function arriveAtTownStory('));
 const entered=[];
@@ -264,7 +298,7 @@ const parentFlow=vm.createContext({
  player:{},townView:'house',dailyLife:{state:parentState},HOME_SECONDS:120,PARENT_DEPARTURE:'Story time',
  insideHomeRoom:()=>false,speechActive:false,schoolWorld:{activity:null,family:{approachForDeparture:()=>({identity:{name:'Mama'}})}},
  schoolMove:null,npcTalk:null,quietRoutine:null,reducedTownMotion:{matches:false},saveSchoolDay(){},
- parkChoice:()=>false,PARK_LINES:{sunday:'Sunday at the park'},
+ shouldVisitFamilyPark:()=>false,PARK_LINES:{sunday:'Sunday at the park'},
  markMainDoor(){notices.push('door');},setStreetSpeech(name){notices.push(name);},speak(line){notices.push(line);}
 });
 vm.runInContext(departText+'\ntickHomeDeparture(.05)',parentFlow);
@@ -275,7 +309,7 @@ assert.deepEqual(notices,['door','Mama','Story time'],'the parent guides the pla
 
 notices.length=0;
 parentState.homeInvited=false;
-parentFlow.parkChoice=()=>true;
+parentFlow.shouldVisitFamilyPark=()=>true;
 vm.runInContext('tickHomeDeparture(.05);tickHomeDeparture(.05)',parentFlow);
 assert.deepEqual(notices,['door','Mama','Sunday at the park']);
 const stall=city.suite.groups.wash.getObjectByName('Toilet privacy curtain');

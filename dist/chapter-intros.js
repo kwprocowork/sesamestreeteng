@@ -2,7 +2,9 @@ import * as THREE from './assets/three.module.js';
 import {homeModel} from './home-models.js?v=123';
 import {StoryOpeningScene} from './story-opening-scene.js?v=127';
 import {WEATHER} from './weather.js?v=145';
+import {KITE_KING} from './kite-and-king.js?v=148';
 export const CHAPTER_INTROS={
+ [KITE_KING.id]:{title:KITE_KING.title,lines:[KITE_KING.intro],toy:'toy-blocks',kind:'kite-meadow'},
  [WEATHER.id]:{title:WEATHER.title,lines:[WEATHER.intro],toy:'toy-duck',kind:'weather'},
  ball:{title:'Discovery Playroom',lines:['A bouncy ball has rolled away!','Search the room together and tell your friend where it is.'],toy:'toy-blocks',kind:'ball'},
  letters:{title:'Letter Garden',lines:['Little letter surprises are waiting in the garden.','Find their letters, carry each surprise, and help our garden grow!'],toy:'toy-blocks',kind:'garden'},
@@ -39,7 +41,7 @@ export class ChapterIntro{
       this.root.add(this.ballGlow);
       this.ballMotes=Array.from({length:11},(_,i)=>this.kit.orb(i%3?0xffe6a7:0xc7ede1,
         0,.7,0,.036,.042,.036,this.root));
-    }else if(this.spec.kind!=='weather'){
+    }else if(!['weather','kite-meadow'].includes(this.spec.kind)){
       this.shot=new StoryOpeningScene(this.spec.kind,{
         actors:this.kit.cameos?.(this.spec.kind)||[],
         visual,

@@ -51,7 +51,7 @@ export class TaskCamera {
   // Use the front-facing side of the pair, so fridge shelves and labels stay readable.
   const side=new THREE.Vector3(-axis.z,0,axis.x);if(side.z<0)side.negate();
   if(Math.abs(side.z)<.4)side.z=.4;side.normalize();
-  if(task.frontView)side.set(1.25,0,1).normalize();
+  if(task.frontView)side.set(task.frontView===-1?-1.25:1.25,0,1).normalize();
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
   const horizontal=Math.abs(side.z)*size.x+Math.abs(side.x)*size.z;
   const depth=Math.abs(side.x)*size.x+Math.abs(side.z)*size.z;
