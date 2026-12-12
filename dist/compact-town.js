@@ -2,21 +2,22 @@ import {buildVideoGalleryFacade} from './gallery-building.js?v=149';
 import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=149';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=149';
+import {townGrade} from './hillside-streets.js?v=150';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=150';
 
 const venues = {
- house: [3, 0xe4ad6c, 0x506e54],
- ball: [3, 0x90ada5, 0x547467],
- letters: [2, 0xe5c077, 0x648258],
- phonics: [2, 0xb1b780, 0x4b705d],
- body: [2, 0xe0a678, 0x467577],
- cat: [3, 0xd98767, 0x4f6d55],
- wants: [3, 0xecca98, 0x5b7964],
- comparison: [4, 0xc97866, 0x53716c],
- cafe: [5, 0xd78555, 0x416951],
- library: [4, 0xe3ad70, 0x5c6d57],
- star: [3, 0xada77d, 0x62786f],
- train: [2, 0xd9986d, 0x42685a]
+ house: [3, 0xedb759, 0x538278],
+ ball: [3, 0x86c7be, 0x417e84],
+ letters: [2, 0xeccb70, 0x658f76],
+ phonics: [1, 0xaab9d7, 0x735c9c],
+ body: [2, 0xe8a88c, 0x4c8194],
+ cat: [2, 0xce9dc7, 0x7964a8],
+ wants: [3, 0xf0bf73, 0x6c8d93],
+ comparison: [4, 0xdf93b4, 0x795da0],
+ cafe: [5, 0xe79061, 0x65857c],
+ library: [4, 0x8abcca, 0x566999],
+ star: [3, 0xb2a8dc, 0x6f70a7],
+ train: [2, 0xe8a783, 0x4b7e93]
 };
 
 const openFacilities=new Set(['carousel','wheel','bubble']);
@@ -26,21 +27,27 @@ function buildVenue(p,g,world,index) {
  pavedSurface(g,'terrace',p.x,.075,p.z,p.width+1,p.depth+.8);
  pavedSurface(g,'paving',p.x,.081,(front+p.lane)/2,p.id==='house'?5.1:3.7,p.lane-front);
  world.blocks.push([p.x-p.width/2-.08,p.x+p.width/2+.08,p.z-p.depth/2-.08,front+.08]);
+ const venue=new T.Group();
+ const elevation=townGrade(p.x,p.doorZ);
  if(p.id==='video-gallery'){
-   buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors:3,color:0x9fb5b1,
-     accent:0x566a64,label:p.name,shop:true,seed:73,landmark:true});
-   buildVideoGalleryFacade(p,g,world.cube,{marqueeOnly:true});
+   buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors:3,color:0x90c3c7,elevation,
+     accent:0x55778d,label:p.name,shop:true,seed:73,landmark:true});
+   venue.position.y=elevation;g.add(venue);
+   buildVideoGalleryFacade(p,venue,world.cube,{marqueeOnly:true});
    return;
  }
  if(openFacilities.has(p.id)){
-   buildTownFacility(p,g,world,world.cube);
+   venue.position.y=townGrade(p.x,p.z);g.add(venue);
+   buildTownFacility(p,venue,world,world.cube);
+   world.batchStreet(venue);
    return;
  }
- const [floors,color,accent]=venues[p.id]??[2+index%2,index%2?0xe3be90:0xcda26c,0x53736a];
- buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors,color,accent,label:p.name,
+ const [floors,color,accent]=venues[p.id]??[[2,3,1,3][index%4],
+   [0xdd91a0,0xe8b96f,0x92bab5,0xb7abd1][index%4],[0x577b72,0x56758d,0x6e65a0][index%3]];
+ buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors,color,accent,label:p.name,elevation,
    shop:Boolean(p.action)||['wants','comparison'].includes(p.id),seed:21+index*13,
    landmark:['house','cafe','comparison','library'].includes(p.id)});
- if(p.action)buildTownFacility(p,g,world,world.cube,{withFacade:false});
+ if(p.action){venue.position.y=elevation;g.add(venue);buildTownFacility(p,venue,world,world.cube,{withFacade:false});}
 }
 
 export function buildCompactTown(world,places,g,{spine,loop}){
@@ -59,11 +66,12 @@ export function buildCompactTown(world,places,g,{spine,loop}){
  g.add(grove.root);
  const tree=(x,z,seed,scale)=>{
    LivingEnvironment.prototype.tree.call({},grove,x,z,scale,seed);
+   grove.root.children.at(-1).position.y=townGrade(x,z);
    world.blocks.push([x-.3,x+.3,z-.3,z+.3]);
  };
  for(let z=b.top+4,i=0;z<b.bottom-2;z+=8.5,i++){
    for(const x of [b.left+.72,b.right-.72]){
-     if(lanes.some(lane=>Math.abs(z-lane)<4.9))continue;
+     if(i%2!==0||lanes.some(lane=>Math.abs(z-lane)<4.9))continue;
      tree(x,z,i*3+2,i%3===1?1.18:.96);
    }
  }

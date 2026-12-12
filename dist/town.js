@@ -1,9 +1,10 @@
+import {townGrade} from './hillside-streets.js?v=150';
 import {roomWalk} from './home-rooms.js?v=141';
-import {buildCompactTown} from './compact-town.js?v=149';
+import {buildCompactTown} from './compact-town.js?v=150';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=104';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=150';
 import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './storage-furniture.js?v=129';
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
@@ -184,19 +185,32 @@ export class TownWorld {
   showRoute(points) {
     this.clearGroup(this.route);
     if(points.length<2)return;
-    for(let i=0;i<points.length-1;i++) {
-      const [x,z]=points[i], [nx,nz]=points[i+1];
-      const length=Math.hypot(nx-x,nz-z);
-      for(let d=.5;d<length;d+=.8) {
-        const bead=this.cyl(0xffc547,x+(nx-x)*d/length,.075,z+(nz-z)*d/length,.13,.036,this.route);
-        bead.castShadow=false;
-      }
+    const length=points.slice(1).reduce((n,[x,z],i)=>n+Math.hypot(x-points[i][0],z-points[i][1]),0);
+    if(!length)return;
+    for(let distance=.5;distance<length;distance+=.8){
+      const [x,z]=routePoint(points,distance/length);
+      this.cyl(0xffc547,x,townGrade(x,z)+.17,z,.13,.036,this.route).castShadow=false;
     }
-    // Flat arrowheads give an unambiguous ground direction at every turn.
-    const shape=new THREE.Shape();shape.moveTo(0,-.8);shape.lineTo(.55,-.12);shape.lineTo(.22,-.12);shape.lineTo(.22,.7);shape.lineTo(-.22,.7);shape.lineTo(-.22,-.12);shape.lineTo(-.55,-.12);shape.closePath();
-    const geometry=new THREE.ShapeGeometry(shape),material=new THREE.MeshBasicMaterial({color:0xffdf24,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    for(let i=0;i<points.length-1;i++){const [x,z]=points[i],[nx,nz]=points[i+1],length=Math.hypot(nx-x,nz-z);for(let d=.8;d<length;d+=3){const arrow=new THREE.Mesh(geometry,material);arrow.position.set(x+(nx-x)*d/length,.13,z+(nz-z)*d/length);arrow.rotation.set(-Math.PI/2,0,Math.atan2(nx-x,nz-z));arrow.name='Yellow route direction';this.route.add(arrow);}}
+    const shape=new THREE.Shape();
+    shape.moveTo(0,-.55);shape.lineTo(.40,-.12);shape.lineTo(.16,-.12);shape.lineTo(.16,.48);
+    shape.lineTo(-.16,.48);shape.lineTo(-.16,-.12);shape.lineTo(-.40,-.12);shape.closePath();
+    const geometry=new THREE.ShapeGeometry(shape).rotateX(-Math.PI/2);
+    const material=new THREE.MeshBasicMaterial({color:0xffdf24,side:THREE.DoubleSide,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    for(let distance=.8;distance<length;distance+=3){
+      const [x,z,heading]=routePoint(points,distance/length);
+      const arrow=new THREE.Mesh(geometry,material);
+      arrow.position.set(x,townGrade(x,z)+.166,z);
+      const dx=Math.sin(heading)*.4,dz=Math.cos(heading)*.4;
+      const slope=townGrade(x+dx,z+dz)-townGrade(x-dx,z-dz);
+      arrow.rotation.set(-Math.atan2(slope,.8),heading,0,'YXZ');
+      arrow.name='Yellow route direction';
+      this.route.add(arrow);
+    }
     this.batchStreet(this.route);
+    const owner=this.route.children.find(item=>item.geometry===geometry);
+    if(owner)owner.userData.townOwned=true;
+    else{geometry.dispose();material.dispose();}
   }
   drawWindowView(renderer, time, reduced) {
     const slot=this.camp.window;
@@ -258,6 +272,7 @@ export class TownWorld {
     this.scene.fog.far=view==='house'?77:276;
   }
   hide() {this.setHomeArea('hall');this.house.visible=false;this.street.visible=false;}
+  heightAt(x,z) {return townGrade(x,z);}
   canWalk(x,z,view) {
     if(view==='house'&&this.homeArea&&this.homeArea!=='hall')return roomWalk(this.homeArea,x,z,this.homeArea==='storage'?this.storageObstacles:undefined);
     if(view==='house')return canWalkInHouse(x,z,this.houseObstacles);

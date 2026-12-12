@@ -58,6 +58,8 @@ export class StoryWheel{
     this.root.visible=false;
   }
   mount(){
+    this.root.position.y=this.town.heightAt?.(WHEEL_STOP[0],WHEEL_STOP[1])??0;
+    this.approach.y=this.town.heightAt?.(WHEEL_APPROACH[0],WHEEL_APPROACH[1])??0;
     if(this.root.parent!==this.town.street)this.town.street.add(this.root);
     this.town.addStreetBlock(WHEEL_FOOTPRINT);
   }

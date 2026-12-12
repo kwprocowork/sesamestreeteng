@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import {townGrade} from './dist/hillside-streets.js';
+import {HOME} from './dist/town.js';
 import {bindSceneGestures} from './dist/scene-gestures.js';
 import {SchoolTHREE as T} from './dist/schoolbus/core.js';
 import {clampHouseCamera,HOUSE_CAMERA_ZOOM,ROOM} from './dist/town-house.js';
@@ -18,9 +20,9 @@ for(const yaw of [-1.2,-.6,0,.6,1.2])for(const pitch of[-.3,0,.3])for(const zoom
 const bounds=new T.Box3(new T.Vector3(-40,0,-40),new T.Vector3(40,9,40));
 for(const yaw of [-1.2,-.6,0,.6,1.2]){const look=new T.Vector3(0,1.4,0),pos=look.clone().add(new T.Vector3(Math.sin(yaw)*12,9,Math.cos(yaw)*12));constrainActivityGoal(camera,pos,look,bounds,{position:new T.Vector3()});assert(Math.abs(Math.atan2(pos.x-look.x,pos.z-look.z)-yaw)<.01,'safe manual heading retained');}
 Object.assign(ctx,{townView:'town',townPanorama:false,townCameraHeading:{heading:0},
-  townWorld:{bounds:{left:-40,right:40,top:-40,bottom:40},cameraBounds:bounds},constrainActivityGoal});
+  townWorld:{bounds:{left:-40,right:40,top:-40,bottom:40},cameraBounds:bounds,heightAt:townGrade},HOME,constrainActivityGoal});
 ctx.player.userData={};
-ctx.player.position.set(0,0,0);
+ctx.player.position.set(0,townGrade(0,0),0);
 for(const aspect of [.74,1.78]){
   camera.aspect=aspect;camera.updateProjectionMatrix();
   for(const heading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
@@ -30,12 +32,17 @@ for(const aspect of [.74,1.78]){
     camera.updateMatrixWorld(true);
     const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
     const back=-camera.position.dot(forward);
-    assert(back>6.5&&Math.abs(camera.position.y-3.1)<1e-6,'lower eye level with a wider follow distance');
+    assert(back>6.5&&Math.abs(camera.position.y-3.1-townGrade(0,0))<1e-6,'lower eye level with a wider follow distance');
     assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.90,'street view follows the character heading');
     for(const y of [0,2.75]){
-      const onScreen=new T.Vector3(0,y,0).project(camera);
+      const onScreen=new T.Vector3(0,y+ctx.player.position.y,0).project(camera);
       assert(Math.abs(onScreen.x)<.02&&Math.abs(onScreen.y)<.94,JSON.stringify({aspect,heading,y,onScreen,camera:camera.position.toArray(),look:ctx.lookCurrent.toArray()}));
     }
   }
 }
+ctx.player.position.set(29,townGrade(29,14),14);
+ctx.townCameraHeading.heading=Math.PI/2;
+Object.assign(orbit,{yaw:.2,pitch:-.60,zoom:1.25,manual:true});
+vm.runInContext("aimTownCamera('town',false,1)",ctx);
+assert(camera.position.y>=townGrade(camera.position.x,camera.position.z)+.799,'hillside orbit stays above the road');
 console.log('PASS: actual touch handlers orbit in seven gameplay phases, pinch/centroid/remaining finger, no drag taps; original house angle and 45 enclosed poses; requested outdoor headings retained.');

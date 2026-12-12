@@ -1,10 +1,11 @@
 import * as T from './assets/three.module.js';
+import {townGrade,townRoadX,townRoadZ} from './hillside-streets.js?v=150';
 
 const stone = 0xbeaf9c;
 const iron = 0x3c4140;
 const cream = 0xe1caaa;
-const walls = [0xd9845f, 0xe8b670, 0xe9c49d, 0xaeae75, 0xc97862, 0xc1c7b2];
-const shutters = [0x456754, 0x376665, 0x537451, 0x785e4c, 0x6d8790];
+const walls = [0xdd806b, 0xf1b86a, 0xc8a5ca, 0x8cb9b2, 0xe7a285, 0x9cb1ce, 0xe8bf72];
+const shutters = [0x4f766b, 0x4d7484, 0x5c805f, 0x9e615e, 0x697da5];
 const plants = [0x496933, 0x6a8b3d, 0x879d47, 0x537237];
 const flowers = [0xc47ab8, 0xe08e79, 0xf1be54, 0xe3a4ca, 0xffebc8];
 const boxGeometry = new T.BoxGeometry(1, 1, 1);
@@ -66,6 +67,20 @@ function material(color, kind) {
       options.bumpMap = options.map;
       options.bumpScale = .057;
     }
+    if (kind === 'foundation') {
+      options.map=canvasMap('russet stone footing',256,(ctx,size)=>{
+        const next=random(729),w=size/8,h=size/3;
+        ctx.fillStyle='#a28b77';ctx.fillRect(0,0,size,size);
+        for(let row=0;row<3;row++)for(let col=-1;col<8;col++){
+          const x=(col+(row%2)*.5)*w,y=row*h;
+          ctx.fillStyle=['#d7c5ad','#c4ad94','#d4baa0','#cbb29a'][Math.floor(next()*4)];
+          ctx.fillRect(x+1.1,y+2.1,w-2,h-3.4);
+          ctx.fillStyle='#eddfc560';ctx.fillRect(x+1.1,y+2.1,w-2,1.2);
+        }
+      });
+      options.bumpMap=options.map;
+      options.bumpScale=.021;
+    }
     if (kind === 'glass') {
       options.roughness = .36;
       options.emissive = 0x3c5556;
@@ -92,24 +107,25 @@ function mesh(group, geometry, color, x, y, z, w, h, d, kind = '') {
   return object;
 }
 
-function details(group) {
+function details(group, grade = null) {
   const batches = new Map();
   const dummy = new T.Object3D();
   let angle=0;
+  const baseRotation = new T.Matrix4();
   function add(geometry, color, x,y,z,w,h,d, rx=0,ry=0,rz=0,kind='') {
     const mat = material(0xffffff,kind), key = geometry.id + ':' + mat.id;
     if (!batches.has(key)) batches.set(key,{geometry,mat,transforms:[],colors:[]});
-    dummy.position.set(x,y,z);
+    dummy.position.set(x,y+(grade?.(x,z)??0),z);
     dummy.scale.set(w,h,d);
     dummy.rotation.set(rx,ry,rz);
     dummy.updateMatrix();
-    if(angle) dummy.matrix.premultiply(new T.Matrix4().makeRotationY(angle));
+    if(angle) dummy.matrix.premultiply(baseRotation);
     const batch=batches.get(key);
     batch.transforms.push(dummy.matrix.clone());
     batch.colors.push(new T.Color(color));
   }
   return {
-    turn: radians => { angle=radians; },
+    turn: radians => { angle=radians;baseRotation.makeRotationY(radians); },
     box: (...args) => add(boxGeometry,...args),
     oval: (...args) => add(leaf,...args),
     round: (...args) => add(cylinder,...args),
@@ -215,14 +231,14 @@ function roof(group, kit, next, w, h, d, style) {
   const tones=[0x9f503d,0xb6674e,0xbc6e52,0xa95744,0xc57958];
   box(stone,0,h+.01,0,w+.37,.215,d+.31);
   box(0x805c46,0,h+.20,0,width,.19,d+.55);
+  const positions=[],uv=[];
+  const push=(point,u,v)=>{positions.push(...point);uv.push(u,v);};
+  const ridge=h+.355+rise,eave=h+.355;
   for(const sign of [-1,1]){
-    const plane=new T.Mesh(new T.PlaneGeometry(width,length),roofSurface(width,length));
-    plane.position.set(0,h+.355+rise*.5,sign*run*.5);
-    plane.rotation.x=-Math.PI/2+sign*pitch;
-    plane.castShadow=plane.receiveShadow=true;
-    plane.userData.privateGeometry=true;
-    plane.userData.townSharedMaterial=true;
-    group.add(plane);
+    const a=[-width/2,ridge,0], b=[width/2,ridge,0];
+    const c=[-width/2,eave,sign*run], e=[width/2,eave,sign*run];
+    push(a,0,1);push(b,1,1);push(c,0,0);
+    push(b,1,1);push(e,1,0);push(c,0,0);
     const cols=Math.ceil(width/.43), rows=Math.ceil(length/.45);
     for(let col=0;col<cols;col++)for(const row of [0,rows-1]){
       const offset=(row+.45)*run/rows;
@@ -230,8 +246,22 @@ function roof(group, kit, next, w, h, d, style) {
       roofTile(shade,(col+.5)*width/cols-width/2,h+.37+Math.tan(pitch)*(run-offset),
         sign*offset,.14,.55,.14,Math.PI/2+sign*pitch,0,(sign<0?Math.PI:0),'roof');
     }
-    for(let x=-w/2+.19;x<w/2;x+=.67) box(0x93755a,x,h-.13,sign*(d/2+.12),.13,.26,.32);
+    for(let x=-w/2+.19;x<w/2;x+=.67)box(0x93755a,x,h-.13,sign*(d/2+.12),.13,.26,.32);
   }
+  for(const side of [-1,1]){
+    const x=side*(w/2-.01);
+    push([x,eave-.16,-run],.44,.41);
+    push([x,ridge-.02,0],.44,.41);
+    push([x,eave-.16,run],.44,.41);
+  }
+  const shell=new T.BufferGeometry();
+  shell.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  shell.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  shell.computeVertexNormals();
+  const roofMesh=new T.Mesh(shell,roofSurface(width,length));
+  roofMesh.castShadow=roofMesh.receiveShadow=true;
+  roofMesh.userData.privateGeometry=roofMesh.userData.townSharedMaterial=true;
+  group.add(roofMesh);
   for(let x=-width/2+.16;x<width/2;x+=.43)
     round(0xb96d50,x,h+rise+.31,0,.17,.47,.17,0,0,Math.PI/2);
   const chimney=w*(style%2?-.29:.28);
@@ -336,10 +366,44 @@ function cafeCorner(group,kit,next,w,front,shutter) {
   round(0xb87853,x-1.2,.27,z+1.10,.23,.46,.22);
 }
 
-export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,landmark=false,perimeter=false}) {
+function roofBadge(kit,label,x,y,z) {
+  const {box,round,oval}=kit;
+  if(label==='Storybook Library'){
+    // An open book set into the pediment, above the regular destination sign.
+    box(0x50758a,x,y,z,1.75,1.50,.29);
+    for(const side of [-1,1]){
+      box(0xeaa659,x+side*.46,y,z+.16,.88,.90,.09,0,0,side*.18);
+      box(0xf4ddb3,x+side*.45,y+.06,z+.215,.78,.74,.075,0,0,side*.18);
+      for(let row=0;row<3;row++)box(0xb18e76,x+side*.45,y+(row-1)*.14,z+.26,.52,.024,.021,0,0,side*.18);
+    }
+    return;
+  }
+  if(label==='Abby’s Toy Theatre'){
+    round(0x694f84,x,y,z,.8,.19,.8,Math.PI/2);
+    round(0xe2a95a,x,y,z+.13,.66,.12,.66,Math.PI/2);
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5,px=x+Math.sin(a)*.41,py=y+Math.cos(a)*.41;
+      box(0xf9e5a9,px,py,z+.21,.18,.65,.11,0,0,-a);
+    }
+    return;
+  }
+  if(label==='Rainbow Station'){
+    round(0x5b657b,x,y,z,.67,.20,.67,Math.PI/2);
+    round(0xf2dcc0,x,y,z+.15,.54,.035,.54,Math.PI/2);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      oval(0x775f64,x+Math.sin(a)*.43,y+Math.cos(a)*.43,z+.187,.026,.026,.018);
+    }
+    box(0x775f64,x+.08,y+.16,z+.215,.048,.40,.035,0,0,-.48);
+    box(0x775f64,x-.13,y+.03,z+.215,.048,.31,.035,0,0,1.27);
+  }
+}
+
+export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,landmark=false,perimeter=false,elevation=null}) {
   const group=new T.Group();
   group.name=label ? label+' street frontage' : 'Terracotta terrace house';
-  group.position.set(x,0,z);
+  const y=elevation??townGrade(x+Math.sin(angle)*d/2,z+Math.cos(angle)*d/2);
+  group.position.set(x,y,z);
   group.rotation.y=angle;
   parent.add(group);
   const next=random(seed), kit=details(group), {box}=kit;
@@ -350,8 +414,15 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
     mesh(group,boxGeometry,0xd7a057,0,2.48,0,w,4.96,d,'stucco');
     mesh(group,boxGeometry,0xcc7458,0,(h+4.96)/2,0,w,h-4.96,d,'stucco');
   }else mesh(group,boxGeometry,palette,0,h/2,0,w,h,d,'stucco');
-  mesh(group,boxGeometry,stone,0,.35,0,w+.12,.69,d+.12);
+  let low=y;
+  for(const lx of [-w/2,w/2])for(const lz of [-d/2,d/2]){
+    low=Math.min(low,townGrade(x+lx*Math.cos(angle)+lz*Math.sin(angle),z-lx*Math.sin(angle)+lz*Math.cos(angle)));
+  }
+  const skirt=.42+y-low;
+  mesh(group,boxGeometry,0xe0ccae,0,.24-skirt/2,0,w+.12,skirt+.18,d+.12,'foundation');
+  mesh(group,boxGeometry,stone,0,.34,0,w+.12,.28,d+.12);
   roof(group,kit,next,w,h,d,seed);
+  roofBadge(kit,label,0,h-.87,front+.36);
   // Each face has actual trim and depth, so the street remains composed when orbiting.
   for(const [rotation,length,offset] of [[0,w,front],[Math.PI,w,front],[Math.PI/2,d,w/2],[-Math.PI/2,d,w/2]]){
     kit.turn(rotation);
@@ -370,6 +441,7 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
       for(let col=1;col<=n;col++){
         const wx=spacing*col-length/2;
         if(isFront && row===0 && Math.abs(wx)<Math.max(1.48,length*.18))continue;
+        if(isFront && Math.abs(wx)<1 && row===floors-1 && ['Storybook Library','Abby’s Toy Theatre','Rainbow Station'].includes(label))continue;
         if(cafe && isFront && row<2 && Math.abs(wx+w*.31)<1.83)continue;
         if(exterior && col%2===0)continue;
         const v=exterior?6:seed+row+col;
@@ -436,7 +508,7 @@ function pavedMap(kind) {
   });
 }
 
-export function pavedSurface(parent, kind, x,y,z,w,d) {
+export function pavedSurface(parent, kind, x,y,z,w,d,{bendX=null,bendZ=null}={}) {
   const key=[kind,w,d].join(':');
   if(!groundMaps.has(key)){
     const base=pavedMap(kind), map=base?.clone()??null;
@@ -450,8 +522,17 @@ export function pavedSurface(parent, kind, x,y,z,w,d) {
       map, bumpMap:map, bumpScale:kind==='cobble'?.026:.012,roughness:.97
     }));
   }
-  const p=new T.Mesh(new T.PlaneGeometry(w,d),groundMaps.get(key));
-  p.rotation.x=-Math.PI/2;
+  const spacing=kind==='cobble'?1.0:1.45;
+  const geometry=new T.PlaneGeometry(w,d,Math.ceil(w/spacing),Math.ceil(d/spacing));
+  geometry.rotateX(-Math.PI/2);
+  const attr=geometry.attributes.position;
+  for(let i=0;i<attr.count;i++){
+    const ax=attr.getX(i)+x,az=attr.getZ(i)+z;
+    const px=ax+(bendX?bendX(az)-x:0),pz=az+(bendZ?bendZ(ax)-z:0);
+    attr.setXYZ(i,px-x,townGrade(px,pz),pz-z);
+  }
+  geometry.computeVertexNormals();
+  const p=new T.Mesh(geometry,groundMaps.get(key));
   p.position.set(x,y,z);
   p.name=kind==='cobble'?'Coursed cobblestone carriageway':'Jointed stone pavement';
   p.receiveShadow=true;
@@ -503,6 +584,7 @@ function stoneArch(parent,kit,x,z) {
   for(const side of [-1,1]){
     const px=x+side*(radius+.44);
     for(let i=0;i<9;i++)box(i%3===0?0xc1ac95:stone,px,(i+.5)*spring/9,z,.88,spring/9-.022,depth);
+    box(stone,px,-.20,z,1.03,1.04,depth+.13);
     box(cream,px,.15,z,1.03,.23,depth+.13);
     box(cream,px,spring-.043,z,1.03,.16,depth+.17);
   }
@@ -638,36 +720,44 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   const bounds=world.bounds;
   const lanes=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b);
   const root=new T.Group();root.name='Old town streets and squares';parent.add(root);
-  const kit=details(root), {box,round,oval}=kit;
-  const terra=details(root);
+  const kit=details(root,townGrade), {box,round,oval}=kit;
+  const terra=details(root,townGrade);
   const planterRandom=random(964);
   const mids=lanes.slice(1).map((z,i)=>(z+lanes[i])/2);
   const widths=bounds.right-bounds.left;
   const height=bounds.bottom-bounds.top;
   const center=(bounds.top+bounds.bottom)/2;
   for(const x of [spine,...loop]){
-    pavedSurface(root,'terrace',x,.041,center,10.6,height-1);
-    pavedSurface(root,'cobble',x,.108,center,6.4,height-1);
+    const bend=z=>townRoadX(x,z,lanes);
+    pavedSurface(root,'terrace',x,.041,center,10.6,height-1,{bendX:bend});
+    pavedSurface(root,'cobble',x,.108,center,6.4,height-1,{bendX:bend});
     for(const side of [-1,1])for(let z=bounds.top+1.4;z<bounds.bottom-1;z+=1.18){
       if(lanes.some(lane=>Math.abs(z-lane)<5.13))continue;
-      box(stone,x+side*3.27,.126,z,.21,.19,1.15);
+      const yaw=Math.atan2(bend(z+.52)-bend(z-.52),1.04);
+      box(stone,bend(z)+side*3.27,.126,z,.21,.19,1.15,0,yaw);
+
     }
   }
   for(const [i,z] of lanes.entries()){
-    pavedSurface(root,'paving',0,.067,z,widths-1,9.8);
-    pavedSurface(root,'cobble',0,.14,z,widths-1,6.4);
+    const bend=x=>townRoadZ(z,x);
+    pavedSurface(root,'paving',0,.067,z,widths-1,9.8,{bendZ:bend});
+    pavedSurface(root,'cobble',0,.14,z,widths-1,6.4,{bendZ:bend});
     pavedSurface(root,'cobble',-4,.179,z,7.5,6.35);
     for(let x=-49;x<=49;x+=15.5){
       if(Math.abs(x+4)<6||Math.abs(x-spine)<5)continue;
-      for(let mark=0;mark<5;mark++)box(0xe1d0b5,x+(mark-2)*.31,.144,z,.14,.009,1.42);
+      for(let mark=0;mark<5;mark++)box(0xe1d0b5,x+(mark-2)*.31,.151,bend(x),.14,.009,1.42);
     }
     for(const side of [-1,1]){
       for(let x=bounds.left+1.1;x<bounds.right-1;x+=1.18){
         if([spine,...loop].some(col=>Math.abs(x-col)<4.1))continue;
-        box(stone,x,.167,z+side*3.27,1.15,.19,.23);
+        const yaw=-Math.atan2(bend(x+.52)-bend(x-.52),1.04);
+        box(stone,x,.167,bend(x)+side*3.27,1.15,.19,.23,0,yaw);
       }
       for(let x=-49;x<51;x+=16){
-        if(Math.abs(x-spine)>5 && Math.abs(x+4)>6)streetLamp(kit,x+(i%2)*1.6,z+side*4.38);
+        if(Math.abs(x-spine)>5&&Math.abs(x+4)>6){
+          const sx=x+(i%2)*1.6;
+          streetLamp(kit,sx,bend(sx)+side*4.38);
+        }
       }
       for(let x=-7.4;x<-.45;x+=.84){
         box(0x69635a,x,.48,z+side*4.31,.11,.96,.14);
@@ -692,7 +782,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       if(!streetside(x,z,w,d))continue;
       world.blocks.push([x-w/2-.13,x+w/2+.13,z-d/2-.13,z+d/2+.16]);
       pavedSurface(root,'terrace',x,.105,z-1.04,w+1.25,d+2.5);
-      buildStreetHouse(root,{x,z,width:w,depth:d,floors:2+(i+j)%3,color:walls[(i+j+2)%walls.length],
+      buildStreetHouse(root,{x,z,width:w,depth:d,floors:[2,1,3,2,4,2,1][(i+j)%7],color:walls[(i+j+2)%walls.length],
         angle:Math.PI,seed:i*31+j*7+11,shop:j%3===1,landmark:(i+j)%5===0});
     }
   }
@@ -764,16 +854,26 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   }
   terra.finish();
   publicSquares(world,places,root,kit,lanes);
-  const gateway=lanes.at(-1)-8.65;
-  const gateX=spine;
-  stoneArch(root,kit,gateX,gateway);
+  for(const [i,z] of lanes.entries()){
+    if(i%2!==0)continue;
+    const x=townRoadX(spine,z-5.2,lanes);
+    hangFlags(root,x-4.75,x+4.75,z-5.2,i);
+  }
+  const gateway=lanes.at(-1)-2.95;
+  const gateX=townRoadX(spine,gateway,lanes);
+  const archRoot=new T.Group();
+  archRoot.position.set(gateX,townGrade(gateX,gateway),gateway);
+  root.add(archRoot);
+  const masonry=details(archRoot);
+  stoneArch(archRoot,masonry,0,0);
+  masonry.finish();
   world.blocks.push([gateX-4.34,gateX-3.4,gateway-.62,gateway+.62],[gateX+3.4,gateX+4.34,gateway-.62,gateway+.62]);
-  nameplate('Sesame Street Town',root,gateX,6.92,gateway+.82,5.08);
+  nameplate('Sesame Street Town',archRoot,0,6.92,.82,5.08);
   // The outer terraces are outside the playable footprint and close the side vistas.
   for(const side of [-1,1]){
     for(let z=bounds.top+4,i=0;z<bounds.bottom;z+=13.2,i++){
       buildStreetHouse(root,{x:side*(widths/2+6.2),z,width:11.5,depth:8.8,
-        floors:2+(i+side+4)%3,angle:-side*Math.PI/2,seed:i*3+4+side,shop:i%3===0,perimeter:true});
+        floors:[2,3,1,4,2,3][(i+side+6)%6],angle:-side*Math.PI/2,seed:i*3+4+side,shop:i%3===0,perimeter:true});
     }
   }
   // Short blocks across the ends of town close the walkable squares from a street-level camera.
@@ -784,7 +884,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       const z=edge+side*(d/2+2.8+(index%3)*1.35);
       if(places.some(p=>Math.abs(p.x-x)<(p.width+w)/2+.8
         && Math.abs(p.z-z)<(p.depth+d)/2+.8))continue;
-      const floors=index===4&&side===1?4:2+(index*3+side+4)%2;
+      const floors=index===4&&side===1?5:[2,4,1,3,2,3,1,3][(index+(side+1)*2)%8];
       buildStreetHouse(root,{x,z,width:w,depth:d,floors,angle:side>0?Math.PI:0,
         seed:28+index*11+(side+1)*9,shop:index%3===1,landmark:index===4,perimeter:true});
     }
@@ -792,6 +892,40 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   kit.finish();
   hills(root,bounds);
   summerSky(root,bounds);
+}
+
+function hangFlags(parent,left,right,z,seed) {
+  const arch=new T.Group();
+  arch.name='Colourful paper pennants over the street';
+  parent.add(arch);
+  const props=details(arch);
+  const {box}=props;
+  const base=Math.max(townGrade(left,z),townGrade(right,z));
+  for(const x of [left,right]){
+    const ground=townGrade(x,z);
+    box(0x68605d,x,(base+ground+6.1)/2,z,.13,base-ground+6.1,.13);
+    box(0xc9a16a,x,base+6.11,z,.19,.16,.19);
+  }
+  const point=t=>[T.MathUtils.lerp(left,right,t),base+6.05-Math.sin(Math.PI*t)*.71,z];
+  for(let i=0;i<14;i++)beam(box,0x6b5144,point(i/14),point((i+1)/14),.025);
+  const verts=[],colors=[],color=new T.Color();
+  const palette=[0xe3818f,0x6db1ba,0xf5bd57,0xac8bc4,0x7ab09a];
+  for(let i=0;i<13;i++){
+    const [x,y]=point((i+1)/14);
+    verts.push(x-.24,y,z,x+.24,y,z,x+.045,y-.52,z+.10);
+    color.setHex(palette[(i+seed)%palette.length]);
+    for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const cloth=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.94}));
+  cloth.name='Paper party flags';
+  cloth.castShadow=true;
+  cloth.userData.townOwned=true;
+  arch.add(cloth);
+  props.finish();
 }
 
 function stoneBasin(kit, x,z) {

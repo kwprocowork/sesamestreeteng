@@ -13,6 +13,9 @@ export class SchoolGraphics{
  }
  prepare(){}
  update(mode,player){const indoor=['house','wants','ball','cat','comparison'].includes(mode),night=mode==='night',town=mode==='town';for(const n of this.scene.children)if(n.isLight&&!this.sourceLights.includes(n))n.visible=false;
-  this.key.castShadow=indoor&&mode!=='house'&&!night;const p=player.position;this.hemi.intensity=(night?.23:indoor?.61:town?.49:.70)*Math.PI;this.key.intensity=(night?.3:indoor?.66:town?.36:.62)*Math.PI;this.key.position.copy(p).add(new THREE.Vector3(-20,30,26));this.key.target.position.copy(p);this.key.target.updateMatrixWorld();this.sun.visible=!indoor&&!night;this.sun.intensity=(town?1.08:.85)*Math.PI;this.sun.position.copy(p).add(new THREE.Vector3(town?-36:34,town?35:50,22));this.sun.target.position.copy(p).add(new THREE.Vector3(0,0,-8));this.sun.target.updateMatrixWorld();this.renderer.toneMappingExposure=night?.72:indoor?SCHOOL_RENDER.exposureIndoor:SCHOOL_RENDER.exposureOutdoor;this.fx.setScene(indoor?'E':'A');
+  this.key.castShadow=indoor&&mode!=='house'&&!night;const p=player.position;this.hemi.intensity=(night?.23:indoor?.61:town?.36:.70)*Math.PI;this.key.intensity=(night?.3:indoor?.66:town?.24:.62)*Math.PI;this.key.position.copy(p).add(new THREE.Vector3(-20,30,26));this.key.target.position.copy(p);this.key.target.updateMatrixWorld();this.sun.visible=!indoor&&!night;this.sun.intensity=(town?1.16:.85)*Math.PI;
+  this.sun.color.setHex(town?0xffdfad:0xfff1d6);
+  this.sun.shadow.normalBias=town?.014:.02;
+  this.sun.position.copy(p).add(new THREE.Vector3(town?-46:34,town?27:50,22));this.sun.target.position.copy(p).add(new THREE.Vector3(0,0,-8));this.sun.target.updateMatrixWorld();this.renderer.toneMappingExposure=night?.72:indoor?SCHOOL_RENDER.exposureIndoor:town?.79:SCHOOL_RENDER.exposureOutdoor;this.fx.setScene(indoor?'E':'A');
  }
 }
