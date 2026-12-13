@@ -1,3 +1,4 @@
+import {BOOK_END,createSofaBook} from './sofa-picture-book.js?v=153';
 import * as THREE from './assets/three.module.js';
 
 export const CAMP = {
@@ -5,6 +6,7 @@ export const CAMP = {
   tent: {label:'Play inside the tent',x:10.55,z:2.4,approach:[7.55,2.4],inside:[10.67,2.4],focusY:1.35},
   bed: {label:'Bounce on the bed',x:11.50,z:7.35,approach:[8.55,7.54],inside:[11.0,7.54],focusY:1.50,top:1.24},
   horse: {label:'Ride the rocking horse',x:7.52,z:4.08,approach:[6.04,4.22],focusY:1.17},
+  read: {label:'Read a Sesame Street book',x:12.13,z:-2.85,approach:[9.80,-2.85],focusY:1.95},
 };
 export const CAMP_HORSE_BLOCK=[6.57,8.47,3.55,4.62];
 export const CAMP_SOFA={x:12.53,z:-2.27,block:[11.55,13.65,-4.27,-.27]};
@@ -193,6 +195,8 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0xa6d6e1,x,1.16,.04,.235,.135,.78,lounge);
   }
 
+  const book=createSofaBook(lounge);
+
   const wall=group('Sewn cloud wall and camp lights',house);
   for(const side of [-1,1]){
     const x=side*(shell.right-.19);
@@ -211,7 +215,7 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0xfff5df,-.89,y,.17,.75,.18,.48,cloud);
     orb(0xfff5df,.91,y,.15,.70,.18,.41,cloud);
   }
-  return {tent,bed,cushions,horse,rocker,saddle,lounge,lantern,fireflies};
+  return {tent,bed,cushions,horse,rocker,saddle,lounge,book,lantern,fireflies};
 }
 
 export const isCampPlay=id=>typeof id==='string'&&id.startsWith('camp-')&&Object.hasOwn(CAMP,id.slice(5));
@@ -230,6 +234,23 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
       arm.rotation.z=(i?1:-1)*(.23+.56*Math.sin(opening*Math.PI));
     });
     return time>=7;
+  }
+  if(key==='read'){
+    const sit=smooth(time/1.10)*(1-smooth((time-(BOOK_END-.82))/.82));
+    player.position.set(THREE.MathUtils.lerp(startX,spot.x,sit),.69*sit,startZ);
+    player.rotation.set(0,-Math.PI/2,0,'YXZ');
+    rig.position.y=.43-.22*sit;
+    rig.rotation.x=.095*sit;
+    player.userData.legs?.forEach((leg,i)=>{
+      leg.rotation.x=-1.25*sit;
+      leg.rotation.z=(i?-.12:.12)*sit;
+    });
+    player.userData.arms?.forEach((arm,i)=>{
+      arm.rotation.x=-.81*sit;
+      arm.rotation.z=(i?-.31:.31)*sit;
+    });
+    model.book.update(time,sit,reduced);
+    return time>=BOOK_END;
   }
   const duration={tent:6.9,bed:4.35,horse:5.6}[key];
   const climb={tent:1.7,bed:.92,horse:1.0}[key];

@@ -1,3 +1,4 @@
+import {BOOK_TITLE} from './sofa-picture-book.js?v=153';
 import {finishLearningObjects} from './schoolbus/play-object-details.js?v=152';
 import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
 import {MovementActions} from './movement-actions.js?v=129';
@@ -42,7 +43,7 @@ import {StoryFestival} from './schoolbus/story-festival.js?v=152';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=152';
-import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=152';
+import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=153';
 import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=146';
 import {TaskCamera} from './task-camera.js?v=148';
 import {StoryNarrator} from './narrator.js?v=104';
@@ -54,12 +55,12 @@ import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=104';
 import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=104';
 import {SceneGraphics} from './graphics.js?v=104';
 import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=123';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=152';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=153';
 import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=150';
 import {findWorldRoute} from './town-navigation.js?v=104';
 import {HomeRoutineEffects} from './home-routine-effects.js?v=141';
 import {FamilyPark,PARK_LINES,PARK_PLAY_SECONDS,chooseParkDay,parkTimeLeft} from './family-park.js?v=144';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=152';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=153';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {KITE_KING,KITE_TELL} from './kite-and-king.js?v=148';
 import {WEATHER,WEATHER_TELL} from './weather.js?v=145';
@@ -151,10 +152,10 @@ function showNarrationNote(line=''){
  label.textContent=line;
  if(renderer)resize();
 }
-function speak(text,after){
+function speak(text,after,{dedicatedCaption=false}={}){
  if(typeof livePractice!=='undefined')livePractice.cancel();
  stopPhonicsAudio();text=storyText(text);
- if(document.body.classList.contains('playing'))showNarrationNote(text);
+ if(document.body.classList.contains('playing'))showNarrationNote(dedicatedCaption?'':text);
  const serial=++speechSerial;narrator.stop();speechFinish=null;
  if(!sound){speechActive=false;after?.();return;}
  let done=false;const finish=()=>{if(done||serial!==speechSerial)return;done=true;speechFinish=null;speechActive=false;after?.();};
@@ -2472,7 +2473,7 @@ function showTownView(view,position,{night=false}={}){if(townView==='park')leave
  player.rotation.set(0,Math.PI,0);player.position.set(position[0],0,position[1]);player.visible=true;setCharacterPose(player,'file');
  if(view==='town'){
   townWorld.buildStreet(townPlaces);
-  if(!townWorld.canWalk(player.position.x,player.position.z,'town'))player.position.set(HOME.x,0,HOME.doorZ+2);
+  if(!townWorld.canWalk(player.position.x,player.position.z,'town'))player.position.set(HOME.x+TOWN_ARRIVAL_OFFSET,0,HOME.doorZ+2);
   player.position.y=townWorld.heightAt(player.position.x,player.position.z);
   if(Math.hypot(player.position.x-HOME.x,player.position.z-HOME.doorZ-2)<1.5){
    player.rotation.y=TOWN_FOLLOW_HEADING;
@@ -2493,7 +2494,8 @@ function showTownView(view,position,{night=false}={}){if(townView==='park')leave
 }
 let homeAnimationShot=null;
 let townWalkEngaged=false;
-const TOWN_FOLLOW_HEADING=1.33,townOrbit={yaw:0,pitch:0,zoom:1,manual:false};
+const TOWN_ARRIVAL_OFFSET=1.28;
+const TOWN_FOLLOW_HEADING=Math.PI,townOrbit={yaw:0,pitch:0,zoom:1,manual:false};
 const townWalkForward=new THREE.Vector3();
 function aimTownCamera(view,cinematic,blend){
  if(view==='house'&&insideHomeRoom()){roomCamera();return;}
@@ -2514,11 +2516,11 @@ function aimTownCamera(view,cinematic,blend){
   const portrait=camera.aspect<.82;
   const heading=TOWN_FOLLOW_HEADING;
   const tallRig=player.userData.spec?.name==='Snuffleupagus';
-  const back=(portrait?7.35:6.65)+(tallRig?.8:0);
-  const height=tallRig?3.62:3.10;
+  const back=(portrait?10.35:9.45)+(tallRig?.66:0);
+  const height=tallRig?4.72:4.3;
   const fx=Math.sin(heading),fz=Math.cos(heading);
   cameraGoal.set(x-fx*back,height,z-fz*back);
-  lookGoal.set(x+fx*4.25,2.06,z+fz*4.25);
+  lookGoal.set(x+fx*3.65,2.36,z+fz*3.65);
 
  }
  if(view==='town'){
@@ -2539,7 +2541,7 @@ function aimTownCamera(view,cinematic,blend){
   // A hill can lift the camera and its target together. Preserve the orbit itself.
   const lift=Math.max(0,townWorld.heightAt(cameraGoal.x,cameraGoal.z)+.8-cameraGoal.y);
   cameraGoal.y+=lift;lookGoal.y+=lift;
-  const projection=townPanorama?.84:.88;
+  const projection=townPanorama?.84:camera.aspect<.82?.69:.75;
   if(camera.zoom!==projection){camera.zoom=projection;camera.updateProjectionMatrix();}
  }
  camera.position.lerp(cameraGoal,blend);
@@ -3225,7 +3227,7 @@ function schoolDepart(){
   enterFamilyPark(false);return;
  }
  schoolRiding=false;
- showTownView('town',[HOME.x,HOME.doorZ+2]);
+ showTownView('town',[HOME.x+TOWN_ARRIVAL_OFFSET,HOME.doorZ+2]);
  schoolWorld.attachTown();
  if(schoolWheel)schoolWheel.root.visible=false;
  applySchoolJourney();
@@ -3395,7 +3397,7 @@ function stageHomeAnimation(view,blend){
  if(view!=='house')return false;
  const action=schoolWorld?.activity;
  const meal=action==='fridge'&&!schoolWorld.fridgeSelecting&&schoolWorld.mealChoice;
- if(!meal&&!['camp-tent','camp-window'].includes(action)){
+ if(!meal&&!['camp-tent','camp-window','camp-read'].includes(action)){
   if(homeAnimationShot?.playing){
    Object.assign(cameraOrbit,homeAnimationShot.orbit);
    homeAnimationShot.playing=false;
@@ -3417,14 +3419,22 @@ function stageHomeAnimation(view,blend){
 function schoolHomeCamera(view,blend){if(!npcTalk&&stageHomeAnimation(view,blend))return true;if(view==='house'&&['camp-bed','camp-horse'].includes(schoolWorld?.activity))return false;if(npcTalk){camera.zoom=1;camera.updateProjectionMatrix();socialCamera(cameraGoal,lookGoal);applyCameraOrbit(cameraGoal,lookGoal,cameraOrbit);if(view==='house'){clampHouseCamera(cameraGoal);boundHomeView();}else if(view==='town')constrainActivityGoal(camera,cameraGoal,lookGoal,townWorld.cameraBounds,player,npcTalk.e.pos,true);camera.position.copy(cameraGoal);lookCurrent.copy(lookGoal);camera.lookAt(lookCurrent);camera.updateMatrixWorld(true);if(npcTalk.e.parentRole)schoolWorld.family.view.guard(camera);return true;}if(!schoolWorld||(view!=='house'||!schoolWorld.activity&&!schoolWorld.toyView)&&!schoolWorld.neighbourActivity||phase==='town-night')return false;schoolWorld.camera(cameraGoal,lookGoal,player,camera);applyCameraOrbit(cameraGoal,lookGoal,cameraOrbit);if(view==='house'){clampHouseCamera(cameraGoal);boundHomeView();}else constrainActivityGoal(camera,cameraGoal,lookGoal,townWorld.cameraBounds,player,undefined,true);camera.updateProjectionMatrix();camera.position.copy(cameraGoal);lookCurrent.copy(lookGoal);camera.lookAt(lookCurrent);camera.updateMatrixWorld(true);if(Math.abs(cameraOrbit.yaw)+Math.abs(cameraOrbit.pitch)+Math.abs(cameraOrbit.zoom-1)<.01&&schoolWorld.activity!=='fridge'&&(schoolWorld.activity||schoolWorld.toyView)&&schoolWorld.view.avatarBlocks(camera)){schoolWorld.camera(cameraGoal,lookGoal,player,camera,true);boundHomeView();camera.position.copy(cameraGoal);lookCurrent.copy(lookGoal);camera.lookAt(lookCurrent);camera.updateMatrixWorld(true);}schoolWorld.clearView(camera,player);return true;}
 function schoolTickWorld(dt,t,active,moving){if(!schoolWorld)return;npcTalk?.mini?.tick(dt,{paused:document.hidden||!$('modalShade').hidden,reduced:reducedTownMotion.matches,player});if(npcTalk?.mini){showNeighbourMini();const m=npcTalk.mini;if(m.cue){const cue=m.cue;m.cue='';speak(cue);}}schoolLifeUI();if(schoolMove?.talkParent!==undefined&&(Math.hypot(joy.x,joy.y)>.1||['a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys.has(k)))){schoolWorld.family.approaching=null;schoolMove=null;}if(townView==='house'&&!insideHomeRoom())schoolWorld.family?.tick(dt,t,player,{paused:document.hidden||!$('modalShade').hidden,reduced:reducedTownMotion.matches,talking:npcTalk?.e,speaking:speechActive,activeProp:!!schoolWorld.activity||!!schoolWorld.toyView});if(schoolMove&&active){const dir=schoolMove.to.clone().sub(player.position);dir.y=0;if(dir.length()<.3){const end=schoolMove;if(end.playCamp)player.position.copy(end.to);if(end.waypoints?.length){const [x,z]=end.waypoints.shift();end.to.set(x,0,z);}else{schoolMove=null;if(end.talkParent!==undefined){schoolWorld.family.approaching=null;openNeighbourTalk(end.talkParent,'family');}if(end.placeItem&&data.carriedToy===end.placeItem.id)commitMatPlacement(end.placeItem);if(end.ride)schoolRiding=true;if(end.depart)schoolDepart();if(end.playCamp)schoolPlay(end.playCamp);}}else{const step=Math.min(dir.length(),dt*(schoolMove.kind==='town'?9:6));dir.normalize();player.position.addScaledVector(dir,step);player.rotation.y=Math.atan2(dir.x,dir.z);}}
  if(active)tickHomeDeparture(dt);
- const done=schoolWorld.tick(dt,t,player,{active:active||!!npcTalk&&$('modalShade').hidden&&!document.hidden,reduced:reducedTownMotion.matches,riding:schoolRiding,moving,talkingIndex:npcTalk?.zone==='town'?npcTalk.index:null});if(schoolWorld.activity==='fridge'&&schoolWorld.mealChoice&&!schoolWorld.fridgeSelecting&&
+ const done=schoolWorld.tick(dt,t,player,{active:active||!!npcTalk&&$('modalShade').hidden&&!document.hidden,reduced:reducedTownMotion.matches,riding:schoolRiding,moving,readingAudio:speechActive,talkingIndex:npcTalk?.zone==='town'?npcTalk.index:null});if(schoolWorld.activity==='fridge'&&schoolWorld.mealChoice&&!schoolWorld.fridgeSelecting&&
     schoolWorld.activityTime>=5.54&&!schoolWorld.mealSatisfied){
   schoolWorld.mealSatisfied=true;
   setCharacterPose(player,'joy');
   happyFeedback?.burst([player],{reduced:reducedTownMotion.matches});
   toast(schoolWorld.mealChoice==='milk'?'That was refreshing!':'Yummy!');
  }
- if(npcTalk?.mini){const m=npcTalk.mini;delete player.userData.homeGesture;setCharacterPose(player,m.stage==='celebrate'||m.stage==='complete'?'joy':'file');if(m.drag){player.userData.arms?.forEach(a=>a.rotation.x=-.85);}npcTalk.e.pose=m.stage==='celebrate'||m.stage==='complete'?'clap':'wave';animateActivityActor(schoolWorld.actorFactory,npcTalk.e,reducedTownMotion.matches?0:dt,t);}if(schoolWorld.caption&&schoolWorld.caption!==schoolLastCaption){schoolLastCaption=schoolWorld.caption;$('townDistrict').textContent=schoolLastCaption;speak(schoolLastCaption);}if(done&&(schoolWorld.home.activities[done]||schoolWorld.campChoices().some(c=>c.id==='school-'+done)))refillNeed('happiness',20);if(done?.startsWith('neighbour-'))schoolNeighbourReward(Number(done.slice(10)));if(done==='fridge'&&schoolWorld.mealChoice){setCharacterPose(player,'file');dailyLife.eat();saveSchoolDay();speak(schoolWorld.mealChoice==='milk'?MEAL_LINES.drink:MEAL_LINES.food);schoolLifeUI();}if(done==='wash'){dailyLife.wash();saveSchoolDay();speak(LIFE_LINES.ready);}
+ if(npcTalk?.mini){const m=npcTalk.mini;delete player.userData.homeGesture;setCharacterPose(player,m.stage==='celebrate'||m.stage==='complete'?'joy':'file');if(m.drag){player.userData.arms?.forEach(a=>a.rotation.x=-.85);}npcTalk.e.pose=m.stage==='celebrate'||m.stage==='complete'?'clap':'wave';animateActivityActor(schoolWorld.actorFactory,npcTalk.e,reducedTownMotion.matches?0:dt,t);}if(schoolWorld.caption&&schoolWorld.caption!==schoolLastCaption){
+  schoolLastCaption=schoolWorld.caption;
+  const reading=schoolWorld.activity==='camp-read';
+  if(reading)setStreetSpeech(BOOK_TITLE,schoolLastCaption);
+  else $('townDistrict').textContent=schoolLastCaption;
+  speak(schoolLastCaption,undefined,{dedicatedCaption:reading});
+ }
+ if(schoolWorld.activity!=='camp-read'&&$('streetSpeaker').textContent===BOOK_TITLE)$('streetSpeech').hidden=true;
+ if(done&&(schoolWorld.home.activities[done]||schoolWorld.campChoices().some(c=>c.id==='school-'+done)))refillNeed('happiness',20);if(done?.startsWith('neighbour-'))schoolNeighbourReward(Number(done.slice(10)));if(done==='fridge'&&schoolWorld.mealChoice){setCharacterPose(player,'file');dailyLife.eat();saveSchoolDay();speak(schoolWorld.mealChoice==='milk'?MEAL_LINES.drink:MEAL_LINES.food);schoolLifeUI();}if(done==='wash'){dailyLife.wash();saveSchoolDay();speak(LIFE_LINES.ready);}
 
 }
 function schoolOralModel(){if(safariSession?.word)return SAFARI_MODELS[safariSession.word];if(phase==='campus-say'&&typeof campus!=='undefined'&&campus?.active)return campus.active.sentence;if(phase==='easy-show')return schoolLastModel;let model=schoolLastModel;
@@ -3472,7 +3482,7 @@ function tapCampPlay(x,y){
  const rect=renderer.domElement.getBoundingClientRect();
  const ray=new THREE.Raycaster();
  ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),camera);
- const props=new Map([['tent',townWorld.camp.tent],['bed',townWorld.camp.bed],['horse',townWorld.camp.horse],['window',townWorld.camp.window.root]].map(([key,object])=>[object,key]));
+ const props=new Map([['tent',townWorld.camp.tent],['bed',townWorld.camp.bed],['horse',townWorld.camp.horse],['window',townWorld.camp.window.root],['read',townWorld.camp.lounge]].map(([key,object])=>[object,key]));
  const hit=ray.intersectObjects([...props.keys(),...townWorld.suite.doors.hall,schoolWorld.fridgeRoot],true)[0];
  if(!hit)return false;
  let part=hit.object;

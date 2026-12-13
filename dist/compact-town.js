@@ -3,7 +3,7 @@ import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=149';
 import {townGrade} from './hillside-streets.js?v=150';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=151';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=153';
 
 const venues = {
  house: [3, 0xedb759, 0x538278],

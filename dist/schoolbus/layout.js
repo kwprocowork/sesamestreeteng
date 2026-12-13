@@ -1,4 +1,4 @@
-import {CAMP_HORSE_BLOCK} from '../camp-living-room.js?v=125';
+import {CAMP_HORSE_BLOCK} from '../camp-living-room.js?v=153';
 // KW Schoolbus v223 source coordinates. Only one uniform transform fits the V69 play zone.
 export const PLAYMAT_PLACEMENT={x:4.7,y:.14,z:3.4,scale:1,propScale:1};
 export const PLAYMAT_REFERENCE={kitchen:[-1.7,0,-3.8],canopy:[1.65,0,-3.35],tower:[-2.7,0,-1.2],treehouse:[2.25,0,-.35],piano:[2.55,0,1.55],cars:[.74,.012,.12],lego:[1.25,.012,-1.95],fruit:[-2,0,-2.8],castle:[1.62,.012,-2.55]};

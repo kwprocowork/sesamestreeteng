@@ -1,3 +1,4 @@
+import {COMMUNITY_PROPS,makeCommunityProp} from './community-street.js?v=153';
 import * as T from './assets/three.module.js';
 import {townGrade,townRoadX,townRoadZ} from './hillside-streets.js?v=150';
 
@@ -464,6 +465,11 @@ function shopFront(group,kit,w,z,look,seed) {
   }
 }
 
+function ovalEmblem({oval},x,y,z){
+  oval(0x90b3a5,x,y-.055*Math.abs(x),z,.119,.109,.064);
+  oval(0xf4da96,x,y+.027-.055*Math.abs(x),z+.045,.050,.049,.025);
+}
+
 export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,landmark=false,perimeter=false,elevation=null,street=null}) {
   const group=new T.Group();
   group.name=label ? label+' street frontage' : 'Terracotta terrace house';
@@ -532,8 +538,18 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   kit.turn(0);
   doorway(kit,next,w,front,shutter,shop,seed);
   if(look)shopFront(group,kit,w,front,look,seed);
+  if(label==='My House'){
+    const bezel=new T.TorusGeometry(1.55,.105,9,36,Math.PI);
+    mesh(group,bezel,0xf5d59b,0,2.74,front+.29,1,.72,1).userData.privateGeometry=true;
+    for(const x of [-1.55,1.55]){
+      box(0xe4bf82,x,1.43,front+.22,.25,2.68,.25);
+      box(cream,x,.23,front+.31,.36,.26,.37);
+    }
+    for(const x of [-.95,0,.95])ovalEmblem(kit,x,3.58,front+.32);
+  }
   if(cafe)cafeCorner(group,kit,next,w,front,shutter);
-  if(label)nameplate(label,group,0,shop?3.25:3.28,front+(shop?.53:.26),Math.min(w*(shop?.56:.78),7));
+  if(label==='My House')nameplate(label,group,0,3.81,front+.47,2.54);
+  else if(label)nameplate(label,group,0,shop?3.25:3.28,front+(shop?.53:.26),Math.min(w*(shop?.56:.78),7));
   if(landmark) {
     const corner=w*.39;
     box(0x927862,corner,h*.48,front+.09,.10,h*.88,.095);
@@ -851,17 +867,37 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
       nameplate(style.name,root,x,townGrade(x,z)+1.96,z+.084,2.45);
     }
   }
+  const home=places.find(place=>place.id==='house');
+  if(home)pavedSurface(root,'paving',home.x,.088,home.doorZ+2.7,13,4.45);
   const streetside=(x,z,w,d) => {
     const area=[x-w/2-.12,x+w/2+.12,z-d/2-.12,z+d/2+.12];
     if(area[0]<=bounds.left||area[1]>=bounds.right||area[2]<=bounds.top||area[3]>=bounds.bottom)return false;
+    if(home&&area[0]<home.x+6.3&&area[1]>home.x-6.3&&area[3]>home.doorZ-.05)return false;
     if(lanes.some(lane=>Math.abs(z-lane)<d/2+5.08))return false;
     if([spine,...loop,-4].some(col=>Math.abs(x-col)<w/2+5.4))return false;
     if(places.some(p=>Math.abs(p.x-x)<(p.width+w)/2+.85
       && area[2]<p.lane+.2&&area[3]>p.z-p.depth/2-.82))return false;
     return !world.blocks.some(([l,r,t,b])=>area[0]<r+.42&&area[1]>l-.42&&area[2]<b+.42&&area[3]>t-.42);
   };
+  const civic=new T.Group();civic.name='Community fixtures and wayside shelters';root.add(civic);
   for(const [i,lane] of lanes.entries()){
-    for(const [j,x] of [-46,-32,-18,16,30,45].entries()){
+    const sequence=[['bench','post'],['hose','bin'],['shelter','post'],['bench','bin'],['shelter','hose']];
+    const pair=sequence[(lanes.length-1-i)%sequence.length];
+    for(const [index,kind] of pair.entries()){
+      const {size:[w,d]}=COMMUNITY_PROPS[kind];
+      const columns=index===0?[-22,-36,-46,24,40]:[32,44,22,-38,-18];
+      for(const x of columns){
+        const z=lane+6.7;
+        if(!streetside(x,z,w,d))continue;
+        makeCommunityProp(civic,kind,x,z,Math.PI);
+        pavedSurface(root,'terrace',x,.10,z,w+1.20,d+1.08);
+        world.blocks.push([x-w/2-.08,x+w/2+.08,z-d/2-.08,z+d/2+.08]);
+        break;
+      }
+    }
+  }
+  for(const [i,lane] of lanes.entries()){
+    for(const [j,x] of (i%2?[-43,-18,33]:[-32,17,44]).entries()){
       const z=lane+8.05+(j%3)*.35,w=7.6+(j%3)*.5,d=5.46;
       if(!streetside(x,z,w,d))continue;
       world.blocks.push([x-w/2-.13,x+w/2+.13,z-d/2-.13,z+d/2+.16]);
@@ -967,8 +1003,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   nameplate('Sesame Street Town',archRoot,0,6.92,.82,5.08);
   // The outer terraces are outside the playable footprint and close the side vistas.
   for(const side of [-1,1]){
-    for(let z=bounds.top+4,i=0;z<bounds.bottom;z+=13.2,i++){
-      if(i%8===6)continue;
+    for(let z=bounds.top+10+(side>0?8:0),i=0;z<bounds.bottom;z+=24.8,i++){
       buildStreetHouse(root,{x:side*(widths/2+6.2),z,width:11.5,depth:8.8,
         floors:[2,3,1,4,2,3][(i+side+6)%6],angle:-side*Math.PI/2,seed:i*3+4+side,shop:i%3===0,perimeter:true});
     }
@@ -976,14 +1011,14 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
   // Short blocks across the ends of town close the walkable squares from a street-level camera.
   for(const side of [-1,1]){
     const edge=side<0?bounds.top:bounds.bottom;
-    for(const [index,x] of [-47,-34,-20,-9,15,28,41,53].entries()){
+    for(const [index,x] of [-45,-19,16,43].entries()){
       const w=9.1+index%3, d=7.5+(index%2)*1.2;
       const z=edge+side*(d/2+2.8+(index%3)*1.35);
       if(places.some(p=>Math.abs(p.x-x)<(p.width+w)/2+.8
         && Math.abs(p.z-z)<(p.depth+d)/2+.8))continue;
-      const floors=index===4&&side===1?5:[2,4,1,3,2,3,1,3][(index+(side+1)*2)%8];
+      const floors=index===3&&side===1?3:[2,3,1,2][(index+(side+1))%4];
       buildStreetHouse(root,{x,z,width:w,depth:d,floors,angle:side>0?Math.PI:0,
-        seed:28+index*11+(side+1)*9,shop:index%3===1,landmark:index===4,perimeter:true});
+        seed:28+index*11+(side+1)*9,shop:index%3===1,landmark:index===3,perimeter:true});
     }
   }
   kit.finish();
