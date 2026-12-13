@@ -44,8 +44,13 @@ console.log('PASS: '+mainRoadSegments+' guided street segments, curves in both d
 // Every new playable fixture sits on a walkable spur and leaves the road and house approach intact.
 const forms=new Set();
 world.street.traverse(item=>{if(item.userData.buildingForm)forms.add(item.userData.buildingForm);});
-assert.deepEqual([...forms].sort(),['asymmetric','courtyard','duplex','gable','shed','terrace']);
-assert.equal(world.street.getObjectByName('My House street frontage').userData.buildingForm,'asymmetric');
+assert.deepEqual([...forms].sort(),['asymmetric','courtyard','duplex','gable','layered','shed','terrace']);
+assert.equal(world.street.getObjectByName('My House street frontage').userData.buildingForm,'layered');
+assert(world.street.getObjectByName('Low breeze-block walls and open house entry'));
+for(let dz=.2;dz<4.2;dz+=.2)for(let dx=-1.52;dx<=1.52;dx+=.19){
+ assert(world.canWalk(HOME.x+dx,HOME.doorZ+dz,'town'),'the central forecourt stays walkable');
+}
+assert(world.canWalk(10.82,39.65,'town'),'the bicycle dock stays walkable');
 const fixtures=world.communityFixtures;
 assert.deepEqual([...new Set(fixtures.map(item=>item.userData.communityKind))].sort(),['bench','bin','post']);
 const actor=new THREE.Group(),body=new THREE.Group();

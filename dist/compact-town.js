@@ -3,7 +3,7 @@ import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=149';
 import {townGrade} from './hillside-streets.js?v=150';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=154';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=155';
 
 const venues = {
  house: [2, 0xf2cc91, 0x508487],
@@ -46,7 +46,7 @@ function buildVenue(p,g,world,index) {
    [0xdd91a0,0xe8b96f,0x92bab5,0xb7abd1][index%4],[0x577b72,0x56758d,0x6e65a0][index%3]];
  buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors,color,accent,label:p.name,elevation,
    shop:Boolean(p.action)||['wants','comparison'].includes(p.id),seed:21+index*13,
-   style:{cafe:'courtyard',comparison:'duplex',library:'terrace',train:'shed',house:'asymmetric'}[p.id]});
+   style:{cafe:'courtyard',comparison:'duplex',library:'terrace',train:'shed'}[p.id]});
  if(p.action){venue.position.y=elevation;g.add(venue);buildTownFacility(p,venue,world,world.cube,{withFacade:false});}
 }
 

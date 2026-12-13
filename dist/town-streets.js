@@ -158,7 +158,7 @@ const streets = [
   {name:'Kite Terrace',color:0x6ba9a8,light:0xf0aa61,shape:'sail'}
 ];
 
-const modernRoofs=[0x3e6685,0x59658b,0x447f84,0x6a627d,0x59687a,0x615e79];
+const neighbourhoodRoofs=[0xad5653,0xb96557,0x4f7587,0xb95e61,0x9e565c,0x68728c];
 const pearl=0xfff0d7, graphite=0x304550, glass=0x8ac9df;
 
 function modernWindow(kit,x,y,z,w,h,panes=2){
@@ -173,15 +173,16 @@ function modernWindow(kit,x,y,z,w,h,panes=2){
   box(pearl,x,y-h/2-.052,z+.18,w+.16,.071,.32);
 }
 
-function roofProfile(group,kit,shape,x,y,z,w,d,color,style){
+function roofProfile(group,kit,x,y,z,w,d,color,style,{rise=.26,wall=pearl}={}){
+  const shape=new T.Shape();
   const over=.26,left=-w/2,right=w/2;
   const points=style==='shed'?[[left,0],[right,w*.22]]:
-    style==='asymmetric'?[[left,0],[-w*.15,w*.30],[right,.19]]:
-    [[left,0],[0,w*.26],[right,0]];
+    style==='asymmetric'?[[left,0],[-w*.15,w*(rise+.04)],[right,.16]]:
+    [[left,0],[0,w*rise],[right,0]];
   shape.moveTo(left,0);
   for(const [px,py] of points.slice(1))shape.lineTo(px,py);
   shape.lineTo(right,0);shape.closePath();
-  const infill=mesh(group,new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false}),pearl,x,y,z-d/2,1,1,1);
+  const infill=mesh(group,new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false}),wall,x,y,z-d/2,1,1,1);
   infill.userData.privateGeometry=true;
   const {box}=kit;
   for(let i=1;i<points.length;i++){
@@ -189,7 +190,8 @@ function roofProfile(group,kit,shape,x,y,z,w,d,color,style){
     const slope=Math.atan2(by-ay,b-a),length=Math.hypot(b-a,by-ay);
     const mid=x+(a+b)/2,high=y+(ay+by)/2;
     box(color,mid,high+.11,z,length+over,.18,d+.70,0,0,slope);
-    box(pearl,mid,high+.049,z+d/2+.356,length+over,.09,.081,0,0,slope);
+    box(0x637079,mid,high-.012,z+d/2+.284,length+over,.092,.17,0,0,slope);
+    box(pearl,mid,high+.025,z+d/2+.379,length+over,.061,.078,0,0,slope);
     const strips=Math.floor((d+.65)/.49);
     for(let ridge=0;ridge<strips;ridge++){
       box(color,mid,high+.22,z-d/2-.25+(ridge+.5)*(d+.49)/strips,length+over,.055,.048,0,0,slope);
@@ -209,7 +211,7 @@ function panelRail({box},x,y,z,w,color){
   for(const side of [-1,0,1])box(graphite,x+side*w*.49,y+.015,z,.065,.75,.098);
 }
 
-function modernEntry(kit,front,w,color,shop,home){
+function modernEntry(kit,front,w,color,shop,{canopy=true,transom=false}={}){
   const {box}=kit;
   const doorW=shop?2.36:1.55,doorH=2.34;
   box(0xdcd9d0,0,.105,front-.05,Math.min(w-.48,doorW+1.15),.19,.88);
@@ -225,7 +227,62 @@ function modernEntry(kit,front,w,color,shop,home){
     box(pearl,doorW*.31,1.31,front+.236,.065,.33,.083);
   }
   box(0xffe6b2,-doorW/2-.28,2.24,front+.21,.16,.29,.14,0,0,0,'light');
-  flatCanopy(kit,home?0x4c9a9e:color,0,2.78,front+.24,doorW+(shop?1.13:.77),.79);
+  if(transom){
+    box(graphite,0,2.56,front+.149,doorW+.118,.23,.104);
+    box(0xb9e3eb,0,2.56,front+.211,doorW-.04,.133,.029,0,0,0,'glass');
+  }
+  if(canopy)flatCanopy(kit,color,0,2.78,front+.24,doorW+(shop?1.13:.77),.79);
+}
+
+function slattedPanel({box},x,y,z,w,h,color){
+  box(0x9c7d61,x,y,z,w+.09,h+.08,.09);
+  box(color,x,y,z+.055,w,h,.032);
+  const rows=Math.floor(h/.13);
+  for(let i=0;i<rows;i++){
+    box(0xe4c89d,x,y-h/2+(i+.50)*h/rows,z+.083,w-.055,.035,.047);
+  }
+  for(const side of [-1,1])box(color,x+side*(w/2-.029),y,z+.111,.048,h,.040);
+}
+
+function buildLayeredHome(group,kit,w,d){
+  const {box}=kit,front=d/2;
+  const plaster=0xffebc5,shade=0xe6cf9e,roof=0xb65350;
+  const base=2.78;
+  box(shade,0,base/2+.052,0,w,base-.104,d);
+  box(plaster,0,1.52,front+.012,w-.08,2.33,.038);
+
+  // The upstairs rooms are separate volumes, set back from the single-storey front rooms.
+  const main={x:-w*.139,z:-d*.070,w:w*.625,d:d*.729,h:5.12};
+  const wing={x:w*.312,z:-d*.153,w:w*.361,d:d*.72,h:4.71};
+  for(const volume of [main,wing]){
+    const {x,z,w,d,h}=volume;
+    box(volume===main?plaster:shade,x,(h+base)/2,z,w,h-base,d);
+    roofProfile(group,kit,x,h,z,w,d,volume===main?roof:0xbf6860,'gable',{rise:.254,wall:plaster});
+  }
+  const mainFront=main.z+main.d/2,wingFront=wing.z+wing.d/2;
+  modernWindow(kit,main.x+.34,4.14,mainFront,2.36,1.29);
+  slattedPanel(kit,main.x-1.23,4.14,mainFront+.12,.71,1.29,0xc49b70);
+  modernWindow(kit,wing.x+.29,3.98,wingFront,1.19,1.02);
+  flatCanopy(kit,roof,main.x-.11,4.94,mainFront+.22,3.48,.61);
+  flatCanopy(kit,0xb96459,wing.x+.25,4.55,wingFront+.14,1.49,.47);
+
+  roofProfile(group,kit,-w*.266,base-.055,d*.265,w*.469,d*.485,roof,'gable',{rise:.235,wall:plaster});
+  roofProfile(group,kit,w*.317,base-.13,d*.235,w*.361,d*.57,0xc66a60,'shed',{wall:shade});
+  modernWindow(kit,-w*.275,1.70,front,1.82,1.26);
+  slattedPanel(kit,-w*.420,1.70,front+.10,.63,1.26,0xc49b70);
+  modernWindow(kit,w*.327,1.64,front,1.67,1.07);
+  modernEntry(kit,front,w,0xb95553,false,{canopy:false,transom:true});
+  flatCanopy(kit,0xbb5c55,0,2.83,front+.26,2.17,.82);
+  nameplate('My House',group,0,3.15,front+.30,1.98,true);
+
+  for(const side of [-1,1]){
+    kit.turn(side*Math.PI/2);
+    modernWindow(kit,-d*.115,1.55,w/2,1.95,1.09);
+    modernWindow(kit,d*.267,1.66,w/2,1.22,1.04);
+  }
+  kit.turn(Math.PI);
+  modernWindow(kit,0,1.65,front,2.68,1.14);
+  kit.turn(0);
 }
 
 const houseStyles=['shed','gable','terrace','asymmetric','duplex','courtyard'];
@@ -233,7 +290,7 @@ const houseStyles=['shed','gable','terrace','asymmetric','duplex','courtyard'];
 export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors,label,shop=false,angle=0,seed=1,elevation=null,style=null}){
   const group=new T.Group();
   const home=label==='My House';
-  const form=style??(home?'asymmetric':houseStyles[seed%houseStyles.length]);
+  const form=home?'layered':style??houseStyles[seed%houseStyles.length];
   group.name=label?label+' street frontage':'Modern Japanese-style house';
   group.userData.buildingForm=form;
   const y=elevation??townGrade(x+Math.sin(angle)*d/2,z+Math.cos(angle)*d/2);
@@ -241,9 +298,9 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
 
   const kit=details(group),{box}=kit,front=d/2;
   const body=color??walls[seed%walls.length];
-  const door=accent??modernRoofs[(seed+2)%modernRoofs.length];
-  const roofColor=home?0x556e98:modernRoofs[seed%modernRoofs.length];
-  const storeys=home?2:Math.min(floors,shop?3:2);
+  const door=accent??neighbourhoodRoofs[(seed+2)%neighbourhoodRoofs.length];
+  const roofColor=neighbourhoodRoofs[seed%neighbourhoodRoofs.length];
+  const storeys=Math.min(floors,shop?3:2);
   const baseHeight=shop?3.29:2.96, storey=2.31;
   let low=y;
   for(const lx of [-w/2,w/2])for(const lz of [-d/2,d/2]){
@@ -251,7 +308,12 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   }
   const plinth=y-low+.32;
   box(0xc8cbc8,0,.14-plinth/2,0,w+.09,plinth,d+.09);
-  box(home?0xeed6aa:body,0,baseHeight/2+.05,0,w,baseHeight-.10,d);
+  if(home){
+    buildLayeredHome(group,kit,w,d);
+    kit.finish();
+    return group;
+  }
+  box(body,0,baseHeight/2+.05,0,w,baseHeight-.10,d);
 
   const wing=form==='courtyard'||form==='terrace'||form==='shed';
   const upperW=wing?w*.70:w;
@@ -260,9 +322,13 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   const upperH=baseHeight+(storeys-1)*storey;
   const hasUpper=storeys>1;
   if(hasUpper){
-    box(home?0xffead1:pearl,offset,(baseHeight+upperH)/2,upperFront-upperD/2,upperW,upperH-baseHeight,upperD);
+    box(seed%3?0xffedcf:0xf4ddaa,offset,(baseHeight+upperH)/2,upperFront-upperD/2,upperW,upperH-baseHeight,upperD);
     box(door,offset,(baseHeight+upperH)/2,upperFront+.012,upperW*.26,upperH-baseHeight-.074,.056);
-    if(wing)flatCanopy(kit,roofColor,0,baseHeight,0,w+.35,d+.46);
+    if(wing){
+      const eave=wing&&form==='terrace'?w*.55:w*.65;
+      roofProfile(group,kit,-Math.sign(offset||1)*(w-eave)*.36,baseHeight-.075,front*.51,eave,d*.49,
+        roofColor,form==='terrace'?'shed':'gable',{rise:.18,wall:body});
+    }
   }
 
   const highW=hasUpper?upperW:w,highD=hasUpper?upperD:d;
@@ -271,14 +337,14 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
     flatCanopy(kit,roofColor,highX,upperH,highZ,highW+.42,highD+.42);
     panelRail(kit,highX,upperH+.55,highZ+highD*.28,highW*.70,0x93bdcb);
   }else if(form==='duplex'){
-    for(const side of [-1,1])roofProfile(group,kit,new T.Shape(),side*highW*.247,
+    for(const side of [-1,1])roofProfile(group,kit,side*highW*.247,
       upperH,highZ,highW*.494,highD,side<0?roofColor:door,'gable');
-  }else roofProfile(group,kit,new T.Shape(),highX,upperH,highZ,highW,highD,roofColor,form);
+  }else roofProfile(group,kit,highX,upperH,highZ,highW,highD,roofColor,form);
 
-  modernEntry(kit,front,w,door,shop,home);
+  modernEntry(kit,front,w,door,shop,{transom:shop||form==='duplex'});
   for(const side of [-1,1]){
-    const center=side*w*(home?.29:.30);
-    let ww=Math.min(w*.24,shop?2.45:1.83),hh=shop?1.91:1.11,cy=home?1.51:1.68;
+    const center=side*w*.30;
+    let ww=Math.min(w*.24,shop?2.45:1.83),hh=shop?1.91:1.11,cy=1.68;
     if(!shop&&side<0&&(form==='gable'||form==='shed')){ww=Math.min(w*.22,1.08);hh=1.48;}
     if(!shop&&side>0&&form==='terrace'){ww=Math.min(w*.31,2.4);hh=.79;cy=1.88;}
     if(form==='courtyard'&&side<0){ww*=.72;hh*=.85;}
@@ -287,15 +353,14 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
   if(shop&&form==='courtyard')flatCanopy(kit,door,-w*.16,2.84,front+.32,w*.61,.99);
   for(let f=1;f<storeys;f++){
     const yWindow=baseHeight+(f-.48)*storey;
-    if(home){
-      modernWindow(kit,-w*.22,yWindow,upperFront,2.43,1.15,3);
-      modernWindow(kit,w*.24,yWindow-.13,upperFront,1.61,1.33);
-      panelRail(kit,w*.24,yWindow-.37,upperFront+.53,2.15,0x8db8c1);
-    }else{
-      modernWindow(kit,offset-upperW*.23,yWindow,upperFront,upperW*.26,1.12);
-      if(form!=='courtyard')modernWindow(kit,offset+upperW*.24,yWindow,upperFront,upperW*.24,1.12,form==='terrace'?3:2);
-      if(f===1&&(form==='terrace'||form==='courtyard'))panelRail(kit,offset,yWindow-.28,upperFront+.43,upperW*.59,0x8cb5c3);
+    const longWindow=offset-upperW*.23;
+    modernWindow(kit,longWindow,yWindow,upperFront,upperW*.26,1.12);
+    if(f===1&&(form==='gable'||form==='asymmetric'||form==='duplex')){
+      slattedPanel(kit,longWindow-upperW*.181,yWindow,upperFront+.075,Math.min(.58,upperW*.10),1.10,0xc89671);
+      flatCanopy(kit,roofColor,longWindow,yWindow+.77,upperFront+.15,upperW*.36,.49);
     }
+    if(form!=='courtyard')modernWindow(kit,offset+upperW*.24,yWindow,upperFront,upperW*.24,1.12,form==='terrace'?3:2);
+    if(f===1&&(form==='terrace'||form==='courtyard'))panelRail(kit,offset,yWindow-.28,upperFront+.43,upperW*.59,0x8cb5c3);
   }
   for(const side of [-1,1]){
     kit.turn(side*Math.PI/2);
@@ -311,13 +376,46 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
     box(0x788b91,utilityX,baseHeight+.36,upperFront+.37,.37,.25,.034);
     for(let i=0;i<4;i++)box(0xb9c7c7,utilityX,baseHeight+.271+i*.056,upperFront+.392,.34,.018,.014);
   }
-  if(home||form==='courtyard'){
+  if(form==='courtyard'){
     const screenX=-w*.42;
     for(let slat=0;slat<6;slat++)box(0xc59769,screenX+slat*.166,1.29,front+.21,.081,2.39,.12);
   }
-  if(label)nameplate(label,group,0,shop?3.40:3.11,front+.34,home?2.36:Math.min(w*.64,6.3),true);
+  if(label)nameplate(label,group,0,shop?3.40:3.11,front+.34,Math.min(w*.64,6.3),true);
   kit.finish();
   return group;
+}
+
+function buildHomeGardenEdge(root,home,world){
+  const edge=new T.Group();
+  edge.name='Low breeze-block walls and open house entry';
+  root.add(edge);
+  const {box,oval,finish}=details(edge,townGrade);
+  const gray=0xa7b0b9,cap=0xcad3d7,teal=0x456372;
+  const front=home.doorZ+.98;
+  // The west wing stops short of the bicycle dock and the entry stays open across the centre.
+  for(const [offset,width,count] of [[-4.48,1.18,3],[3.77,2.37,6]]){
+    const x=home.x+offset,cell=width/count;
+    box(gray,x,.20,front,width,.40,.245);
+    for(let i=0;i<count;i++){
+      const cx=x-width/2+(i+.5)*cell;
+      box(gray,cx-cell*.34,.505,front,cell*.30,.22,.245);
+      box(gray,cx+cell*.34,.505,front,cell*.30,.22,.245);
+      box(cap,cx,.505,front,.161,.059,.207,0,0,Math.PI/4);
+      box(cap,cx,.505,front,.161,.059,.207,0,0,-Math.PI/4);
+    }
+    box(gray,x,.668,front,width,.111,.245);
+    box(cap,x,.754,front,width+.09,.073,.29);
+    world.blocks.push([x-width/2-.08,x+width/2+.08,front-.16,front+.16]);
+  }
+  const hinge=home.x+2.55;
+  box(teal,hinge,.513,front-.037,.094,1.03,.095);
+  for(let i=0;i<5;i++)box(teal,hinge,.47,front-.16-i*.123,.045,.80,.045);
+  for(const y of [.098,.87])box(teal,hinge,y,front-.415,.061,.051,.63);
+  world.blocks.push([hinge-.10,hinge+.10,front-.78,front+.05]);
+  const bed=home.x+4.32,z=front-.64;
+  box(0x7d8d76,bed,.15,z,1.25,.25,.58);
+  for(let i=0;i<5;i++)oval(plants[i%plants.length],bed+(i-2)*.178,.32+(i%3)*.10,z,.32,.32,.29);
+  finish();
 }
 
 const groundMaps = new Map();
@@ -592,7 +690,10 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
     }
   }
   const home=places.find(place=>place.id==='house');
-  if(home)pavedSurface(root,'paving',home.x,.088,home.doorZ+2.7,13,4.45);
+  if(home){
+    pavedSurface(root,'paving',home.x,.088,home.doorZ+2.7,13,4.45);
+    buildHomeGardenEdge(root,home,world);
+  }
   const civicClearances=[],civicSightlines=[];
   const overlaps=(area,[l,r,t,b],margin=0)=>
     area[0]<r+margin&&area[1]>l-margin&&area[2]<b+margin&&area[3]>t-margin;
@@ -708,7 +809,7 @@ export function buildStreetSetting(world,places,parent,spine,loop) {
     }
   }
   for(const p of places){
-    if(p.id==='house'||p.id==='cafe'||p.id==='library'||p.id==='comparison'){
+    if(p.id==='cafe'||p.id==='library'||p.id==='comparison'){
       const z=p.doorZ+.48;
       for(const side of [-1,1]){
         const x=p.x+side*(p.width*.36+1.80);

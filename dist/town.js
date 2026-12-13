@@ -1,6 +1,6 @@
 import {townGrade} from './hillside-streets.js?v=150';
 import {roomWalk} from './home-rooms.js?v=152';
-import {buildCompactTown} from './compact-town.js?v=154';
+import {buildCompactTown} from './compact-town.js?v=155';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
