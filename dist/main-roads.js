@@ -1,4 +1,4 @@
-import {physicalStreetPoint,streetLeg,townRoadX,townRoadZ} from './hillside-streets.js?v=150';
+import {physicalStreetPoint,streetLeg,townRoadX,townRoadZ} from './hillside-streets.js?v=156';
 import {findWorldRoute} from './town-navigation.js?v=104';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function onMainRoad(x,z,places,{spine=5,loop=[-55,55],margin=3.15}={}){const rows=[...new Set(places.map(p=>p.lane))].sort((a,b)=>a-b),lo=Math.min(...rows),hi=Math.max(...rows);return rows.some(row=>Math.abs(z-townRoadZ(row,x))<=margin)||z>=lo&&z<=hi&&[spine,...loop].some(col=>Math.abs(x-townRoadX(col,z,rows))<=margin);}

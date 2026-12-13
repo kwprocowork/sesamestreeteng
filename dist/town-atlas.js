@@ -1,4 +1,4 @@
-import {streetLeg} from './hillside-streets.js?v=150';
+import {streetLeg} from './hillside-streets.js?v=156';
 import {CANAL,DISTRICT_PALETTES} from './fantasy-town.js?v=104';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function atlasProject(bounds,x,z){return [50+700*(x-bounds.left)/(bounds.right-bounds.left),52+680*(z-bounds.top)/(bounds.bottom-bounds.top)];}

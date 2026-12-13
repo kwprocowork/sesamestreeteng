@@ -1,10 +1,10 @@
-import {townGrade} from './hillside-streets.js?v=150';
+import {townGrade} from './hillside-streets.js?v=156';
 import {roomWalk} from './home-rooms.js?v=152';
-import {buildCompactTown} from './compact-town.js?v=155';
+import {buildCompactTown} from './compact-town.js?v=156';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
-import {mainRoadRoute,onMainRoad} from './main-roads.js?v=150';
+import {mainRoadRoute,onMainRoad} from './main-roads.js?v=156';
 import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './storage-furniture.js?v=129';
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';

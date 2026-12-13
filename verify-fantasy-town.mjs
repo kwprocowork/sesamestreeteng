@@ -22,7 +22,8 @@ const hill=streetLeg([5,next],[5,beach],lanes,columns);
 assert(cross.some(([x,z])=>z-beach>1.5&&z===townRoadZ(beach,x)),'transverse streets visibly bend');
 assert(hill.some(([x,z])=>Math.abs(x-5)>1.8&&x===townRoadX(5,z,lanes)),'long streets visibly bend');
 for(const p of [cross[0],cross.at(-1),hill[0],hill.at(-1)])assert(world.onRoad(...p),'curves meet their cross streets');
-assert(townGrade(29,14)-townGrade(-4,14)>4,'a rising street leaves the level canal');
+const harbourRise=townGrade(29,14)-townGrade(-4,14);
+assert(harbourRise>1.3&&harbourRise<2.1,'the road rises gently from the level canal');
 assert.equal(world.heightAt(-4,14),0,'the canal reach stays level');
 let mainRoadSegments=0;
 for(const destination of places){

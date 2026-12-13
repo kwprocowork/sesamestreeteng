@@ -6,7 +6,7 @@ import {VISIT_LINES} from './activity-visit.js?v=104';
 import {SceneTour} from './scene-tour.js?v=104';
 import {animateActivityActor} from '../native-neighbours.js?v=104';
 import {tickLivingFacilities} from './living-facilities.js?v=104';
-import {createActivityDistrict} from './activity-district.js?v=152';
+import {createActivityDistrict} from './activity-district.js?v=156';
 import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=104';
 import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=104';
 import {SchoolTHREE as THREE,schoolMaterial} from './core.js?v=104';
@@ -38,10 +38,13 @@ export class StoryFestival{
   // One wide establishing shot of the complete activity, with a gentle dolly.
   let fit=this.overviewFit;
   if(!fit||fit.aspect!==aspect){
-   const bounds=this.venue.bounds.clone(),size=bounds.getSize(new THREE.Vector3());
+   const bounds=this.venue.bounds.clone();
+   // Only the establishing shot includes the outer scenery. Walking still uses the original bounds.
+   if(!this.venue.data.inside){bounds.min.z-=7;bounds.min.x-=2;bounds.max.x+=2;}
+   const size=bounds.getSize(new THREE.Vector3());
    bounds.max.y=Math.max(bounds.max.y,6);
    const centre=bounds.getCenter(new THREE.Vector3());
-   const direction=new THREE.Vector3(.28,Math.tan(Math.atan(.95)-Math.PI/18),1).normalize();
+   const direction=new THREE.Vector3(.30,.54,1).normalize();
    const probe=new THREE.PerspectiveCamera(60,aspect,.1,1000);
    let distance=Math.max(size.x,size.z,15);
    for(let i=0;i<35;i++){

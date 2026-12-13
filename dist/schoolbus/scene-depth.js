@@ -1,3 +1,4 @@
+import {buildStorySet} from './story-set-layout.js?v=156';
 import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=104';
 import {homeObjectDetails} from './play-object-details.js?v=152';
 import {finishGround} from './ground-materials.js?v=151';
@@ -182,27 +183,6 @@ function rim(root,bounds,palette,y){
   }
 }
 
-function indoorBackdrop(root,data,id,palette) {
-  const {min,max}=data.bounds, w=max.x-min.x, z=min.z+.56;
-  const theatre=id==='comparison', museum=id==='mac-e5ffd6e65424dd64';
-  const y=theatre?6.4:museum?5.44:4.52;
-  // Deep bands and end pilasters keep the backdrop readable from an oblique camera.
-  for(const [dy,d,c] of [[0,.21,palette[0]],[.15,.35,ivory],[.26,.22,palette[2]]]){
-    box(root,c,0,y+dy,z,w-.95,.123,d);
-  }
-  for(const side of [-1,1]){
-    const x=side*(w/2-.61);
-    box(root,palette[0],x,y/2,z,.36,y,.38);
-    box(root,palette[2],x,y-.07,z+.08,.53,.17,.50);
-    box(root,ivory,x,.18,z+.06,.49,.31,.46);
-  }
-  if(theatre)for(const side of [-1,1]){
-    const x=side*w*.39;
-    box(root,palette[1],x,5.75,z+.30,3.46,.48,.50);
-    for(let i=0;i<9;i++)box(root,i%2?palette[1]:palette[0],x+(i-4)*.38,5.51,z+.50,.33,.36+(i%3)*.055,.11);
-  }
-}
-
 function stageFinish(root,stage){
   const width=21,depth=12,z=-13,front=z+depth/2;
   finishGround(stage,'wood',width,depth);
@@ -245,30 +225,6 @@ function outdoorBase(root,data,id,palette,floorY) {
   }
 }
 
-function outdoorBackdrop(root,data,id,palette){
-  const {min,max}=data.bounds,w=max.x-min.x,cx=(max.x+min.x)/2;
-  const behind=min.z-.16;
-  const isField=['phonics','letters','mac-c9e229cf29d0c0d0'].includes(id);
-  for(const side of [-1,1]){
-    const x=cx+side*w*.39;
-    const width=Math.min(6.3,w*.16);
-    if(isField){
-      // Low stone seats and a timber sill frame the landscape without filling the open sky.
-      box(root,palette[0],x,.27,behind,width,.51,.61);
-      box(root,palette[2],x,.55,behind,width+.18,.13,.71);
-      for(const end of [-1,1])box(root,palette[0],x+end*width*.43,.82,behind,.43,1.57,.51);
-    }else{
-      box(root,palette[0],x,1.85,behind,width,.21,.62);
-      box(root,palette[2],x,2.0,behind,width+.25,.14,.76);
-      for(const end of [-1,1]){
-        box(root,palette[1],x+end*width*.45,.95,behind,.24,1.9,.31);
-        box(root,ivory,x+end*width*.45,.17,behind,.37,.28,.45);
-      }
-      for(let i=0;i<7;i++)box(root,i%2?palette[1]:palette[2],x+(i-3)*width/7,1.77,behind+.35,width/7,.18,.095);
-    }
-  }
-}
-
 export function finishActivityDepth(venue,id,data){
   const palette=fabricColors[id]??[0xb6a38b,0x86a9a7,0xe3ba83];
   const root=new T.Group();
@@ -277,11 +233,8 @@ export function finishActivityDepth(venue,id,data){
   const floorY=new T.Box3().setFromObject(data.floor).max.y;
   rim(root,data.bounds,palette,floorY+.019);
   if(data.stage)stageFinish(root,data.stage);
-  if(data.inside)indoorBackdrop(root,data,id,palette);
-  else{
-    outdoorBase(root,data,id,palette,floorY);
-    outdoorBackdrop(root,data,id,palette);
-  }
+  if(!data.inside)outdoorBase(root,data,id,palette,floorY);
+  buildStorySet(root,id,data);
   // Set elements sit against existing walls or outside the walkable line.
   root.traverse(o=>{o.userData.sceneryOnly=true;});
   return root;

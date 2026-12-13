@@ -7,3 +7,20 @@ const walk=(x,z)=>!(x>2&&x<8&&z>-4&&z<4),path=campusPath(new THREE.Vector3(0,0,0
 for(const word of ['apple','ant','ball','butterfly','axe','bear','cat','cut','dog','dig','elephant','egg','fish','fin','goose','gate','hen','hat']){const m=campusWordModel(word,kit,'phonics');let meshes=0;m.traverse(o=>meshes+=!!o.isMesh);assert(meshes>0,'actual source mesh exists for '+word);}console.log('PASS: every alphabet/phonics target uses a nonempty native model, including apple/butterfly and registered cut/dig/gate animations.');
 
 {const c=new CampusExplorer(new THREE.Group(),'wants',kit,['juice','rice','milk']);c.foodSelecting=c.stations[0];assert(c.focus().hold,'food selection must hold its camera until the child chooses or closes');c.dispose();}console.log('PASS: food-selection composition holds past the ordinary 1.6-second task preview.');
+
+// The new visual floor plans never supply walking blockers or replace activity objects.
+const signatures=new Set();
+for(const id of CAMPUS_SUPPORTED){
+  const scene=new THREE.Scene(),festival=new StoryFestival(scene,kit);
+  festival.start(id);
+  const set=festival.venue.root.getObjectByName('Story floor plan and layered scenery');
+  assert.equal(set?.userData.storySet,id);
+  const signature=set.userData.floorSignature;
+  assert(signature&&!signatures.has(signature),id+' has its own floor identity');
+  if(id!=='phonics')assert(set.getObjectByName(signature)?.isInstancedMesh,id+' floor identity has visible geometry');
+  signatures.add(signature);
+  const tiles=set.getObjectByName('Floor finishes');
+  assert(tiles?.isInstancedMesh&&tiles.count>=10,id+' has visible floor zoning');
+  assert(set.children.every(mesh=>mesh.userData.sceneryOnly),id+' keeps scenic geometry outside the collision system');
+}
+console.log('PASS: story floor plans retain the original playable boundaries and add visible, scene-specific floor zones.');

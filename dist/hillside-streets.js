@@ -7,7 +7,8 @@ export function townGrade(x,z) {
   const roll = 2.05 + 1.43*Math.sin((z+12)*.075) + .97*Math.cos((z-4)*.126);
   const rise = .038*Math.max(0,Math.abs(x+4)-7);
   const shoulder = .38*Math.sin(x*.123-z*.075);
-  return shore*(roll+rise+shoulder);
+  // A gentler neighbourhood grade leaves the existing canal and road alignment intact.
+  return .41*shore*(roll+rise+shoulder);
 }
 
 export function townRoadX(column,z,lanes) {

@@ -1,6 +1,6 @@
-import {COMMUNITY_PROPS,makeCommunityProp} from './community-street.js?v=154';
+import {COMMUNITY_PROPS,makeCommunityProp} from './community-street.js?v=156';
 import * as T from './assets/three.module.js';
-import {townGrade,townRoadX,townRoadZ} from './hillside-streets.js?v=150';
+import {townGrade,townRoadX,townRoadZ} from './hillside-streets.js?v=156';
 
 const stone = 0xbeaf9c;
 const iron = 0x3c4140;
