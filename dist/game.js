@@ -1,3 +1,4 @@
+import {COMMUNITY_ACTIONS,CommunityPlay,communityPath,nearCommunity} from './community-play.js?v=154';
 import {BOOK_TITLE} from './sofa-picture-book.js?v=153';
 import {finishLearningObjects} from './schoolbus/play-object-details.js?v=152';
 import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
@@ -60,7 +61,7 @@ import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=150';
 import {findWorldRoute} from './town-navigation.js?v=104';
 import {HomeRoutineEffects} from './home-routine-effects.js?v=141';
 import {FamilyPark,PARK_LINES,PARK_PLAY_SECONDS,chooseParkDay,parkTimeLeft} from './family-park.js?v=144';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=153';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=154';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {KITE_KING,KITE_TELL} from './kite-and-king.js?v=148';
 import {WEATHER,WEATHER_TELL} from './weather.js?v=145';
@@ -260,7 +261,7 @@ const keys=new Set(),keyboardDirections=new Set(),padDirections=new Set(),joy={x
 const movementActions=new MovementActions();
 let joyPointer=null,joyDirection=null;
 function mayUseMovementTrick(){
- return ['town-free','explore'].includes(phase)&&!npcTalk&&!schoolWorld?.activity&&!schoolMove&&!schoolRiding&&$('modalShade').hidden;
+ return ['town-free','explore'].includes(phase)&&!npcTalk&&!schoolWorld?.activity&&!schoolMove&&!townCommunityMove&&!townCommunityPlay&&!schoolRiding&&$('modalShade').hidden;
 }
 function activateMovementTrick(key){
  if(!mayUseMovementTrick())return;
@@ -294,12 +295,13 @@ window.addEventListener('keydown',e=>{
   }
   return;
  }
+ if(e.key==='Escape'&&(townCommunityMove||townCommunityPlay)){cancelTownCommunity();return;}
  if(e.key==='Escape'&&phase==='house-showcase'){closeShowcase();return;}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
  if(e.key===' '&&['explore','town-free'].includes(phase)){
   const atHomeFeature=townView==='house'&&(['exit','cabinet'].includes(townNear?.id)||townNear?.id?.startsWith('school-camp-'));
-  if(!e.repeat&&!npcTalk&&(atHomeFeature||townNear?.id==='school-bike'||!talkToNearbyFriend()))interact();
+  if(!e.repeat&&!npcTalk&&(atHomeFeature||townNear?.civic||townCommunityPlay||townCommunityMove||townNear?.id==='school-bike'||!talkToNearbyFriend()))interact();
   return;
  }
  const key=e.key.toLowerCase();
@@ -1951,6 +1953,7 @@ let townWorld=null,townView='',townSession=false,townStoryActive=false;
 let townPlaces=[],townTrip=null,townSleepElapsed=0,townNear=null,townFocus=null;
 let townPanorama=false,townRadarTick=0;
 let townLandmark='',townFacilityMessage='',townFacilityUntil=0;
+let townCommunityMove=null,townCommunityPlay=null;
 const townFacing=new THREE.Vector3();
 let houseOverview=false,houseDoorGuide=false,houseTownTarget=null,houseShelfPage=0;
 let bedtimeStart=null,townBudget=readTownBudget(),townLastClock=0,townLastSave=0;
@@ -2453,7 +2456,7 @@ function syncTownToolbar(){
  $('houseView').hidden=!inHouse;
  $('townHome').hidden=inHouse;if($('townPanorama'))$('townPanorama').hidden=inHouse;
 }
-function showTownView(view,position,{night=false}={}){if(townView==='park')leaveParkScene();if(view!=='house'&&townView==='house')tidyHouseItems();storyClock.stop();showNarrationNote();if(typeof ballPass!=='undefined')clearBallPass();endQuietRoutine();quietEffects?.hide();if(typeof livePractice!=='undefined'&&!schoolRoutineResume)livePractice.reset();document.body.classList.remove('private-home-room');stopVideoGallery();stopSafari();const freshHome=view==='house'&&townView!=='house';document.body.classList.remove('cinematic-intro');$('introCaption').hidden=true;if(typeof chapterIntro!=='undefined')chapterIntro?.stop();introContinue=null;
+function showTownView(view,position,{night=false}={}){clearTownCommunity();if(townView==='park')leaveParkScene();if(view!=='house'&&townView==='house')tidyHouseItems();storyClock.stop();showNarrationNote();if(typeof ballPass!=='undefined')clearBallPass();endQuietRoutine();quietEffects?.hide();if(typeof livePractice!=='undefined'&&!schoolRoutineResume)livePractice.reset();document.body.classList.remove('private-home-room');stopVideoGallery();stopSafari();const freshHome=view==='house'&&townView!=='house';document.body.classList.remove('cinematic-intro');$('introCaption').hidden=true;if(typeof chapterIntro!=='undefined')chapterIntro?.stop();introContinue=null;
  homeAnimationShot=null;if(schoolWorld?.family)schoolWorld.family.departure=null;townWalkEngaged=false;resetDoorPreview();clearShowcase();
  if(typeof schoolWorld!=='undefined'&&(schoolWorld?.activity||schoolWorld?.toyView))schoolWorld.cancel(player);if(typeof npcTalk!=='undefined'&&npcTalk)closeNeighbourTalk();if(typeof storyFestival!=='undefined')storyFestival?.stop();
  sessionToken++;
@@ -2580,7 +2583,9 @@ function animateTown(dt,elapsed,t){
    arriveAtTownStory(trip.place);return;
   }
  }else if(phase==='town-free'&&active){
-  moving=!schoolWorld?.activity&&!schoolMove?.playCamp&&walkInTown(dt);
+   if(townCommunityMove||townCommunityPlay)handleCommunityMovementInput();
+  moving=townCommunityMove?stepToCommunity(dt):
+    !townCommunityPlay&&!schoolWorld?.activity&&!schoolMove?.playCamp&&walkInTown(dt);
   const toyNear=townView==='house'&&!insideHomeRoom()&&toyPlayWorld?.nearest(player.position);
   const spots=townView==='house'?homeStations():
    townPlaces.filter(p=>p.id===HOME.id||LESSONS[p.id]||p.action).map(p=>({...p,point:[p.x,p.doorZ]}));
@@ -2589,6 +2594,15 @@ function animateTown(dt,elapsed,t){
   if(!townNear?.id.startsWith('door-')){
    const nearbySchool=schoolNearest();
    if(nearbySchool&&(!toyNear||nearbySchool.id.startsWith('school-camp-')&&nearbySchool.d<1.25))townNear=nearbySchool;
+  }
+  if(townView==='town'){
+   const civic=townCommunityPlay?.root||townCommunityMove?.root||nearCommunity(townWorld.communityFixtures,player);
+   if(civic){
+    const kind=civic.userData.communityKind;
+    const useLabel=kind==='bench'&&player.userData.spec?.name==='Snuffleupagus'?'Rest by the bench':COMMUNITY_ACTIONS[kind].label;
+    const action=townCommunityMove?'Stop walking':townCommunityPlay?(kind==='bench'?'Stand up':'Keep walking'):useLabel;
+    townNear={id:'community-'+kind,civic,name:civic.name,action,useLabel};
+   }
   }
   if(townView==='house'&&!insideHomeRoom()&&data.carriedToy&&MAT_SLOTS.some(([x,z])=>Math.hypot(player.position.x-x,player.position.z-z)<2.5))townNear={id:'playmat',name:'My playmat item area',action:'Place my item'};$('actionButton').disabled=!townNear;
   if(townView==='house'&&data.starterFurniture?.held&&!townNear?.id.startsWith('door-')){
@@ -2621,6 +2635,7 @@ function animateTown(dt,elapsed,t){
  }
  if(typeof schoolTickWorld==='function')schoolTickWorld(dt,t,active,moving);
  if(townView==='town'){
+  if(townCommunityPlay)tickTownCommunity(dt,calm,!active);
   const floor=townWorld.heightAt(player.position.x,player.position.z);
   player.position.y+=floor;
  }
@@ -2665,6 +2680,11 @@ function updateTownWayfinding(seconds){
   $('townPlace').textContent=name;
   $('townDistrict').textContent=nearby?district:TOWN_NAME;
  }
+ if(townNear?.civic){
+  $('targetLabel').hidden=false;
+  $('targetLabel').textContent=townCommunityMove?'Walking to the '+townNear.name.toLowerCase():townNear.useLabel;
+  return;
+ }
  const activeMessage=seconds<townFacilityUntil?townFacilityMessage:'';
  if(!schoolMission&&schoolWheel?.stage==='ready'){
   $('targetLabel').hidden=false;$('targetLabel').textContent=schoolWheel.near(player)?'Tap the Story Wheel or use the hand':'Walk to Ms Rachel at the Story Wheel';return;
@@ -2678,6 +2698,62 @@ function updateTownWayfinding(seconds){
   const angle=Math.atan2(-townFacing.z*dx+townFacing.x*dz,townFacing.x*dx+townFacing.z*dz);
   const direction=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(angle/(Math.PI/4))+8)%8];
   $('targetLabel').textContent=direction+'  '+townFocus.name+' · '+Math.round(Math.hypot(dx,dz))+' m';
+ }
+}
+function useTownCommunity(root){
+ if(townView!=='town'||phase!=='town-free'||townCommunityMove||townCommunityPlay||npcTalk||!$('modalShade').hidden)return;
+ const path=communityPath(townWorld,player,root);
+ if(!path){toast('Walk closer to the '+root.name.toLowerCase()+'.');return;}
+ stopInput();stopSpeech();schoolRiding=false;schoolMove=null;
+ townCommunityMove={root,waypoints:path.slice(1)};
+}
+function stepToCommunity(dt){
+ const move=townCommunityMove;
+ const [x,z]=move.waypoints[0];
+ const dx=x-player.position.x,dz=z-player.position.z;
+ const distance=Math.hypot(dx,dz);
+ const amount=distance?Math.min(1,dt*6/distance):1;
+ const nextX=player.position.x+dx*amount,nextZ=player.position.z+dz*amount;
+ if(!townWorld.canWalk(nextX,nextZ,'town')){townCommunityMove=null;return false;}
+ player.position.x=nextX;player.position.z=nextZ;
+ if(distance>.04)player.rotation.y=Math.atan2(dx,dz);
+ if(amount===1){
+  move.waypoints.shift();
+  if(!move.waypoints.length){
+   townCommunityMove=null;
+   schoolWorld.poseRig(player);
+   townCommunityPlay=new CommunityPlay(move.root,player);
+  }
+ }
+ return distance>.04;
+}
+function tickTownCommunity(dt,reduced,paused){
+ const play=townCommunityPlay;
+ const ground=townWorld.heightAt(player.position.x,player.position.z);
+ const seatGround=townWorld.heightAt(play.seat.x,play.seat.z);
+ const result=play.tick(dt,player,{ground,seatGround,reduced,paused});
+ if(result.line){
+  setStreetSpeech(play.root.name,result.line);
+  speak(result.line,undefined,{dedicatedCaption:true});
+ }
+ if(!paused&&result.done&&(play.standingAt!==undefined||!speechActive))clearTownCommunity();
+}
+function handleCommunityMovementInput(){
+ if(Math.hypot(joy.x,joy.y)>.1||['a','d','s','arrowup','arrowdown','arrowleft','arrowright'].some(key=>keys.has(key)))cancelTownCommunity();
+}
+function cancelTownCommunity(){
+ if(townCommunityPlay?.kind==='bench')townCommunityPlay.stand();
+ else clearTownCommunity();
+}
+function clearTownCommunity(){
+ townCommunityMove=null;
+ const play=townCommunityPlay;
+ if(!play)return;
+ townCommunityPlay=null;
+ play.stop(player);
+ if($('streetSpeaker').textContent===play.root.name){
+  $('streetSpeech').hidden=true;
+  stopSpeech();
  }
 }
 function walkInTown(dt,walk=(x,z)=>townWorld.canWalk(x,z,townView)){
@@ -2700,7 +2776,12 @@ function walkInTown(dt,walk=(x,z)=>townWorld.canWalk(x,z,townView)){
  player.rotation.y+=Math.atan2(Math.sin(difference),Math.cos(difference))*Math.min(1,dt*14);
  return true;
 }
-function interactTown(){if(townView==='park'){playFamilyPark(familyPark.nearest(player.position));return;}if(townView==='house'&&townNear&&['toilet','bath','nap'].includes(townNear.id)){startQuietRoutine(townNear.id);return;}if(townView==='house'&&townNear?.id.startsWith('door-')){openHomeDoor(townNear.id.slice(5));return;}if(typeof schoolInteractTown==='function'&&schoolInteractTown())return;
+function interactTown(){
+ if(townView==='town'&&$('modalShade').hidden){
+  if(townCommunityMove||townCommunityPlay){cancelTownCommunity();return;}
+  if(townNear?.civic){useTownCommunity(townNear.civic);return;}
+ }
+ if(townView==='park'){playFamilyPark(familyPark.nearest(player.position));return;}if(townView==='house'&&townNear&&['toilet','bath','nap'].includes(townNear.id)){startQuietRoutine(townNear.id);return;}if(townView==='house'&&townNear?.id.startsWith('door-')){openHomeDoor(townNear.id.slice(5));return;}if(typeof schoolInteractTown==='function'&&schoolInteractTown())return;
  if(!townNear||!$('modalShade').hidden)return;
  if(townNear.id==='starter-return'){returnHeldFurniture();return;}
  if(townNear.id==='starter-place'){placeFurnitureInFront();return;}
@@ -2739,7 +2820,7 @@ function travelToStory(place){if(!place)return;if(typeof schoolTravelAllowed==='
  if(phase!=='town-free'||!(LESSONS[place.id]||place.action||place.id===HOME.id))return;
  tickTownBudget();
  if(phase!=='town-free')return;
- closeModal();stopInput();beacon.visible=false;
+ clearTownCommunity();closeModal();stopInput();beacon.visible=false;
  townFocus=null;townNear=null;
  if(townView==='town'&&LESSONS[place.id]){
   $('activityFade').hidden=true;
@@ -3184,8 +3265,8 @@ function drawNeedThought(){
  bubble.title=needs.map(([,value])=>value[1]).join(', ');
 }
 function schoolLifeUI(){if(typeof updateArrangeUI==='function')updateArrangeUI();const hud=$('lifeHUD');if(!hud)return;hud.hidden=!townSession||['landing','chapter'].includes(phase);for(const key of ['social','intelligence','happiness'])$('life-'+key).value=dailyLife.state[key];$('lifeRest').value=dailyLife.state.rest;$('lifeComfort').value=dailyLife.state.comfort;$('lifeEnergy').value=dailyLife.state.energy;$('lifeHygiene').value=dailyLife.state.hygiene;$('lifeHint').textContent=dailyLife.healthy?(schoolMission&&dailyLife.state.stage==='journey'?'Destination: '+schoolMission.name:'Ready to play together'):'Visit home for food, tooth brushing and face washing.';
- $('schoolHomePlay').hidden=townView!=='house'||insideHomeRoom();$('schoolHomePlay').disabled=!!npcTalk;$('schoolRoutine').disabled=!!npcTalk;$('schoolRoutine').hidden=townView!=='house';$('schoolRide').hidden=townView!=='town'||dailyLife.state.stage!=='journey';$('schoolRide').disabled=!!npcTalk;$('schoolRide').textContent=schoolRiding?'Get off bicycle':'Ride bicycle';$('schoolTogether').hidden=!!townView||phase!=='explore'||!!npcTalk||lesson==='wants'&&wantMode==='choose';$('lifeActions').append($('schoolTogether'));let menu=$('homeFoodChoice');if(!menu){menu=document.createElement('section');menu.id='homeFoodChoice';menu.className='food-picture-popup';menu.setAttribute('aria-label','Choose food from the open fridge');menu.innerHTML='<div class="food-picture-heading"><strong>What would you like?</strong><button id="homeFoodClose" type="button">Close fridge</button></div>'+foodPictureButtons(HOME_FOODS,'data-home-food');$('lifeHUD').after(menu);menu.querySelectorAll('[data-home-food]').forEach(b=>b.onclick=()=>{const food=HOME_FOODS.find(f=>f.word===b.dataset.homeFood);if(!food||!schoolWorld.chooseMeal(food.word))return;menu.hidden=true;resize();speak(food.request);});$('homeFoodClose').onclick=()=>{schoolWorld.cancel(player);schoolLifeUI();};}const hide=townView!=='house'||!schoolWorld?.fridgeSelecting;if(menu.hidden!==hide){menu.hidden=hide;resize();}
- $('schoolChat').hidden=!!npcTalk||!(npcTalk||townView==='town'||!townView&&storyFestival?.root.visible);$('schoolChat').textContent=npcTalk?'Talk':'Talk to a friend';$('schoolChat').disabled=['chapter-intro','story-applause','town-travel','preparing'].includes(phase)||!!schoolMove||!!npcTalk?.mini;$('schoolChat').onclick=()=>npcTalk?neighbourChat():openNeighbourTalk();for(const [i,role]of ['Mama','Papa'].entries()){let b=$('familyTalk'+i);if(!b){b=document.createElement('button');b.id='familyTalk'+i;b.textContent='Talk to '+role;b.onclick=()=>schoolFamilyTalk(i);$('lifeActions').append(b);}b.hidden=townView!=='house'||!!npcTalk;b.disabled=!!schoolWorld?.activity||!!schoolMove;}let washButton=$('homeWashDirect');if(!washButton){washButton=document.createElement('button');washButton.id='homeWashDirect';washButton.textContent='Wash at the tap';washButton.onclick=schoolStartWash;$('lifeActions').append(washButton);}washButton.hidden=townView!=='house'||townWorld?.homeArea!=='wash';washButton.disabled=phase!=='town-free';$('schoolRoutine').textContent='Open fridge';$('schoolHomePlay').onclick=schoolHomeMenu;$('schoolRoutine').onclick=schoolOpenFridge;$('schoolRide').onclick=()=>{if(!schoolWorld?.bike)return;const distance=player.position.distanceTo(schoolWorld.bike.position);if(!schoolRiding&&distance>5){schoolMove={kind:'town',to:schoolWorld.bike.position.clone(),ride:true};toast('Walk together to the bicycle.');return;}schoolRiding=!schoolRiding;schoolLifeUI();};$('schoolTogether').onclick=schoolWalkTogether;
+ $('schoolHomePlay').hidden=townView!=='house'||insideHomeRoom();$('schoolHomePlay').disabled=!!npcTalk;$('schoolRoutine').disabled=!!npcTalk;$('schoolRoutine').hidden=townView!=='house';$('schoolRide').hidden=townView!=='town'||dailyLife.state.stage!=='journey';$('schoolRide').disabled=!!npcTalk||!!townCommunityMove||!!townCommunityPlay;$('schoolRide').textContent=schoolRiding?'Get off bicycle':'Ride bicycle';$('schoolTogether').hidden=!!townView||phase!=='explore'||!!npcTalk||lesson==='wants'&&wantMode==='choose';$('lifeActions').append($('schoolTogether'));let menu=$('homeFoodChoice');if(!menu){menu=document.createElement('section');menu.id='homeFoodChoice';menu.className='food-picture-popup';menu.setAttribute('aria-label','Choose food from the open fridge');menu.innerHTML='<div class="food-picture-heading"><strong>What would you like?</strong><button id="homeFoodClose" type="button">Close fridge</button></div>'+foodPictureButtons(HOME_FOODS,'data-home-food');$('lifeHUD').after(menu);menu.querySelectorAll('[data-home-food]').forEach(b=>b.onclick=()=>{const food=HOME_FOODS.find(f=>f.word===b.dataset.homeFood);if(!food||!schoolWorld.chooseMeal(food.word))return;menu.hidden=true;resize();speak(food.request);});$('homeFoodClose').onclick=()=>{schoolWorld.cancel(player);schoolLifeUI();};}const hide=townView!=='house'||!schoolWorld?.fridgeSelecting;if(menu.hidden!==hide){menu.hidden=hide;resize();}
+ $('schoolChat').hidden=!!npcTalk||!(npcTalk||townView==='town'||!townView&&storyFestival?.root.visible);$('schoolChat').textContent=npcTalk?'Talk':'Talk to a friend';$('schoolChat').disabled=!!townCommunityMove||!!townCommunityPlay||['chapter-intro','story-applause','town-travel','preparing'].includes(phase)||!!schoolMove||!!npcTalk?.mini;$('schoolChat').onclick=()=>npcTalk?neighbourChat():openNeighbourTalk();for(const [i,role]of ['Mama','Papa'].entries()){let b=$('familyTalk'+i);if(!b){b=document.createElement('button');b.id='familyTalk'+i;b.textContent='Talk to '+role;b.onclick=()=>schoolFamilyTalk(i);$('lifeActions').append(b);}b.hidden=townView!=='house'||!!npcTalk;b.disabled=!!schoolWorld?.activity||!!schoolMove;}let washButton=$('homeWashDirect');if(!washButton){washButton=document.createElement('button');washButton.id='homeWashDirect';washButton.textContent='Wash at the tap';washButton.onclick=schoolStartWash;$('lifeActions').append(washButton);}washButton.hidden=townView!=='house'||townWorld?.homeArea!=='wash';washButton.disabled=phase!=='town-free';$('schoolRoutine').textContent='Open fridge';$('schoolHomePlay').onclick=schoolHomeMenu;$('schoolRoutine').onclick=schoolOpenFridge;$('schoolRide').onclick=()=>{if(!schoolWorld?.bike)return;const distance=player.position.distanceTo(schoolWorld.bike.position);if(!schoolRiding&&distance>5){schoolMove={kind:'town',to:schoolWorld.bike.position.clone(),ride:true};toast('Walk together to the bicycle.');return;}schoolRiding=!schoolRiding;schoolLifeUI();};$('schoolTogether').onclick=schoolWalkTogether;
 }
 function schoolHomeMenu(){
  if(townView!=='house'||insideHomeRoom()||schoolWorld.activity)return;
@@ -3492,6 +3573,20 @@ function tapCampPlay(x,y){
  return true;
 }
 function schoolTap(x,y){if(!townView||!schoolWorld)return false;const rect=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1),camera);if(townView==='town'){
+ if(townCommunityMove||townCommunityPlay)return true;
+ if(phase==='town-free'&&!townPanorama){
+  const hit=ray.intersectObjects(townWorld.communityFixtures,true)[0];
+  if(hit){
+   let civic=hit.object;
+   while(civic&&!civic.userData.communityKind)civic=civic.parent;
+   if(civic&&civic.position.distanceTo(player.position)<19){
+    ray.far=hit.distance+.025;
+    const front=ray.intersectObjects([...townWorld.street.children,schoolWorld.street],true)[0];
+    if(front?.object===hit.object){useTownCommunity(civic);return true;}
+    ray.far=Infinity;
+   }
+  }
+ }
  if(!schoolMission&&schoolWheel?.stage==='ready'&&schoolWheel.near(player)&&ray.intersectObject(schoolWheel.root,true).length)return spinTownWheel();
  if(!schoolRiding&&dailyLife.state.stage==='journey'&&schoolWorld.bike&&
     ray.intersectObject(schoolWorld.bike,true).length){
@@ -3544,7 +3639,7 @@ function talkToNearbyFriend(){
  if(index<0)return false;
  openNeighbourTalk(index);return true;
 }
-function openNeighbourTalk(index,zone){if(npcTalk||!$('modalShade').hidden||schoolWorld?.activity&&townView==='house'||['chapter-intro','story-applause','town-travel','preparing'].includes(phase))return;const cast=neighboursHere();if(index===undefined)index=cast.map((e,i)=>({i,d:e.g.visible?e.pos.distanceTo(player.position):Infinity})).sort((a,b)=>a.d-b.d)[0]?.i;const e=cast[index];if(!e||e.pos.distanceTo(player.position)>6){speak(SOCIAL_LINES.near);toast('Walk closer to a friend.');return;}stopInput();stopSpeech();taskCamera.clear();document.body.classList.add('social-open','street-chat');player.rotation.y=Math.atan2(e.pos.x-player.position.x,e.pos.z-player.position.z);e.yaw=Math.atan2(player.position.x-e.pos.x,player.position.z-e.pos.z);e.g.rotation.y=e.yaw;const tools=$('bodyMissionTools'),savedTools=document.createDocumentFragment();while(tools.firstChild)savedTools.append(tools.firstChild);if(e.parentRole)schoolWorld.family.view.reset();$('world').append($('streetChoices'));$('streetTalk').onclick=neighbourChat;npcTalk={e,index,zone:zone||(townView==='house'?'family':townView==='town'?'town':'story'),savedTools,savedToolsHidden:tools.hidden,savedText:[$('speakerName').textContent,$('dialogue').textContent,$('instruction').textContent],saved:['quest','listening','learningTray'].map(id=>[id,$(id).hidden])};$('quest').hidden=false;$('listening').hidden=true;$('learningTray').hidden=true;$('npcConversation').hidden=true;neighbourChat();resize();}
+function openNeighbourTalk(index,zone){if(npcTalk||townCommunityMove||townCommunityPlay||!$('modalShade').hidden||schoolWorld?.activity&&townView==='house'||['chapter-intro','story-applause','town-travel','preparing'].includes(phase))return;const cast=neighboursHere();if(index===undefined)index=cast.map((e,i)=>({i,d:e.g.visible?e.pos.distanceTo(player.position):Infinity})).sort((a,b)=>a.d-b.d)[0]?.i;const e=cast[index];if(!e||e.pos.distanceTo(player.position)>6){speak(SOCIAL_LINES.near);toast('Walk closer to a friend.');return;}stopInput();stopSpeech();taskCamera.clear();document.body.classList.add('social-open','street-chat');player.rotation.y=Math.atan2(e.pos.x-player.position.x,e.pos.z-player.position.z);e.yaw=Math.atan2(player.position.x-e.pos.x,player.position.z-e.pos.z);e.g.rotation.y=e.yaw;const tools=$('bodyMissionTools'),savedTools=document.createDocumentFragment();while(tools.firstChild)savedTools.append(tools.firstChild);if(e.parentRole)schoolWorld.family.view.reset();$('world').append($('streetChoices'));$('streetTalk').onclick=neighbourChat;npcTalk={e,index,zone:zone||(townView==='house'?'family':townView==='town'?'town':'story'),savedTools,savedToolsHidden:tools.hidden,savedText:[$('speakerName').textContent,$('dialogue').textContent,$('instruction').textContent],saved:['quest','listening','learningTray'].map(id=>[id,$(id).hidden])};$('quest').hidden=false;$('listening').hidden=true;$('learningTray').hidden=true;$('npcConversation').hidden=true;neighbourChat();resize();}
 function neighbourChat(){if(!npcTalk)return;$('streetTalk').hidden=true;const stage=npcTalk.zone==='story'&&campus?.enabled&&Number.isInteger(npcTalk.e.lessonStation)?campus.stations[npcTalk.e.lessonStation]:null;$('streetTask').hidden=!stage||stage.index!==campus.completed.size;$('streetTask').onclick=()=>{if(!stage)return;closeNeighbourTalk();campus.guided=true;campusMarkNext();campusTravel(stage);};const talk=npcTalk;talk.mini?.dispose();talk.mini=null;talk.miniStage='';$('streetAction').hidden=true;$('streetRepeat').hidden=true;$('streetHelp').hidden=true;$('streetNo').hidden=true;$('streetBye').hidden=true;const line=talk.e.parentRole?schoolWorld.family.nextChat(talk.e).reply:pickNeighbourChat(talk.e);setStreetSpeech(talk.e.identity.name,line);const token=(talk.chatToken||0)+1;talk.chatToken=token;talk.e.waveT=2;const started=performance.now();speak(line,()=>{if(npcTalk===talk&&talk.chatToken===token&&talk.awardedToken!==token&&!talk.mini){talk.awardedToken=token;happyFeedback?.burst([player,talk.e],{reduced:reducedTownMotion.matches});refillNeed('social',20);
  if(!talk.e.parentRole){grantExperience(data,1,CHARACTERS.map(c=>c.name));save();updateProgress();}
  talk.endTimer=setTimeout(()=>{
@@ -3790,7 +3885,7 @@ function phonicsPlan(fromTitle=false){showModal('safari-plan',`${closeHTML}<div 
 
 // This optional town attraction never completes a story, changes XP, or resets a save.
 function openVideoGallery(){
- if(videoGallerySession||townView!=='town')return;stopSpeech();stopInput();schoolRiding=false;schoolMove=null;campusMove=null;clearTownHUD();$('lifeHUD').hidden=true;$('quest').hidden=true;$('listening').hidden=true;$('targetLabel').hidden=true;$('sceneTools').hidden=true;$('playControls').hidden=false;$('actionButton').hidden=true;
+ if(videoGallerySession||townView!=='town')return;clearTownCommunity();stopSpeech();stopInput();schoolRiding=false;schoolMove=null;campusMove=null;clearTownHUD();$('lifeHUD').hidden=true;$('quest').hidden=true;$('listening').hidden=true;$('targetLabel').hidden=true;$('sceneTools').hidden=true;$('playControls').hidden=false;$('actionButton').hidden=true;
  if(!videoGallery)videoGallery=new VideoGallery(scene,{puppet,orb,cube,cyl,rod,fur});videoGallery.enter(player);videoGallerySession={view:{fov:camera.fov,zoom:camera.zoom},place:townPlaces.find(p=>p.id==='video-gallery')};townView='gallery';phase='video-gallery';camera.fov=55;camera.zoom=1;camera.updateProjectionMatrix();Object.assign(cameraOrbit,{yaw:0,pitch:0,zoom:1,manual:false});document.body.classList.add('in-video-gallery');$('galleryToolbar').hidden=false;lookGoal.set(0,3.3,-6);lookCurrent.copy(lookGoal);cameraGoal.set(2.4,6.7,16);camera.position.copy(cameraGoal);camera.lookAt(lookGoal);if(audioUnlocked)music.start('front');resize();
 }
 function stopVideoGallery(){if(!videoGallerySession)return;videoGallery.exit();camera.fov=videoGallerySession.view.fov;camera.zoom=videoGallerySession.view.zoom;camera.updateProjectionMatrix();videoGallerySession=null;$('galleryToolbar').hidden=true;document.body.classList.remove('in-video-gallery');$('actionButton').hidden=false;}

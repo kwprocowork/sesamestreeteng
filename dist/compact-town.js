@@ -3,10 +3,10 @@ import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=149';
 import {townGrade} from './hillside-streets.js?v=150';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=153';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=154';
 
 const venues = {
- house: [3, 0xedb759, 0x538278],
+ house: [2, 0xf2cc91, 0x508487],
  ball: [3, 0x86c7be, 0x417e84],
  letters: [2, 0xeccb70, 0x658f76],
  phonics: [1, 0xaab9d7, 0x735c9c],
@@ -31,7 +31,7 @@ function buildVenue(p,g,world,index) {
  const elevation=townGrade(p.x,p.doorZ);
  if(p.id==='video-gallery'){
    buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors:3,color:0x90c3c7,elevation,
-     accent:0x55778d,label:p.name,shop:true,seed:73,landmark:true});
+     accent:0x55778d,label:p.name,shop:true,seed:73,style:'terrace'});
    venue.position.y=elevation;g.add(venue);
    buildVideoGalleryFacade(p,venue,world.cube,{marqueeOnly:true});
    return;
@@ -46,7 +46,7 @@ function buildVenue(p,g,world,index) {
    [0xdd91a0,0xe8b96f,0x92bab5,0xb7abd1][index%4],[0x577b72,0x56758d,0x6e65a0][index%3]];
  buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors,color,accent,label:p.name,elevation,
    shop:Boolean(p.action)||['wants','comparison'].includes(p.id),seed:21+index*13,
-   landmark:['house','cafe','comparison','library'].includes(p.id)});
+   style:{cafe:'courtyard',comparison:'duplex',library:'terrace',train:'shed',house:'asymmetric'}[p.id]});
  if(p.action){venue.position.y=elevation;g.add(venue);buildTownFacility(p,venue,world,world.cube,{withFacade:false});}
 }
 

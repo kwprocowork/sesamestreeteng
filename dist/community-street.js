@@ -65,6 +65,8 @@ function postBox(root){
   cyl(root,cream,0,1.43,0,.367,.062);
   box(root,shade,0,1.39,.33,.41,.21,.099);
   box(root,0x4d3f3e,0,1.41,.389,.34,.078,.039);
+  const flap=new T.Group();flap.name='Letter slot flap';flap.position.set(0,1.444,.414);root.add(flap);
+  box(flap,0xc48358,0,-.029,0,.335,.058,.025);
   box(root,cream,0,1.13,.365,.235,.132,.033);
   for(const side of [-1,1]){
     const flap=box(root,shade,side*.052,1.133,.39,.119,.029,.013);
@@ -76,14 +78,20 @@ function postBox(root){
 function bin(root){
   const green=0x668d73,dark=0x41675c;
   cyl(root,dark,0,.09,0,.34,.149);
-  cyl(root,green,0,.58,0,.34,.93,.39);
+  const shell=solid(root,new T.CylinderGeometry(.39,.34,.93,18,1,true),green,0,.58,0);
+  shell.material.side=T.DoubleSide;
+  cyl(root,dark,0,.28,0,.337,.095);
   for(let i=0;i<12;i++){
     const a=i*Math.PI*2/12;
-    box(root,dark,Math.sin(a)*.359,.58,Math.cos(a)*.359,.042,.77,.035).rotation.y=a;
+    box(root,dark,Math.sin(a)*.365,.58,Math.cos(a)*.365,.042,.77,.035).rotation.y=a;
   }
-  cyl(root,dark,0,1.02,0,.402,.114);
-  dome(root,green,0,1.065,0,.40,.115);
-  box(root,cream,0,1.179,0,.28,.07,.095);
+  const rim=solid(root,new T.TorusGeometry(.368,.035,10,24),dark,0,1.029,0);
+  rim.rotation.x=Math.PI/2;
+  const hinge=new T.Group();hinge.name='Rubbish bin hinge';hinge.position.set(0,1.06,-.36);root.add(hinge);
+  cyl(hinge,dark,0,0,.36,.402,.07);
+  dome(hinge,green,0,.035,.36,.40,.115);
+  box(hinge,cream,0,.149,.36,.28,.07,.095);
+  box(root,iron,0,1.033,-.386,.148,.102,.094);
   box(root,cream,0,.64,.349,.22,.20,.064);
   box(root,green,0,.64,.39,.106,.064,.025);
 }
@@ -127,6 +135,7 @@ export const COMMUNITY_PROPS={
 export function makeCommunityProp(parent,kind,x,z,angle){
   const rec=COMMUNITY_PROPS[kind],root=new T.Group();
   root.name=rec.name;
+  root.userData.communityKind=kind;
   root.position.set(x,townGrade(x,z),z);
   root.rotation.y=angle;
   rec.build(root);

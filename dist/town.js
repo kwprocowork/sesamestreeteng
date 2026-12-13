@@ -1,6 +1,6 @@
 import {townGrade} from './hillside-streets.js?v=150';
 import {roomWalk} from './home-rooms.js?v=152';
-import {buildCompactTown} from './compact-town.js?v=153';
+import {buildCompactTown} from './compact-town.js?v=154';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
@@ -128,6 +128,7 @@ export class TownWorld {
     const g=new THREE.Group();s.add(g);
     this.water=[];this.kites=[];this.blocks=[];
     this.facilityEffects=new Map();
+    this.communityFixtures=[];
     this.bounds=townBounds(places);this.cameraBounds=new THREE.Box3(new THREE.Vector3(this.bounds.left,0,this.bounds.top),new THREE.Vector3(this.bounds.right,8,this.bounds.bottom));
     this.places=places;this.waterLanes=[...new Set(places.map(p=>p.lane))];this.routeCache=new Map();buildCompactTown(this,places,g,{spine:TOWN_SPINE,loop:TOWN_LOOP});
     this.blockGrid=new Map();

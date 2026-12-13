@@ -1,3 +1,4 @@
+import {communityApproach,communityPath,CommunityPlay,nearCommunity} from './dist/community-play.js';
 import assert from 'node:assert/strict';
 import {streetLeg,townGrade,townRoadX,townRoadZ} from './dist/hillside-streets.js';import * as THREE from './dist/assets/three.module.js';import {TownWorld,HOME,routePoint,townDestinations,townBounds} from './dist/town.js';import {LESSONS} from './dist/learning.js';import {RABBIT_STORY} from './dist/rabbit-delivery.js';import {atlasSVG,atlasProject} from './dist/town-atlas.js';import {townWaterBlocked} from './dist/fantasy-town.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color();scene.fog=new THREE.Fog(0xffffff,20,100);const cubeGeo=new THREE.BoxGeometry(1,1,1),sphereGeo=new THREE.SphereGeometry(1,10,8),cylGeo=new THREE.CylinderGeometry(1,1,1,10),materials=new Map();function add(geo,c,x,y,z,sx,sy,sz,parent){if(!materials.has(c))materials.set(c,new THREE.MeshStandardMaterial({color:c}));const m=new THREE.Mesh(geo,materials.get(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}const kit={cube:(c,x,y,z,w,h,d,p)=>add(cubeGeo,c,x,y,z,w,h,d,p),orb:(c,x,y,z,a,b=a,d=a,p)=>add(sphereGeo,c,x,y,z,a,b,d,p),cyl:(c,x,y,z,r,h,p)=>add(cylGeo,c,x,y,z,r,h,r,p)};
@@ -38,3 +39,72 @@ for(const destination of places){
   }
 }
 console.log('PASS: '+mainRoadSegments+' guided street segments, curves in both directions, and a shared terrain grade.');
+
+
+// Every new playable fixture sits on a walkable spur and leaves the road and house approach intact.
+const forms=new Set();
+world.street.traverse(item=>{if(item.userData.buildingForm)forms.add(item.userData.buildingForm);});
+assert.deepEqual([...forms].sort(),['asymmetric','courtyard','duplex','gable','shed','terrace']);
+assert.equal(world.street.getObjectByName('My House street frontage').userData.buildingForm,'asymmetric');
+const fixtures=world.communityFixtures;
+assert.deepEqual([...new Set(fixtures.map(item=>item.userData.communityKind))].sort(),['bench','bin','post']);
+const actor=new THREE.Group(),body=new THREE.Group();
+const arms=[new THREE.Group(),new THREE.Group()],legs=[new THREE.Group(),new THREE.Group()];
+actor.add(body,...legs);body.add(...arms);
+actor.userData={schoolBody:body,arms,legs,spec:{name:'Elmo'}};
+for(const prop of fixtures){
+ const kind=prop.userData.communityKind;
+ for(const name of ['Elmo','Snuffleupagus']){
+  actor.userData.spec.name=name;
+  const approach=communityApproach(prop,actor);
+  assert(world.canWalk(approach.x,approach.z,'town'),name+' can reach '+kind+' at '+prop.position.toArray());
+  assert(Math.abs(approach.x-HOME.x)>6.3||approach.z<HOME.doorZ);
+  const lane=lanes.reduce((a,z)=>Math.abs(z-prop.position.z)<Math.abs(a-prop.position.z)?z:a);
+  actor.position.set(approach.x,0,townRoadZ(lane,approach.x));
+  const path=communityPath(world,actor,prop);
+  assert(path,kind+' connects to its main street');
+  for(let i=0;i<=40;i++)assert(world.canWalk(...routePoint(path,i/40),'town'));
+  actor.position.copy(approach);
+  assert.equal(nearCommunity(fixtures,actor),prop);
+ }
+ actor.userData.spec.name='Elmo';
+ actor.position.copy(communityApproach(prop,actor)).setY(0);
+ // Check the typical default wide view to both the interaction position and the bench seat.
+ const targets=[actor.position];
+ if(kind==='bench')targets.push(new THREE.Vector3(prop.position.x,0,prop.position.z));
+ for(const target of targets)for(const distance of [9.45,10.35]){
+  const ground=world.heightAt(target.x,target.z);
+  const position=new THREE.Vector3(target.x,Math.max(ground+4.3,world.heightAt(target.x,target.z+distance)+.8),target.z+distance);
+  const center=target.clone().setY(ground+1.6);
+  const direction=center.sub(position),reach=direction.length();
+  const ray=new THREE.Raycaster(position,direction.normalize(),.05,reach-.08);
+  assert(!ray.intersectObject(world.street,true).length,kind+' default sightline leaves the player visible');
+ }
+ const before=prop.children.length;
+ const play=new CommunityPlay(prop,actor);
+ const seatGround=world.heightAt(play.seat.x,play.seat.z);
+ const ground=world.heightAt(play.approach.x,play.approach.z);
+ play.tick(30,actor,{paused:true,seatGround,ground});
+ assert.equal(play.elapsed,0);
+ if(kind==='bench'){
+  const result=play.tick(1.25,actor,{seatGround,ground});
+  assert(result.line);
+  assert.equal(actor.position.x,play.seat.x);
+  assert(actor.userData.legs[0].rotation.x<-1);
+  play.stand();
+  assert(play.tick(.65,actor,{seatGround,ground}).done);
+ }else{
+  play.tick(1,actor,{seatGround,ground});
+  assert(play.movingPart.rotation.x<-.5&&play.item.visible,kind+' opens with the object in hand');
+  const result=play.tick(1,actor,{seatGround,ground});
+  assert(result.line&&!play.item.visible&&play.shines.visible,kind+' visibly receives the object');
+  assert(!play.tick(.03,actor,{seatGround,ground}).line,'one narration per action');
+  assert(play.tick(2,actor,{reduced:true,seatGround,ground}).done);
+  assert(!play.shines.visible);
+ }
+ play.stop(actor);
+ assert.equal(prop.children.length,before,'replay keeps no extra objects');
+ assert(world.canWalk(actor.position.x,actor.position.z,'town'),'returns to clear paving');
+ if(play.movingPart)assert.equal(play.movingPart.rotation.x,0);
+}
+console.log('PASS: '+fixtures.length+' community fixtures, clear approaches for standard and large characters, physical deposits, seated rest, pause, reduced motion and cleanup.');
