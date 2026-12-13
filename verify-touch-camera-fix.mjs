@@ -19,30 +19,34 @@ Object.assign(orbit,{yaw:0,pitch:0,zoom:1});vm.runInContext("aimTownCamera('hous
 for(const yaw of [-1.2,-.6,0,.6,1.2])for(const pitch of[-.3,0,.3])for(const zoom of[.65,1,1.4]){Object.assign(orbit,{yaw,pitch,zoom});vm.runInContext("aimTownCamera('house',false,1)",ctx);assert(camera.position.x>-13.9&&camera.position.x<13.9);assert(camera.position.z>-7.60&&camera.position.z<10.12);assert(camera.position.y<8.13&&camera.position.y>0);}
 const bounds=new T.Box3(new T.Vector3(-40,0,-40),new T.Vector3(40,9,40));
 for(const yaw of [-1.2,-.6,0,.6,1.2]){const look=new T.Vector3(0,1.4,0),pos=look.clone().add(new T.Vector3(Math.sin(yaw)*12,9,Math.cos(yaw)*12));constrainActivityGoal(camera,pos,look,bounds,{position:new T.Vector3()});assert(Math.abs(Math.atan2(pos.x-look.x,pos.z-look.z)-yaw)<.01,'safe manual heading retained');}
-Object.assign(ctx,{townView:'town',townPanorama:false,townCameraHeading:{heading:0},
-  townWorld:{bounds:{left:-40,right:40,top:-40,bottom:40},cameraBounds:bounds,heightAt:townGrade},HOME,constrainActivityGoal});
+const townOrbit={yaw:0,pitch:0,zoom:1,manual:false},heading=1.33;
+Object.assign(ctx,{townView:'town',townPanorama:false,TOWN_FOLLOW_HEADING:heading,townOrbit,
+  townWorld:{heightAt:townGrade},HOME,constrainActivityGoal});
 ctx.player.userData={};
-ctx.player.position.set(0,townGrade(0,0),0);
+const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
 for(const aspect of [.74,1.78]){
   camera.aspect=aspect;camera.updateProjectionMatrix();
-  for(const heading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
-    ctx.townCameraHeading.heading=heading;
-    Object.assign(orbit,{yaw:0,pitch:0,zoom:1});
+  ctx.player.position.set(0,townGrade(0,0),0);
+  for(const avatarHeading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    ctx.player.rotation={y:avatarHeading};
     vm.runInContext("aimTownCamera('town',false,1)",ctx);
     camera.updateMatrixWorld(true);
-    const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
-    const back=-camera.position.dot(forward);
-    assert(back>6.5&&Math.abs(camera.position.y-3.1-townGrade(0,0))<1e-6,'lower eye level with a wider follow distance');
-    assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.90,'street view follows the character heading');
+    assert(-camera.position.dot(forward)>6.5);
+    assert(camera.getWorldDirection(new T.Vector3()).dot(forward)>.90,'town camera ignores avatar heading');
     for(const y of [0,2.75]){
-      const onScreen=new T.Vector3(0,y+ctx.player.position.y,0).project(camera);
-      assert(Math.abs(onScreen.x)<.02&&Math.abs(onScreen.y)<.94,JSON.stringify({aspect,heading,y,onScreen,camera:camera.position.toArray(),look:ctx.lookCurrent.toArray()}));
+      const screen=new T.Vector3(0,y+ctx.player.position.y,0).project(camera);
+      assert(Math.abs(screen.x)<.02&&Math.abs(screen.y)<.94);
     }
   }
 }
+Object.assign(townOrbit,{yaw:.48,pitch:-.21,zoom:1.32,manual:true});
+const view=()=>{
+  vm.runInContext("aimTownCamera('town',false,1)",ctx);
+  return camera.position.clone().sub(ctx.lookCurrent);
+};
+const start=view();
 ctx.player.position.set(29,townGrade(29,14),14);
-ctx.townCameraHeading.heading=Math.PI/2;
-Object.assign(orbit,{yaw:.2,pitch:-.60,zoom:1.25,manual:true});
-vm.runInContext("aimTownCamera('town',false,1)",ctx);
+ctx.player.rotation.y=-Math.PI/2;
+assert(view().distanceTo(start)<1e-7,'movement translates the town camera without adjusting its angle or zoom');
 assert(camera.position.y>=townGrade(camera.position.x,camera.position.z)+.799,'hillside orbit stays above the road');
-console.log('PASS: actual touch handlers orbit in seven gameplay phases, pinch/centroid/remaining finger, no drag taps; original house angle and 45 enclosed poses; requested outdoor headings retained.');
+console.log('PASS: actual touch gestures, 45 enclosed house camera poses, and movement-only town following with fixed orbit.');

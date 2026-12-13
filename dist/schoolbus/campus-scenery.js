@@ -1,3 +1,4 @@
+import {fridgeDetails} from './play-object-details.js?v=152';
 import {SchoolTHREE as THREE,schoolBox as B,schoolMaterial as M} from './core.js?v=104';
 import {parkKit} from './park-kit.js?v=104';
 import {createSchoolPlaymat} from './playmat.js?v=123';
@@ -20,4 +21,4 @@ export function dressCampusStation(g,id,i,kit){const [accent,warm]=COLORS[id]||C
 export function connectCampus(campus,walk,path){const start=new THREE.Vector3(0,0,5);for(const p of campus.venueData?.interactions||[]){if(walk(p.point.x,p.point.z)&&path(start,p.point,walk))continue;const original=p.point.clone();let found=false;for(let r=1;r<=10&&!found;r++)for(let i=0;i<16&&!found;i++){const q=original.clone().add(new THREE.Vector3(Math.sin(i*Math.PI/8)*r,0,Math.cos(i*Math.PI/8)*r));if(walk(q.x,q.z)&&path(start,q,walk)){p.point.copy(q);found=true;}}}return new THREE.Group();}
 
 // Hollow shelves and hinged leaf use the existing Sesame home/Little Playhouse dimensions.
-export function campusFridge(kit){const g=new THREE.Group(),k=parkKit(g);k.box(2.4,3.6,.12,0,1.8,-.6,0x91b7b9);for(const x of[-1.2,1.2])k.box(.12,3.6,1.1,x,1.8,0,0x91b7b9);for(const y of[.08,1.02,1.97,3.6])k.box(2.4,.1,1.1,0,y,0,0xe8f1da);const door=new THREE.Group();door.position.set(-1.25,0,.6);g.add(door);k.box(2.5,3.6,.14,1.25,1.8,0,0xc6dbc9,door);k.box(.08,.8,.1,2.1,1.8,.14,0xe7d194,door);g.door=door;WANT_ITEMS.forEach((word,i)=>{const food=WantWorld.prototype.makeFood.call({kit},word);food.position.set(i%2?.5:-.5,.2+Math.floor(i/2)*1.02,0);food.scale.setScalar(.42);g.add(food);});return g;}
+export function campusFridge(kit){const g=new THREE.Group(),k=parkKit(g);k.box(2.4,3.6,.12,0,1.8,-.6,0x91b7b9);for(const x of[-1.2,1.2])k.box(.12,3.6,1.1,x,1.8,0,0x91b7b9);for(const y of[.08,1.02,1.97,3.6])k.box(2.4,.1,1.1,0,y,0,0xe8f1da);const door=new THREE.Group();door.position.set(-1.25,0,.6);g.add(door);k.box(2.5,3.6,.14,1.25,1.8,0,0xc6dbc9,door);k.box(.08,.8,.1,2.1,1.8,.14,0xe7d194,door);g.door=door;fridgeDetails(g,door);WANT_ITEMS.forEach((word,i)=>{const food=WantWorld.prototype.makeFood.call({kit},word);food.position.set(i%2?.5:-.5,.2+Math.floor(i/2)*1.02,0);food.scale.setScalar(.42);g.add(food);});return g;}

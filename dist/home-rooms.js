@@ -1,4 +1,4 @@
-import {finishHomeDepth} from './schoolbus/scene-depth.js?v=151';
+import {finishHomeDepth} from './schoolbus/scene-depth.js?v=152';
 import * as THREE from './assets/three.module.js';
 
 export const rooms={

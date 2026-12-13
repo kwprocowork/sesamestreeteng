@@ -1,4 +1,5 @@
 import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=104';
+import {homeObjectDetails} from './play-object-details.js?v=152';
 import {finishGround} from './ground-materials.js?v=151';
 
 const ivory=0xf1dfc5, shadowWood=0x92715c;
@@ -111,16 +112,45 @@ function wallDisplay(parent,key,left,right,mid,p){
   }
 }
 
+function washroomFloor(floor,w,d,p){
+  if(typeof globalThis.document?.createElementNS!=='function'){
+    floor.material.color.setHex(p.wood);
+    return;
+  }
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ebddca';ctx.fillRect(0,0,256,256);
+  const colors=['#afcbca','#c7dcce','#b8d5d3','#e4d6b8','#c3d8d0'];
+  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+    const x=col*64,y=row*64;
+    ctx.fillStyle=colors[(row*3+col)%colors.length];
+    ctx.beginPath();ctx.roundRect(x+1.7,y+1.7,60.6,60.6,3.2);ctx.fill();
+    ctx.fillStyle='#ffffff4a';ctx.fillRect(x+5,y+4,52,1.3);
+    ctx.fillStyle='#537b7726';ctx.fillRect(x+5,y+58,52,1.4);
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.repeat.set(w/4,d/4);
+  map.anisotropy=4;
+  const m=floor.material.clone();
+  m.map=map;m.bumpMap=map;m.bumpScale=.024;m.roughness=.59;m.color.setHex(0xffffff);
+  floor.material=m;
+}
+
 export function finishHomeDepth(root,key,{left,right,back,front,ceiling},floor,doors=[]){
   const p=roomStyles[key], mid=(front+back)/2,cx=(left+right)/2,w=right-left,d=front-back;
   const group=new T.Group();
   group.name='Layered joinery, wall panels and ceiling in '+key;
   group.userData.homeDepth=true;
   root.add(group);
-  finishGround(floor,p.tile?'paving':'wood',w,d);
-  floor.material.color.setHex(p.wood);
-  floor.material.normalScale.setScalar(p.tile?.35:.22);
-  floor.material.roughness=.85;
+  if(p.tile)washroomFloor(floor,w,d,p);
+  else{
+    finishGround(floor,'wood',w,d);
+    floor.material.color.setHex(p.wood);
+    floor.material.normalScale.setScalar(.22);
+    floor.material.roughness=.85;
+  }
   floor.castShadow=false;
   // The narrow sills follow walls, outside the furniture positions and house routes.
   wallRun(group,left+.19,mid,Math.PI/2,d-.43,ceiling,p);
@@ -128,6 +158,7 @@ export function finishHomeDepth(root,key,{left,right,back,front,ceiling},floor,d
   if(key!=='hall')wallRun(group,cx,front-.18,Math.PI,w-.4,ceiling,p);
   for(const door of doors)doorFrame(group,door,p);
   wallDisplay(group,key,left,right,mid,p);
+  homeObjectDetails(group,key);
   for(const side of [-1,1]){
     box(group,ivory,cx+side*(w/2-.42),ceiling-.19,mid,.37,.20,d-.44,{shade:false});
     box(group,shadowWood,cx+side*(w/2-.50),ceiling-.285,mid,.075,.09,d-.48,{shade:false});
