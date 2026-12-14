@@ -9,7 +9,7 @@ for(const word of ['apple','ant','ball','butterfly','axe','bear','cat','cut','do
 {const c=new CampusExplorer(new THREE.Group(),'wants',kit,['juice','rice','milk']);c.foodSelecting=c.stations[0];assert(c.focus().hold,'food selection must hold its camera until the child chooses or closes');c.dispose();}console.log('PASS: food-selection composition holds past the ordinary 1.6-second task preview.');
 
 // The new visual floor plans never supply walking blockers or replace activity objects.
-const signatures=new Set();
+const signatures=new Set(), ambientPlaces=new Set();
 for(const id of CAMPUS_SUPPORTED){
   const scene=new THREE.Scene(),festival=new StoryFestival(scene,kit);
   festival.start(id);
@@ -22,5 +22,27 @@ for(const id of CAMPUS_SUPPORTED){
   const tiles=set.getObjectByName('Floor finishes');
   assert(tiles?.isInstancedMesh&&tiles.count>=10,id+' has visible floor zoning');
   assert(set.children.every(mesh=>mesh.userData.sceneryOnly),id+' keeps scenic geometry outside the collision system');
+  const ambience=festival.venue.data.ambience;
+  assert(ambience&&!ambientPlaces.has(ambience.root.name),id+' has its own background props');
+  ambientPlaces.add(ambience.root.name);
+  const transforms=()=>{
+    const result=[];
+    ambience.root.traverse(node=>{
+      assert(node.userData.sceneryOnly);
+      result.push(...node.position.toArray(),...node.quaternion.toArray(),...node.scale.toArray());
+    });
+    return result;
+  };
+  const neutral=transforms();
+  festival.tick(.6,{paused:true});
+  assert.deepEqual(transforms(),neutral,id+' pauses ambient motion');
+  festival.tick(.6);
+  assert.notDeepEqual(transforms(),neutral,id+' animates its own props');
+  festival.tick(.6,{reduced:true});
+  assert.deepEqual(transforms(),neutral,id+' uses a still scene for reduced motion');
+  festival.tick(.6);
+  festival.stop();
+  assert.deepEqual(transforms(),neutral,id+' resets the cached background on exit');
+
 }
 console.log('PASS: story floor plans retain the original playable boundaries and add visible, scene-specific floor zones.');

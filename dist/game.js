@@ -10,7 +10,7 @@ import {SCHOOL_FILM_DURATION,SCHOOL_FILM_SHOTS,schoolFilmShot,SCHOOL_FILM_SOURCE
 import {VideoGallery} from './video-gallery.js?v=109';
 let videoGallery=null,videoGallerySession=null;
 import {smoothActivityCamera} from './schoolbus/smooth-camera.js?v=104';
-import {SafariWorld} from './safari-world.js?v=156';
+import {SafariWorld} from './safari-world.js?v=157';
 import {SafariBoard,SAFARI_WORDS,SAFARI_LINES,SAFARI_MODELS} from './safari-match.js?v=122';
 let safariSession=null,safariReport=null;
 import {poseFriendlyDance,resetStagePose,stageBeat} from './schoolbus/stage-motion.js?v=104';
@@ -40,7 +40,7 @@ import {foodChoices} from './playhouse-choice.js?v=104';
 import {NeighbourMiniWorld,MINI_TASKS,MINI_LINES,chooseMiniTask} from './neighbour-mini.js?v=115';
 import {HOME_FOODS,MEAL_LINES} from './home-meals.js?v=104';
 import {JOBS,SOCIAL_LINES,GREETINGS,neighbourAppearance,pickNeighbourChat} from './neighbour-life.js?v=104';
-import {StoryFestival} from './schoolbus/story-festival.js?v=156';
+import {StoryFestival} from './schoolbus/story-festival.js?v=157';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
 import {SchoolGraphics} from './schoolbus/graphics.js?v=152';
