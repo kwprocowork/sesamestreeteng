@@ -54,7 +54,7 @@ function stand(parent,color,x,z,width){
 
 function windmill(parent,x,z,{height=1.54,color=coral,size=.54}={}){
   box(parent,timber,x,height*.51,z,.11,height,.14);
-  box(parent,color,x,.10,z,.45,.20,.43);
+  box(parent,color,x,.084,z,.45,.168,.43);
   const rotor=group(parent,'Wind-driven blades',x,height,z+.115);
   disk(rotor,cream,0,0,.095,size*.17,.14);
   for(let i=0;i<4;i++){
@@ -71,8 +71,8 @@ function leaf(parent,color,x,y,z,size){
   return g;
 }
 
-function discovery(root,pos){
-  const {right,z}=pos, x=right;
+function discovery(root){
+  const x=0,z=0;
   stand(root,teal,x,z,2.4);
   crate(root,x+.65,z+.10,coral);
   for(let i=0;i<4;i++)box(root,[coral,cream,teal,green][i],x+.6+(i-1.5)*.16,.52,z+.11,.12,.24,.20);
@@ -86,8 +86,8 @@ function discovery(root,pos){
   return t=>{pin.rotation.z=.12+t*.70;};
 }
 
-function orchard(root,pos){
-  const {left,z}=pos;
+function orchard(root){
+  const left=0,z=0;
   const bed=group(root,'Orchard herb trough',left,0,z);
   box(bed,0xc69b72,0,.21,0,1.78,.41,.76);
   box(bed,0x92745f,0,.437,0,1.61,.045,.58);
@@ -106,15 +106,15 @@ function orchard(root,pos){
   };
 }
 
-function lookout(root,pos){
-  const {right,z}=pos;
-  box(root,timber,right,1.13,z,.16,2.26,.19);
-  box(root,timber,right-.46,2.28,z,1.11,.13,.17);
+function lookout(root){
+  const right=0,z=0;
+  box(root,timber,right,1.49,z,.16,2.98,.19);
+  box(root,timber,right-.46,2.98,z,1.11,.13,.17);
   box(root,cream,right+.15,1.56,z-.12,.36,.45,.33);
   disk(root,0x4e6f6a,right+.15,1.62,z+.057,.053,.025);
   const chimes=[];
   for(let i=0;i<4;i++){
-    const c=group(root,'Woodland wind chime',right-.84+i*.223,2.22,z+.046);
+    const c=group(root,'Woodland wind chime',right-.84+i*.223,2.92,z+.046);
     box(c,timber,0,-.116,0,.023,.24,.023);
     box(c,i%2?teal:0x8eaa8e,0,-.36-i*.044,0,.067,.25+i*.088,.074);
     chimes.push(c);
@@ -122,8 +122,8 @@ function lookout(root,pos){
   return t=>chimes.forEach((g,i)=>{g.rotation.z=Math.sin(t*1.21+i*.67)*.155;});
 }
 
-function music(root,pos){
-  const x=pos.right,z=pos.z;
+function music(root){
+  const x=0,z=0;
   stand(root,0xa98175,x,z,2.20);
   const instrument=group(root,'Pavilion percussion rack',x,1.03,z);
   box(instrument,cream,0,.64,-.02,1.72,.13,.21);
@@ -143,7 +143,7 @@ function music(root,pos){
 }
 
 function quietRoom(root){
-  const x=-6.1,z=-9.66;
+  const x=0,z=0;
   box(root,timber,x,2.29,z,2.27,.09,.13);
   box(root,cream,x,1.49,z+.015,2.01,1.36,.048);
   box(root,0x9abdc5,x,1.55,z+.05,1.74,1.13,.027);
@@ -157,7 +157,7 @@ function quietRoom(root){
 }
 
 function homeKitchen(root){
-  const x=-6.42,z=-9.62;
+  const x=0,z=0;
   box(root,cream,x,1.72,z,1.89,.12,.29);
   ball(root,0x8eafa5,x-.32,1.92,z+.10,.255,.19,.175);
   box(root,teal,x-.50,1.95,z+.11,.18,.069,.086).rotation.z=.39;
@@ -171,11 +171,13 @@ function homeKitchen(root){
   });
 }
 
-function theatre(root,pos){
-  const z=pos.rear+.78;
+function theatre(root){
+  const z=0;
   const props=[];
   for(const s of [-1,1]){
-    const x=s*8.15;
+    const x=s*11.7;
+    box(root,plum,x+s*1.36,2.72,z-.08,.21,5.44,.27);
+    box(root,cream,x+s*1.36,.10,z-.08,.43,.20,.49);
     box(root,plum,x,5.47,z,2.91,.20,.33);
     for(let i=0;i<3;i++){
       const pivot=group(root,'Suspended theatre ornament',x+(i-1)*.92,5.39,z+.18);
@@ -189,8 +191,8 @@ function theatre(root,pos){
   return t=>props.forEach((g,i)=>{g.rotation.z=Math.sin(t*.83+i*.5)*.12;});
 }
 
-function farm(root,pos){
-  const x=pos.left,z=pos.z;
+function farm(root){
+  const x=0,z=0;
   crate(root,x-.37,z+.43,0xc49b70,{fruit:true});
   crate(root,x+.49,z-.13,0xa9a67e);
   for(let i=0;i<3;i++)box(root,cream,x-.72+i*.53,.33,z-.53,.081,.66,.13);
@@ -199,8 +201,9 @@ function farm(root,pos){
   return t=>{rotor.rotation.z=.23+t*.49;};
 }
 
-function transport(root,pos){
-  const z=pos.rear+.38,x=-8.55;
+function transport(root){
+  const x=0,z=0;
+  box(root,0x758e97,x,2.52,z-.15,.37,4.52,.23);
   box(root,teal,x,3.98,z,3.6,.89,.18);
   for(let i=0;i<6;i++)box(root,i%2?0xabc4b4:0xd3cfa9,x+(i-2.5)*.46,3.97,z+.112,.30,.09,.028);
   disk(root,0x516f81,x,5.19,z,.53,.17);
@@ -215,8 +218,8 @@ function transport(root,pos){
   return t=>{hand.rotation.z=-t*.32;};
 }
 
-function gallery(root,pos){
-  const x=pos.right,z=pos.z;
+function gallery(root){
+  const x=0,z=0;
   box(root,timber,x,.54,z,.15,1.08,.25);
   box(root,cream,x,1.10,z,.83,.11,.44);
   const frame=group(root,'Turning gallery postcard frame',x,1.53,z);
@@ -230,15 +233,18 @@ function gallery(root,pos){
   return t=>{frame.rotation.y=Math.sin(t*.67)*.39;};
 }
 
-function classroom(root,pos){
-  const x=-10.5,z=pos.rear+.48;
+function classroom(root){
+  const x=0,z=0;
+  box(root,teal,x-1.10,1.66,z-.14,.13,3.32,.19);
+  box(root,teal,x-.51,3.28,z-.14,1.31,.10,.19);
+  box(root,timber,x,1.25,z-.11,.61,2.18,.13);
   box(root,timber,x,2.84,z,2.29,.10,.27);
   for(let i=0;i<7;i++){
     const tint=[cream,coral,teal,plum][i%4];
     box(root,tint,x-1+i*.142,2.993,z+.027,.113,.243+(i%2)*.10,.20);
   }
   box(root,cream,x+.68,2.93,z+.01,.33,.13,.19);
-  const mobile=group(root,'Classroom paper shapes',x+.14,4.40,z+.24);
+  const mobile=group(root,'Classroom paper shapes',x+.13,3.22,z+.102);
   box(mobile,timber,0,0,0,1.28,.062,.074);
   for(let i=0;i<3;i++){
     const length=.28+(i%2)*.21;
@@ -249,8 +255,8 @@ function classroom(root,pos){
   return t=>{mobile.rotation.z=Math.sin(t*.88)*.12;mobile.rotation.y=Math.sin(t*.59)*.17;};
 }
 
-function weather(root,pos){
-  const x=pos.right,z=pos.z;
+function weather(root){
+  const x=0,z=0;
   box(root,teal,x,.97,z,.129,1.94,.16);
   disk(root,cream,x,1.19,z+.10,.22,.076);
   box(root,coral,x,1.21,z+.157,.155,.026,.033).rotation.z=.74;
@@ -263,8 +269,8 @@ function weather(root,pos){
   return t=>{sock.rotation.y=.18+Math.sin(t*.86)*.51;sock.rotation.z=.03+Math.sin(t*1.8)*.16;};
 }
 
-function meadow(root,pos){
-  const x=pos.left,z=pos.z;
+function meadow(root){
+  const x=0,z=0;
   crate(root,x-.13,z-.13,0xb0a57b);
   for(let i=0;i<2;i++){
     disk(root,i?plum:coral,x-.36+i*.35,.49,z+.02,.134,.21);
@@ -300,21 +306,32 @@ const designs={
   [KITE_KING.id]:['Meadow ribbon and spool basket',meadow]
 };
 
-export function buildStoryAmbience(parent,id,bounds,ground=0){
-  const design=designs[id];
-  if(!design)return null;
+// These are fixed set positions, chosen from the ordinary arrival view. A
+// lighter scale lets the props sit to the side of walking and task approaches.
+const storyPlacement={
+  ball:{x:.16,y:-.09,z:-4.32,scale:.72},
+  letters:{x:-1.55,y:.28,z:-8.05,scale:.69},
+  phonics:{x:3.18,y:-.02,z:-3.39,scale:.83},
+  body:{x:3.24,y:-.075,z:-5.91,scale:.80},
+  cat:{x:-6.10,y:0,z:-9.66,scale:1},
+  wants:{x:-5.78,y:-.18,z:-9.62,scale:1},
+  comparison:{x:0,y:.30,z:-9.18,scale:.63},
+  'mac-c9e229cf29d0c0d0':{x:-5.81,y:-.09,z:-4.61,scale:.79},
+  'mac-e5ffd6e65424dd64':{x:0,y:1.17,z:-8.31,scale:.52},
+  'mac-4b9930fabacb03a0':{x:1.76,y:-.10,z:-3.57,scale:.76},
+  'mac-02e90911c657d5ac':{x:-5.20,y:.02,z:-5.05,scale:.65},
+  [WEATHER.id]:{x:3.24,y:-.095,z:-3.68,scale:.83},
+  [KITE_KING.id]:{x:-5.55,y:-.08,z:-2.42,scale:.76}
+};
+
+export function buildStoryAmbience(parent,id){
+  const design=designs[id],place=storyPlacement[id];
+  if(!design||!place)return null;
   const [name,build]=design;
   const scene=group(parent,'Background scenery');
-  const root=group(scene,name,0,ground,0);
-  const edge=bounds.max.x+.63;
-  const position={
-    left:bounds.min.x-.63,
-    right:edge,
-    z:bounds.max.z-Math.min(7.5,(bounds.max.z-bounds.min.z)*.22),
-    rear:bounds.min.z
-  };
-  if(id==='phonics'){position.right=7.65;position.z=-5.85;}
-  const pose=build(root,position);
+  const root=group(scene,name,place.x,place.y,place.z);
+  root.scale.setScalar(place.scale);
+  const pose=build(root);
   scene.traverse(node=>{node.userData.sceneryOnly=true;node.userData.ambientStorySet=true;});
   let time=0,neutral=true;
   pose(0);

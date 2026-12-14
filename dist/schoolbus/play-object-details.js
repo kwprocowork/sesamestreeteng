@@ -158,6 +158,106 @@ function motif(root,style,x,z,y,index){
   }
 }
 
+const fittings={
+  ball:['Workshop tray and paint samples',(g,p)=>{
+    detail(g,p[0],0,.055,0,.81,.11,.46);
+    for(let i=0;i<3;i++)detail(g,[p[1],p[2],linen][i],(i-1)*.208,.134,0,.149,.106,.183);
+    detail(g,brass,.083,.15,.123,.36,.038,.045).rotation.y=-.23;
+  }],
+  letters:['Ribbed garden edging',(g,p)=>{
+    for(let i=0;i<5;i++){
+      const stone=detail(g,i%2?p[0]:linen,(i-2)*.14,.047,i%2*.036,.145,.076,.113,sphere);
+      stone.rotation.y=i*.4;
+    }
+  }],
+  phonics:['Woodland field notes and brass fittings',(g,p)=>{
+    detail(g,p[0],0,.041,0,.59,.082,.42);
+    detail(g,linen,0,.094,0,.53,.031,.36);
+    for(let i=0;i<3;i++)detail(g,p[1],.018,.116,i*.071-.073,.31,.009,.018);
+    detail(g,brass,-.174,.132,-.087,.13,.047,.11,sphere);
+  }],
+  body:['Bandstand cable cover and jack panel',(g,p)=>{
+    detail(g,p[0],0,.071,0,.74,.142,.38);
+    detail(g,linen,0,.148,.046,.53,.032,.18);
+    for(let i=0;i<4;i++)detail(g,i%2?p[1]:p[2],(i-1.5)*.11,.172,.07,.078,.050,.073,sphere);
+    detail(g,p[0],.25,.04,-.16,.093,.076,.39);
+  }],
+  cat:['Stitched cushion edge and welt',(g,p)=>{
+    detail(g,p[0],0,.085,0,.71,.17,.48,schoolBox(1,1,1));
+    detail(g,p[1],0,.151,0,.64,.06,.403,schoolBox(1,1,1));
+    for(let i=0;i<6;i++)detail(g,linen,(i-2.5)*.081,.162,.178,.044,.017,.024);
+  }],
+  wants:['Woven placemat and folded linen',(g,p)=>{
+    detail(g,p[0],0,.018,0,.84,.036,.51);
+    for(let i=0;i<5;i++)detail(g,linen,(i-2)*.12,.042,.016,.045,.009,.413);
+    detail(g,p[1],.182,.087,-.048,.275,.101,.21,schoolBox(1,1,1)).rotation.y=-.18;
+  }],
+  comparison:['Recessed stage-edge footlights',(g,p)=>{
+    detail(g,p[1],0,.065,0,.89,.13,.21);
+    for(let i=0;i<5;i++){
+      detail(g,p[0],(i-2)*.16,.119,0,.113,.070,.139);
+      detail(g,linen,(i-2)*.16,.149,0,.071,.036,.081,sphere);
+    }
+  }],
+  'mac-c9e229cf29d0c0d0':['Woven basket ties and garden twine',(g,p)=>{
+    detail(g,p[0],0,.08,0,.69,.16,.34);
+    for(let i=0;i<6;i++)detail(g,p[2],(i-2.5)*.096,.161,0,.065,.028,.35).rotation.y=.15;
+    for(let i=0;i<3;i++)detail(g,linen,-.12+i*.04,.191,0,.19,.085,.19,sphere);
+  }],
+  'mac-02e90911c657d5ac':['Pencil-case corner stitching and zipper pull',(g,p)=>{
+    detail(g,p[0],0,.021,0,.48,.042,.23);
+    for(let i=0;i<5;i++)detail(g,linen,(i-2)*.076,.046,0,.044,.018,.036);
+    detail(g,brass,.217,.053,.045,.13,.044,.084,schoolBox(1,1,1));
+  }],
+  'mac-e5ffd6e65424dd64':['Exhibit base hardware and ventilation grille',(g,p)=>{
+    detail(g,p[0],0,.074,0,.82,.148,.28);
+    detail(g,p[1],0,.144,0,.66,.041,.211);
+    for(let i=0;i<6;i++)detail(g,linen,(i-2.5)*.079,.17,0,.032,.012,.129);
+    for(const side of [-1,1])detail(g,brass,side*.356,.145,0,.046,.027,.049,sphere);
+  }],
+  'mac-4b9930fabacb03a0':['Photo-mount corner pieces and backing board',(g,p)=>{
+    detail(g,p[0],0,.028,0,.73,.056,.53);
+    detail(g,linen,0,.073,0,.57,.047,.36);
+    for(const side of [-1,1])for(const end of [-1,1]){
+      detail(g,p[1],side*.246,.112,end*.135,.107,.04,.097).rotation.y=Math.PI/4;
+    }
+  }],
+  'mac-a0bba63812466406':['Rubber edging and drainage insets',(g,p)=>{
+    detail(g,p[0],0,.055,0,.80,.11,.37);
+    for(let i=0;i<5;i++)detail(g,linen,(i-2)*.135,.121,0,.057,.024,.237);
+    detail(g,p[1],0,.048,.215,.78,.083,.055);
+  }],
+  'mac-ad1d65c2e45a5329':['Canvas pouch, tie and stitched edge',(g,p)=>{
+    detail(g,p[1],0,.084,0,.64,.168,.427,schoolBox(1,1,1));
+    detail(g,p[0],0,.145,0,.548,.069,.343,schoolBox(1,1,1));
+    detail(g,linen,0,.186,-.014,.429,.026,.057);
+    detail(g,p[2],.196,.191,.076,.104,.051,.089,sphere);
+  }]
+};
+
+function addFitting(parent,id,x,y,z,yaw=0){
+  const pair=fittings[id];
+  if(!pair)return;
+  const [name,build]=pair;
+  const g=new T.Group();
+  g.name=name;g.position.set(x,y,z);g.rotation.y=yaw;
+  build(g,(themes[id]??extraTheme).colors);
+  parent.add(g);
+}
+
+export function finishSafariPlayObjects(parent){
+  const detailsRoot=new T.Group();
+  detailsRoot.name='Woodland work surfaces and fittings';
+  parent.add(detailsRoot);
+  for(const side of [-1,1]){
+    const x=side*4.55,z=-1.98;
+    detail(detailsRoot,0xa77b59,x,.35,z,.68,.64,.56,schoolBox(1,1,1));
+    detail(detailsRoot,0xe5ca9d,x,.711,z,.79,.092,.62,schoolBox(1,1,1));
+    addFitting(detailsRoot,'phonics',x,.765,z,side*.14);
+  }
+  detailsRoot.traverse(node=>{node.userData.ambientStorySet=true;});
+}
+
 function floorTop(mesh){return new T.Box3().setFromObject(mesh).max.y;}
 
 export function finishLearningObjects(venue,campus){
@@ -172,6 +272,7 @@ export function finishLearningObjects(venue,campus){
       const origin=pc.g.getWorldPosition(new T.Vector3());
       grain(pc.g,'cloth');
       motif(art,theme,origin.x,origin.z+.55,origin.y+.17,i);
+      addFitting(art,campus.id,origin.x+.82,origin.y+.13,origin.z+.41);
     }
     return;
   }
@@ -189,6 +290,7 @@ export function finishLearningObjects(venue,campus){
       grain(station.prop,theme.grain);
       contact(art,pos.x,pos.z,y-.012,.99,.75);
       motif(art,theme,pos.x-.76,pos.z+.48,y,i);
+      addFitting(art,campus.id,pos.x+.43,y,pos.z-.36);
     }
     return;
   }
@@ -200,6 +302,19 @@ export function finishLearningObjects(venue,campus){
     drawn.add(tile);
     const platformY=campus.id==='comparison'&&venue.stage?floorTop(venue.stage)+.021:y;
     contact(art,x,z,platformY-.011,campus.id==='comparison'?2.8:1.65,1.28);
+    if(campus.id==='comparison'){
+      for(const side of [-1,1])addFitting(art,campus.id,side*6.28,platformY,-7.31);
+      continue;
+    }
+    // Position the fittings on the far shoulder of the object, clear of the
+    // child's approach. These meshes share the existing non-pickable art layer.
+    const facing=station.point.clone().sub(station.g.position).setY(0);
+    if(facing.lengthSq()<.1)facing.set(0,0,1);
+    facing.normalize();
+    const yaw=Math.atan2(facing.x,facing.z),wide=1.52;
+    const sign=station.index%2?-1:1;
+    addFitting(art,campus.id,x+facing.z*wide*sign-facing.x*.48,platformY,
+      z-facing.x*wide*sign-facing.z*.48,yaw);
     for(const side of [-1,1]){
       const inset=campus.id==='comparison'?3.0:1.76;
       motif(art,theme,x+side*inset,z+.64,platformY,station.index);

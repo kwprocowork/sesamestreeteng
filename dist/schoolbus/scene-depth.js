@@ -1,4 +1,4 @@
-import {buildStoryAmbience} from './story-ambience.js?v=157';
+import {buildStoryAmbience} from './story-ambience.js?v=158';
 import {buildStorySet} from './story-set-layout.js?v=156';
 import {SchoolTHREE as T,schoolBox,schoolMaterial} from './core.js?v=104';
 import {homeObjectDetails} from './play-object-details.js?v=152';
@@ -236,7 +236,7 @@ export function finishActivityDepth(venue,id,data){
   if(data.stage)stageFinish(root,data.stage);
   if(!data.inside)outdoorBase(root,data,id,palette,floorY);
   buildStorySet(root,id,data);
-  data.ambience=buildStoryAmbience(root,id,data.bounds,data.inside?0:floorY-.38);
+  data.ambience=buildStoryAmbience(root,id);
   // Set elements sit against existing walls or outside the walkable line.
   root.traverse(o=>{o.userData.sceneryOnly=true;});
   return root;

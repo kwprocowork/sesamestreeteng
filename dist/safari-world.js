@@ -1,4 +1,5 @@
-import {buildStoryAmbience} from './schoolbus/story-ambience.js?v=157';
+import {finishSafariPlayObjects} from './schoolbus/play-object-details.js?v=158';
+import {buildStoryAmbience} from './schoolbus/story-ambience.js?v=158';
 import {buildSafariScenery} from './schoolbus/story-set-layout.js?v=156';
 import {SchoolTHREE as T,schoolBox,schoolMaterial} from './schoolbus/core.js?v=104';
 import {cc0Model} from './schoolbus/cc0-models.js?v=104';
@@ -42,9 +43,8 @@ export class SafariWorld{
  for(const [letter,x,color]of [['A',-3.7,0xc95e47],['B',3.7,0x498aa5]]){const g=new T.Group();g.position.set(x,2.2,-2.3);this.root.add(g);const rim=new T.Mesh(new T.CylinderGeometry(1.05,1.05,.18,48),schoolMaterial(0xefcf89));rim.rotation.x=Math.PI/2;g.add(rim);const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#fff8e1';ctx.fillRect(0,0,256,256);ctx.fillStyle='#'+color.toString(16);ctx.textAlign='center';ctx.font='bold 180px Georgia';ctx.fillText(letter,128,192);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const face=new T.Mesh(new T.CircleGeometry(.94,48),new T.MeshStandardMaterial({map:tx,roughness:.6}));face.position.z=.105;g.add(face);this.badges.push(g);}
  for(let i=0;i<12;i++){const m=new T.Mesh(new T.SphereGeometry(.035,8,6),new T.MeshBasicMaterial({color:0xffe4a3}));m.position.set(Math.sin(i*2.4)*7,2+(i%3)*.4,Math.cos(i*2.4)*5);this.root.add(m);this.fireflies.push({m,home:m.position.clone()});}
  buildSafariScenery(this.root);
- this.ambience=buildStoryAmbience(this.root,'phonics',new T.Box3(
-  new T.Vector3(-16,0,-16),new T.Vector3(16,6,16)
- ),-.02);
+ finishSafariPlayObjects(this.root);
+ this.ambience=buildStoryAmbience(this.root,'phonics');
 
  actors.forEach((g,i)=>{g.visible=true;g.position.set(...[[-1.7,0,1.8],[1.7,0,1.4],[0,0,-1.2]][i]);g.rotation.set(0,[.65,-.65,0][i],0);});}
  hold(word){this.card?.removeFromParent();const arm=this.actors[0].userData.arms?.[0]||this.actors[0];const g=new T.Group();arm.add(g);g.position.set(-.1,-.5,.4);const back=new T.Mesh(schoolBox(1.05,.87,.08),schoolMaterial(0xe6c788));g.add(back);
