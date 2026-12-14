@@ -4,7 +4,7 @@ import {makeToothbrush,animateToothbrushing} from './toothbrushing.js?v=125';
 import {createBittenMeal,disposeBittenMeal,mealBiteCount} from './meal-bites.js?v=124';
 import {createNativeNeighbour,animateActivityActor} from '../native-neighbours.js?v=104';
 import {TownLife} from './town-life.js?v=150';
-import {HomeFamily} from '../home-family.js?v=133';
+import {HomeFamily} from '../home-family.js?v=159';
 
 import {neighbourIdentity,neighbourAppearance} from '../neighbour-life.js?v=104';
 import {giveNeighbourJob,tickNeighbourJob,jobPose} from './neighbour-props.js?v=104';
@@ -14,8 +14,8 @@ import {SchoolTHREE as THREE,schoolBox,schoolMaterial,schoolRod} from './core.js
 import {createSchoolPlaymat} from './playmat.js?v=123';
 import {createSchoolBicycle,makeBicycleRack} from './bicycle.js?v=129';
 import {createSchoolActor} from './actor.js?v=104';
-import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=153';
-import {ROOM} from '../town-house.js?v=141';
+import {CAMP,isCampPlay,tickCampPlay} from '../camp-living-room.js?v=159';
+import {ROOM} from '../town-house.js?v=159';
 import {HOME_FOODS} from '../home-meals.js?v=104';
 import {WantWorld} from '../wants.js?v=104';
 export const BICYCLE_DOCK={x:10.82,z:39.65,yaw:-.18};
@@ -42,6 +42,7 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
  }
  poseRig(player){if(player.userData.schoolBody)return player.userData.schoolBody;const rig=new THREE.Group();rig.name='Schoolbus activity body pose';rig.position.y=.43;for(const child of [...player.children])if(!player.userData.legs?.includes(child)){child.position.y-=.43;rig.add(child);}player.add(rig);player.userData.schoolBody=rig;return rig;}
  cancel(player){
+  if(this.diningRest)this.stopDiningRest(player);
   if(this.activity==='camp-read'){
     const [x,z]=CAMP.read.approach;
     player.position.set(x,0,z);
@@ -116,10 +117,48 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
    arm.rotation.z=(i?1:-1)*(.14+.21*ease(time,5.60,6.02));
   });
  }
+ startDiningRest(seat,approach,player){
+  if(this.activity)return false;
+  this.activity='dining-rest';
+  this.activityTime=0;
+  this.diningRest={seat,approach,from:player.position.clone(),yaw:player.rotation.y};
+  this.poseRig(player);this.view.reset();
+  return true;
+ }
+ stopDiningRest(player){
+  if(!this.diningRest)return;
+  const [x,z]=this.diningRest.approach;
+  player.position.set(x,0,z);
+  this.diningRest=null;
+  this.activity=null;
+  this.finishPose(player);
+ }
+ tickDiningRest(player,reduced){
+  const {seat,from,yaw}=this.diningRest;
+  const weight=reduced?1:THREE.MathUtils.smoothstep(this.activityTime,0,.72);
+  player.position.set(THREE.MathUtils.lerp(from.x,seat.x,weight),.60*weight,
+    THREE.MathUtils.lerp(from.z,seat.z,weight));
+  const turn=seat.yaw-yaw;
+  player.rotation.y=yaw+Math.atan2(Math.sin(turn),Math.cos(turn))*weight;
+  const rig=this.poseRig(player);
+  rig.position.y=.43-.16*weight;
+  rig.rotation.x=.06*weight;
+  const breath=reduced?0:Math.sin(this.activityTime*2.4)*.03*weight;
+  player.userData.legs?.forEach((leg,i)=>{
+   leg.rotation.x=-(i?1.12:1.26)*weight;
+   leg.rotation.z=(i?-.16:.16)*weight;
+  });
+  player.userData.arms?.forEach((arm,i)=>{
+   arm.rotation.x=-.48*weight+breath;
+   arm.rotation.z=(i?1:-1)*.20*weight;
+  });
+ }
  start(id,player){if(this.activity||isCampPlay(id)&&!this.town.camp)return false;this.setWashStep(id==='wash',player);this.activity=id;this.activityTime=0;if(id==='fridge')this.mealChoice=null;this.caption='';this.poseRig(player);this.view.reset();this.actor.pos.copy(this.local(player.position));this.actor.yaw=player.rotation.y;this.actor.g.visible=true;if(isCampPlay(id)){this.toyView=null;return true;}if(['fridge','wash'].includes(id)){player.position.copy(id==='fridge'?this.fridgePoint:this.washPoint);player.rotation.y=-Math.PI/2;this.fridgeDoor.rotation.y=id==='fridge'?-2.5:0;this.brush.visible=id==='wash';this.meal.visible=false;this.food.visible=true;}else if(!this.home.start(id,this.actor)){this.activity=null;return false;}if(this.home.activities[id]){player.updateWorldMatrix(true,true);const size=new THREE.Box3().setFromObject(player).getSize(new THREE.Vector3()),extra=Math.max(0,Math.max(size.x,size.z)*.5-.45)+.65,c=this.home.activities[id],away=new THREE.Vector3(c.sp[0]-c.face[0],0,c.sp[2]-c.face[1]).normalize();this.actor.pos.addScaledVector(away,extra);}if(id==='teach'&&player.userData.arms?.[1]){this.pointer=new THREE.Mesh(schoolBox(.03,.7,.03),schoolMaterial(0xb5834a));this.pointer.position.set(0,-.8,0);player.userData.arms[1].add(this.pointer);}return true;}
  tick(dt,t,player,{active=true,reduced=false,riding=false,moving=false,talkingIndex=null,readingAudio=false}={}){if(!active)return null;this.townLife?.tick(dt,player,{reduced});this.view.restore();if(this.toyView){this.toyView.time+=dt;if(moving||this.toyView.time>=3){this.toyView=null;this.view.reset();}}let finished=null;const gate=this.home.root.userData.gate;if(gate){const centre=gate.getWorldPosition(new THREE.Vector3()),near=player.position.clone().setY(0).distanceTo(centre.setY(0))<2.8;gate.rotation.y+=( (near?-Math.PI/2:0)-gate.rotation.y)*Math.min(1,dt*5);}if(this.activity){if(!this.fridgeSelecting){
   this.activityTime=this.activity==='camp-read'?advanceBookTime(this.activityTime,dt,readingAudio):this.activityTime+dt;
- }const routine=['fridge','wash'].includes(this.activity);if(isCampPlay(this.activity)){
+ }const routine=['fridge','wash'].includes(this.activity);if(this.activity==='dining-rest'){
+ this.tickDiningRest(player,reduced);
+ }else if(isCampPlay(this.activity)){
  if(tickCampPlay(this.town.camp,this.activity,player,this.poseRig(player),this.activityTime,reduced))finished=this.activity;
  if(this.activity==='camp-read')this.caption=bookLineAt(this.activityTime);
  }else if(routine){
@@ -142,14 +181,31 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
   const h=this.town.heightAt(x,z),dx=Math.sin(yaw)*.65,dz=Math.cos(yaw)*.65;
   const pitch=-Math.atan2(this.town.heightAt(x+dx,z+dz)-this.town.heightAt(x-dx,z-dz),1.3);
   this.bike.position.set(x,h,z);this.bike.rotation.set(pitch,yaw,0,'YXZ');const b=this.bike.userData;b.wr.rotation.x=t*6;b.wf.rotation.x=t*6;b.cr.rotation.x=t*6;player.position.y=.65;player.userData.legs?.forEach((l,i)=>l.rotation.x=-.9+Math.sin(t*7+i*Math.PI)*.4);}return finished;}
- camera(position,look,player,camera={fov:55,aspect:1.6},force=false,reduced=false){if(this.neighbourActivity){const n=this.neighbours[this.neighbourActivity.index];look.copy(player.position).lerp(n.pos,.5).add(new THREE.Vector3(0,1.4,0));position.copy(look).add(new THREE.Vector3(0,2.4,8));return true;}if(!this.activity&&!this.toyView){this.view.reset();return false;}if(isCampPlay(this.activity)){
+ camera(position,look,player,camera={fov:55,aspect:1.6},force=false,reduced=false){if(this.neighbourActivity){const n=this.neighbours[this.neighbourActivity.index];look.copy(player.position).lerp(n.pos,.5).add(new THREE.Vector3(0,1.4,0));position.copy(look).add(new THREE.Vector3(0,2.4,8));return true;}if(!this.activity&&!this.toyView){this.view.reset();return false;}
+ if(this.diningRest){
+  const {seat}=this.diningRest;
+  const {root,table,chairs}=this.town.dining;
+  const chair=chairs.find(node=>node.userData.diningChair===seat.id);
+  look.set(seat.x,1.34,seat.z).lerp(new THREE.Vector3(root.position.x,1.39,root.position.z),.38);
+  const x=seat.x-root.position.x,z=seat.z-root.position.z;
+  position.copy(look).add(new THREE.Vector3(x*.95+(z===0?0:3.85),2.65,z*.78+(x===0?0:4.15)));
+  const foreground=this.town.house.children.filter(node=>node!==root&&!node.name.startsWith('house '));
+  this.view.prepare([...foreground,...chairs.filter(node=>node!==chair)],player,[table,chair]);
+  return true;
+ }
+ if(isCampPlay(this.activity)){
  const spot=CAMP[this.activity.slice(5)];
  look.set(spot.x-.64,spot.focusY,spot.z);
  if(this.activity==='camp-window'){
   const time=this.activityTime;
   const drift=reduced?0:THREE.MathUtils.smoothstep(time,1.8,4.7)*(1-THREE.MathUtils.smoothstep(time,5.55,7));
-  look.set(spot.x,2.84+.18*drift,spot.z);
-  position.set(spot.x+8.4-1.15*drift,3.12,spot.z-1.25*(1-drift));
+  const glass=this.town.camp.window.root;
+  look.set(spot.x,2.92+.19*drift,spot.z);
+  const tight=camera.aspect>.95?1.32:0;
+  position.set(spot.x+8.35-tight-.62*drift,3.28,spot.z-1.43*(1-drift));
+  const foreground=this.town.house.children.filter(node=>node!==glass&&node!==this.family?.root&&
+    !node.name.startsWith('house '));
+  this.view.prepare(foreground,player,[glass]);
   return true;
  }
  if(this.activity==='camp-read'){
@@ -164,8 +220,9 @@ if(kit.puppet)this.family=new HomeFamily(town,kit);
  const bed=this.activity==='camp-bed';
  position.set(spot.x-(bed?6.3:6.9),bed?4.7:2.08,spot.z+(bed?2.5:.05));
  if(this.activity==='camp-tent'){
-  look.set(spot.x-.18,.87,spot.z);
-  position.set(spot.x-6.45,1.84,spot.z+.37);
+  const settle=reduced?1:THREE.MathUtils.smoothstep(this.activityTime,.8,2.7);
+  look.set(spot.x+.14,1.12+.11*settle,spot.z);
+  position.set(spot.x-6.12+.63*settle,2.77+.89*settle,spot.z+1.02+.1*settle);
   const roots=this.town.house.children
    .filter(node=>node!==this.town.camp.tent&&node!==this.home.root&&!node.name.startsWith('house '))
    .filter(node=>node.isGroup||node.isMesh)

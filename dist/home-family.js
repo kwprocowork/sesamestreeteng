@@ -1,3 +1,4 @@
+import {diningApproaches} from './home-dining.js?v=159';
 import {sculptAdultParent} from './adult-parent-features.js?v=104';
 import * as THREE from './assets/three.module.js';
 import {ActivityCamera} from './schoolbus/activity-camera.js?v=104';
@@ -47,9 +48,12 @@ export class HomeFamily{
   const playerPosition=player?.position.clone();
   const radius=e.radius+1.03;
   const routeable=(x,z)=>passable(x,z)&&(!playerPosition||Math.hypot(x-playerPosition.x,z-playerPosition.z)>radius);
-  for(const offset of [0,.77,-.77,Math.PI/2,-Math.PI/2,Math.PI]){
-    const angle=seat.yaw+offset;
-    const approach=centre.clone().add(new THREE.Vector3(Math.sin(angle)*distance,0,Math.cos(angle)*distance));
+  const targets=seat.dining?diningApproaches(seat,distance):
+    [0,.77,-.77,Math.PI/2,-Math.PI/2,Math.PI].map(offset=>[
+      centre.x+Math.sin(seat.yaw+offset)*distance,centre.z+Math.cos(seat.yaw+offset)*distance
+    ]);
+  for(const [x,z] of targets){
+    const approach=new THREE.Vector3(x,0,z);
     if(!this.safe(approach.x,approach.z))continue;
     const route=findWorldRoute([start.x,start.z],[approach.x,approach.z],bounds,routeable);
     if(route)return {seat,route,approach,passable,step:1,sitAge:null,arrive:null,blockedTime:0};
@@ -67,8 +71,8 @@ export class HomeFamily{
   if(!seats.length||this.time<(this.nextSeatCheck??0))return;
   this.nextSeatCheck=this.time+.75;
   for(const seat of seats){
-    if(this.parents.some(parent=>parent.chair?.seat.id===seat.id))continue;
-    const waiting=this.parents.filter(parent=>!parent.chair&&parent!==this.departure?.parent)
+    if(seat.id===this.town.playerDiningSeat||this.parents.some(parent=>parent.chair?.seat.id===seat.id))continue;
+    const waiting=this.parents.filter(parent=>!parent.chair&&parent!==this.departure?.parent&&(!seat.dining||this.time>=(parent.diningUntil??(parent.parentRole==='mama'?4:9))))
       .sort((a,b)=>Math.hypot(a.pos.x-seat.x,a.pos.z-seat.z)-Math.hypot(b.pos.x-seat.x,b.pos.z-seat.z));
     for(const parent of waiting){
       const chair=this.chairApproach(parent,seat,player);
@@ -131,6 +135,13 @@ export class HomeFamily{
  }
  tickChair(e,dt,t,player,{reduced,talking,speaking,activeProp,approaching}){
   const chair=e.chair;
+  if(chair.seat.dining&&chair.sitAge!==null&&this.time>=chair.leaveAt&&!talking&&!approaching&&
+     chair.approach.distanceTo(player.position)>e.radius+1){
+    this.releaseChair(e);
+    e.diningUntil=this.time+10+Math.random()*8;
+    e.wait=1;
+    return;
+  }
   if(chair.sitAge===null){
     if(talking===e||approaching||activeProp)return;
     const nextPoint=chair.route[chair.step];
@@ -160,6 +171,7 @@ export class HomeFamily{
       if(chair.step<chair.route.length)return;
     }
     chair.sitAge=0;
+    chair.leaveAt=this.time+6+Math.random()*6;
     chair.arrive=e.pos.clone();
     chair.yaw=e.yaw;
     chair.legHeights=(e.g.userData.legs||[]).map(leg=>leg.position.y);

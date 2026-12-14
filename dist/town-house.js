@@ -1,3 +1,4 @@
+import {buildHomeDining} from './home-dining.js?v=159';
 import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=153';
 import {decorateMusicRoom} from './music-living-room.js?v=128';
 import {makeRoomDoors,hallDoors} from './home-rooms.js?v=152';
@@ -591,7 +592,9 @@ export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait
     node.material.bumpMap=detailTexture('cloth');node.material.bumpScale=.024;node.material.roughness=.91;
   });
   const starter=buildStarterFurniture(house,suite.groups.storage,box);
-  return {suite,camp,starter,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory};
+  const dining=buildHomeDining(house);
+  dining.place(-7.5,6.1);
+  return {suite,camp,starter,dining,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory};
 }
 
 export function showcaseCameraGoal(position,look,aspect,fov,orbit){

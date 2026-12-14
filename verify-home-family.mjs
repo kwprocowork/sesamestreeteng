@@ -54,3 +54,38 @@ assert(parent.pos.distanceTo(departureStart)>.15,'the parent walks toward the ch
 assert(parent.pos.distanceTo(player.position)<3.85);
 assert(family.safe(parent.pos.x,parent.pos.z,parent.radius));
 console.log('PASS: departure parent walks to conversation distance on safe floor.');
+
+const {buildHomeDining,diningApproaches}=await import('./dist/home-dining.js');
+const {houseRoute}=await import('./dist/town-house.js');
+const {HOME_ROUTINES}=await import('./dist/schoolbus/layout.js');
+const dining=buildHomeDining(house);
+dining.place(-7.5,6.1);
+assert.equal(dining.chairs.length,4);
+assert.equal(new Set(dining.seats.map(seat=>seat.id)).size,4);
+for(const seat of dining.seats){
+  assert(!canWalkInHouse(seat.x,seat.z,dining.blocks),'a dining chair has a physical footprint');
+  assert(diningApproaches(seat,1.21).some(([x,z])=>
+    canWalkInHouse(x,z,dining.blocks)&&houseRoute(ROOM.start,[x,z],dining.blocks)
+  ),seat.id+' has a walkable approach');
+}
+for(const point of [[HOME_ROUTINES.fridge.approach[0],HOME_ROUTINES.fridge.approach[2]],ROOM.door,ROOM.mat]){
+  assert(houseRoute(ROOM.start,point,dining.blocks),'dining preserves fridge, door, and mat access');
+}
+family.departure=null;
+family.resetSeating();
+town.livingChairs=dining.seats;
+town.playerDiningSeat=dining.seats[0].id;
+town.canWalk=(x,z)=>canWalkInHouse(x,z,dining.blocks);
+player.position.set(0,0,7.8);
+const used=new Set();
+let standingAfterDining=false;
+for(let i=0;i<800;i++){
+  family.tick(.05,i*.05,player);
+  for(const parent of family.parents){
+    assert.notEqual(parent.chair?.seat.id,town.playerDiningSeat,'parents leave the child’s chair free');
+    if(parent.chair?.sitAge>=.57)used.add(parent);
+    if(used.has(parent)&&!parent.chair)standingAfterDining=true;
+  }
+}
+assert(used.size&&standingAfterDining,'a parent sits in the dining nook, then returns to roaming');
+console.log('PASS: four dining chairs have walkable approaches, reserve an occupied seat, and leave the fridge, mat and exit accessible.');

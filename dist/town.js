@@ -1,3 +1,4 @@
+import {diningBlocks} from './home-dining.js?v=159';
 import {townGrade} from './hillside-streets.js?v=156';
 import {roomWalk} from './home-rooms.js?v=152';
 import {buildCompactTown} from './compact-town.js?v=156';
@@ -9,8 +10,8 @@ import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './s
 import {placedHouseBlocks} from './home-goods.js?v=123';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse} from './town-house.js?v=153';
-export {ROOM} from './town-house.js?v=153';
+import {buildHouseInterior,canWalkInHouse,canPlaceRoomFurniture} from './town-house.js?v=159';
+export {ROOM} from './town-house.js?v=159';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
@@ -100,8 +101,8 @@ export class TownWorld {
     this.blocks = [];
     this.street.add(this.route);
     this.scene.add(this.house,this.street);
-    const {suite,camp,starter,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
-    this.suite=suite;this.camp=camp;this.starter=starter;this.homeArea='hall';
+    const {suite,camp,starter,dining,window,door,updateShelf,refreshPosters,refreshCabinet,updateInventory}=buildHouseInterior(this);
+    this.suite=suite;this.camp=camp;this.starter=starter;this.dining=dining;this.homeArea='hall';
     for(const group of Object.values(suite.groups)){group.visible=false;scene.add(group);}
     this.window=window;this.mainDoor=door;this.updateShelf=updateShelf;this.paintHouseInventory=updateInventory;
     this.houseObstacles=[];this.refreshPosters=refreshPosters;this.refreshCabinet=refreshCabinet;
@@ -113,8 +114,13 @@ export class TownWorld {
     const furnishing=starterFurnitureState(state);
     this.starter.sync(furnishing);
     this.storageObstacles=starterFurnitureBlocks(furnishing,true);
-    this.livingChairs=livingRoomChairs(furnishing);
-    this.houseObstacles=[...placedHouseBlocks(state.houseLayout),...starterFurnitureBlocks(furnishing)];
+    const placed=[...placedHouseBlocks(state.houseLayout),...starterFurnitureBlocks(furnishing)];
+    const diningSites=[[-7.5,6.1],[-6.3,5.7],[-8.3,-4.2],[-6,1.4],[-5,6.8]];
+    const spot=diningSites.find(([x,z])=>diningBlocks(x,z).every(block=>canPlaceRoomFurniture(block,placed)));
+    this.dining.root.visible=!!spot;
+    if(spot)this.dining.place(...spot);
+    this.livingChairs=[...(spot?this.dining.seats:[]),...livingRoomChairs(furnishing)];
+    this.houseObstacles=[...placed,...(spot?this.dining.blocks:[])];
     this.paintHouseInventory(state);
   }
   buildStreet(places) {
@@ -216,41 +222,81 @@ export class TownWorld {
   drawWindowView(renderer, time, reduced) {
     const slot=this.camp.window;
     if(!slot.target){
-      slot.target=new THREE.WebGLRenderTarget(512,512);
-      slot.camera=new THREE.PerspectiveCamera(49,1,.3,360);
-      slot.sky=new THREE.Color(0xb5e5f0);
-      slot.fog=new THREE.Fog(slot.sky,102,215);
-      // Put the film on the inside face of the existing window, behind its folds.
+      slot.target=new THREE.WebGLRenderTarget(672,712);
+      slot.camera=new THREE.PerspectiveCamera(54,672/712,.3,330);
+      slot.sky=new THREE.Color(0xbde5f5);
+      slot.fog=new THREE.Fog(slot.sky,81,170);
+      slot.daylight=new THREE.Group();
+      slot.daylight.name='Curtain-view sky and sunlight';
+      const fill=new THREE.HemisphereLight(0xffefd7,0xaac0ca,1.64);
+      const sun=new THREE.DirectionalLight(0xffddb5,2.38);
+      sun.position.set(-25,42,49);
+      sun.target.position.set(13,0,20);
+      sun.castShadow=true;
+      sun.shadow.mapSize.set(1024,1024);
+      Object.assign(sun.shadow.camera,{left:-43,right:43,top:43,bottom:-43,near:.5,far:130});
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.bias=-.00015;sun.shadow.normalBias=.09;
+      sun.shadow.autoUpdate=false;
+      slot.daylight.add(fill,sun,sun.target);
+      slot.sun=sun;
+      const cloudMaterial=new THREE.MeshBasicMaterial({color:0xfff9ee});
+      const cloudPuff=new THREE.SphereGeometry(1,16,10);
+      slot.clouds=[[-42,15,-58],[-9,15,-53],[21,21,-79]].map(([x,y,z],i)=>{
+        const cloud=new THREE.Group();cloud.position.set(x,y,z);
+        cloud.userData.startX=x;
+        for(const [dx,dy,w,h] of [[-5,-.4,5.2,1.0],[-1,.1,5.1,1.65],[2.5,.75,3.8,1.48],[6,-.37,5.2,.95]]){
+          const puff=new THREE.Mesh(cloudPuff,cloudMaterial);
+          puff.position.set(dx,dy,0);puff.scale.set(w*(1+i*.12),h,2.1);
+          cloud.add(puff);
+        }
+        slot.daylight.add(cloud);
+        return cloud;
+      });
+      // Linear scene render, displayed behind the existing framed window.
       const screen=new THREE.Mesh(new THREE.PlaneGeometry(4.98,5.28),
         new THREE.MeshBasicMaterial({map:slot.target.texture}));
+      screen.name='Live 3D view of the harbour streets';
       screen.position.set(0,3.02,.116);
       slot.root.add(screen);
     }
-    if(slot.lastTime!==undefined&&(time===slot.lastTime||
-      time>slot.lastTime&&(reduced||time-slot.lastTime<.08)))return;
+    const rebuild=slot.streetSignature!==this.streetSignature;
+    if(!rebuild&&slot.lastTime!==undefined&&time>=slot.lastTime&&
+       (reduced||time-slot.lastTime<.10))return;
     slot.lastTime=time;
-    const pan=reduced?0:THREE.MathUtils.smoothstep(time,0,6.7);
-    // Start above the main street, ahead of the house roofs, and glide toward the harbour bridge.
-    slot.camera.position.set(3-7*pan,39+3*pan,20-6*pan);
-    slot.camera.lookAt(-4+7*pan,5.5,-18);
-    const visible=this.scene.children.filter(o=>o!==this.street&&!o.isLight).map(o=>[o,o.visible]);
+    slot.streetSignature=this.streetSignature;
+    const pan=reduced?0:THREE.MathUtils.smoothstep(time,.58,6.6);
+    // A diagonal glide gives the near houses, bridge and distant rooftops different parallax.
+    slot.camera.position.set(28-6.2*pan,23.5+1.6*pan,55-1.6*pan);
+    slot.camera.lookAt(-1.6*pan,7.85,27.5);
+    slot.clouds.forEach(cloud=>cloud.position.x=cloud.userData.startX+(reduced?0:pan*2.7));
+    const visible=this.scene.children.filter(o=>o!==this.street).map(o=>[o,o.visible]);
     const oldStreet=this.street.visible,oldRoute=this.route.visible;
     const oldBackground=this.scene.background,oldFog=this.scene.fog,target=renderer.getRenderTarget(),tone=renderer.toneMapping;
-    const shadowUpdate=renderer.shadowMap?.autoUpdate;
+    const shadowUpdate=renderer.shadowMap?.autoUpdate,shadowDirty=renderer.shadowMap?.needsUpdate;
     try{
       visible.forEach(([object])=>object.visible=false);
+      this.scene.add(slot.daylight);
       this.street.visible=true;this.route.visible=false;
       this.scene.background=slot.sky;this.scene.fog=slot.fog;
       renderer.toneMapping=THREE.NoToneMapping;
-      if(renderer.shadowMap)renderer.shadowMap.autoUpdate=false;
+      if(renderer.shadowMap){
+        renderer.shadowMap.autoUpdate=false;
+        renderer.shadowMap.needsUpdate=rebuild;
+        slot.sun.shadow.needsUpdate=rebuild;
+      }
       renderer.setRenderTarget(slot.target);
       renderer.render(this.scene,slot.camera);
     }finally{
+      slot.daylight.removeFromParent();
       this.street.visible=oldStreet;this.route.visible=oldRoute;
       for(const [object,wasVisible] of visible)object.visible=wasVisible;
       this.scene.background=oldBackground;this.scene.fog=oldFog;
       renderer.toneMapping=tone;
-      if(renderer.shadowMap)renderer.shadowMap.autoUpdate=shadowUpdate;
+      if(renderer.shadowMap){
+        renderer.shadowMap.autoUpdate=shadowUpdate;
+        renderer.shadowMap.needsUpdate=shadowDirty;
+      }
       renderer.setRenderTarget(target);
     }
   }

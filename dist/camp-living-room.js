@@ -3,7 +3,7 @@ import * as THREE from './assets/three.module.js';
 
 export const CAMP = {
   window: {label:'Open the curtain',x:-13.52,z:3.7,approach:[-10.85,4.75],focusY:2.95},
-  tent: {label:'Play inside the tent',x:10.55,z:2.4,approach:[7.55,2.4],inside:[10.67,2.4],focusY:1.35},
+  tent: {label:'Play inside the tent',x:10.55,z:2.4,approach:[7.55,2.4],inside:[9.42,2.4],focusY:1.35},
   bed: {label:'Bounce on the bed',x:11.50,z:7.35,approach:[8.55,7.54],inside:[11.0,7.54],focusY:1.50,top:1.24},
   horse: {label:'Ride the rocking horse',x:7.52,z:4.08,approach:[6.04,4.22],focusY:1.17},
   read: {label:'Read a Sesame Street book',x:12.13,z:-2.85,approach:[9.80,-2.85],focusY:1.95},
@@ -144,6 +144,8 @@ export function furnishCampLivingRoom({house,box,orb},shell){
     orb(0x85cfda,x,.23,z,.43,.16,.40,tent);
   }
 
+  orb(0x9bdce2,0,.225,-.89,.52,.13,.48,tent);
+
   const tentGlow=group('Tent lantern and fireflies',tent,.86,-.66);
   orb(0x594b69,0,.32,0,.24,.12,.24,tentGlow);
   const lantern=orb(0xffcf62,0,.56,0,.17,.25,.17,tentGlow);
@@ -275,7 +277,7 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
     const [endX,endZ]=spot.inside;
     player.position.set(THREE.MathUtils.lerp(startX,endX,travel),0,THREE.MathUtils.lerp(startZ,endZ,travel));
     if(key==='tent'){
-      // Crouch before crossing the flap, then lie with the head toward the open entrance.
+      // Settle with the head toward the rear wall, ahead of the back seam.
       const lie=smooth((time-.18)/1.12)*(1-smooth((time-dismount)/.84));
       const wonder=smooth((time-2.0)/.58)*(1-smooth((time-5.55)/.5));
       const reach=smooth((time-1.78)/.55)*(1-smooth((time-3.2)/.4));
@@ -283,8 +285,10 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
       player.position.y=.13+.085*lie;
       rig.position.y=.43-.26*lie;
       player.rotation.order='YXZ';
-      player.rotation.y=Math.PI/2;
-      player.rotation.x=-1.36*lie;
+      const turn=smooth((time-.12)/1.07)*(1-smooth((time-dismount)/.54));
+      player.rotation.y=Math.PI/2-Math.PI*turn;
+      player.rotation.x=-1.37*lie;
+      rig.rotation.x=.22*lie;
       rig.rotation.z=cheer*.054;
       side.forEach((leg,i)=>{
         leg.rotation.x=lie*(i?-.39:-.54)+(i?1:-1)*cheer*.16;
@@ -299,7 +303,8 @@ export function tickCampPlay(model,id,player,rig,time,reduced){
         const phase=(reduced?i*.68:time*(1+i*.09)+i*1.3);
         fly.visible=wonder>.05;
         fly.position.set(-.57+.56*Math.cos(phase),.84+.35*Math.sin(phase*.77)+i*.075,.18+.61*Math.sin(phase));
-        fly.scale.setScalar(.55+.45*wonder*(.5+.5*Math.cos(phase)));
+        const pulse=.55+.45*wonder*(.5+.5*Math.cos(phase));
+        fly.scale.set((.056+i%3*.023)*pulse,.057*pulse,.057*pulse);
       });
     }else{
       const cycles=THREE.MathUtils.clamp((time-climb)/.81,0,3);
