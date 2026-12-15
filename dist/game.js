@@ -45,7 +45,7 @@ import {JOBS,SOCIAL_LINES,GREETINGS,neighbourAppearance,pickNeighbourChat} from 
 import {StoryFestival} from './schoolbus/story-festival.js?v=158';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
-import {SchoolGraphics} from './schoolbus/graphics.js?v=161';
+import {SchoolGraphics} from './schoolbus/graphics.js?v=162';
 import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=159';
 import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=146';
 import {TaskCamera} from './task-camera.js?v=148';
@@ -58,12 +58,12 @@ import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=104';
 import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=104';
 import {SceneGraphics} from './graphics.js?v=104';
 import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=160';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=160';
-import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=150';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=162';
+import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=162';
 import {findWorldRoute} from './town-navigation.js?v=104';
 import {HomeRoutineEffects} from './home-routine-effects.js?v=141';
 import {FamilyPark,PARK_LINES,PARK_PLAY_SECONDS,chooseParkDay,parkTimeLeft} from './family-park.js?v=144';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=160';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=162';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {KITE_KING,KITE_TELL} from './kite-and-king.js?v=148';
 import {WEATHER,WEATHER_TELL} from './weather.js?v=145';
@@ -2642,7 +2642,15 @@ function aimTownCamera(view,cinematic,blend){
   // A hill can lift the camera and its target together. Preserve the orbit itself.
   const lift=Math.max(0,townWorld.heightAt(cameraGoal.x,cameraGoal.z)+.8-cameraGoal.y);
   cameraGoal.y+=lift;lookGoal.y+=lift;
-  const projection=townPanorama?.84:camera.aspect<.82?.69:.75;
+  let projection=townPanorama?.84:camera.aspect<.82?.69:.75;
+  if(!cinematic&&schoolWheel?.root.visible&&schoolWheel.focus){
+   const focus=schoolWheel.focus,origin=schoolWheel.root.position;
+   const distance=Math.max(2.75,2.68/camera.aspect)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+   const side=schoolWheel.cameraSide;
+   cameraGoal.lerp(wheelEye.set(origin.x+side*1.36,origin.y+4.65,origin.z+distance+.15),focus);
+   lookGoal.lerp(wheelTarget.set(origin.x,origin.y+2.6,origin.z+.38),focus);
+   projection=THREE.MathUtils.lerp(projection,1,focus);
+  }
   if(camera.zoom!==projection){camera.zoom=projection;camera.updateProjectionMatrix();}
  }
  camera.position.lerp(cameraGoal,blend);
@@ -3294,6 +3302,7 @@ function updateTownRadar(t){const el=$('townRadar');if(!el)return;el.hidden=town
 const PARENT_DEPARTURE='It is story time! Go outside through the main door.';
 const SCHOOL_DAY_KEY='littleStreet.schoolLife.v1';
 let schoolWheel=null;
+const wheelEye=new THREE.Vector3(),wheelTarget=new THREE.Vector3();
 let schoolWorld=null,dailyLife=new DailyLife(readSchoolDay()),schoolRiding=false,schoolMission=null,schoolFinalAccepted=false,schoolLastModel='I helped my friend.',schoolMove=null,schoolRoutineResume=null,schoolTickAt=0,schoolSaving=0,schoolLastCaption='';
 const schoolRoutes={};
 const storyClock=new StoryClock();
@@ -3567,6 +3576,7 @@ function tickSchoolWheel(dt,calm){
 }
 function spinTownWheel(){
  if(townView!=='town'||schoolMission||!schoolWheel?.near(player)||!schoolWheel.spin())return false;
+ schoolWheel.cameraSide=player.position.x<schoolWheel.root.position.x?1:-1;
  stopInput();schoolRiding=false;beacon.visible=false;
  return true;
 }

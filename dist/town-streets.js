@@ -127,6 +127,9 @@ function lantern(kit,x,y,z) {
   box(0xffd797,x,y,z+.10,.21,.31,.198,0,0,0,'light');
   round(iron,x,y+.205,z+.10,.18,.122,.18);
   round(iron,x,y-.185,z+.10,.15,.08,.145);
+  round(0xd49840,x,y+.15,z+.10,.166,.026,.166);
+  round(0xd49840,x,y-.145,z+.10,.153,.026,.153);
+  kit.oval(0xf7b549,x,y-.255,z+.10,.052,.068,.052);
   for(const a of [-1,1])for(const b of [-1,1])box(iron,x+a*.105,y,z+.1+b*.099,.025,.33,.024);
 }
 
@@ -482,13 +485,20 @@ function stand(kit, x,z,seed) {
     box(0xb0784c,x+side*.46,1.14,z,.48,.16,.32);
     for(let i=0;i<6;i++)oval(flowers[(i+seed)%flowers.length],x+side*.46+(i%3-1)*.11,1.27,z+(i>2?.08:-.04),.076,.07,.076);
   }
-  for(let i=0;i<8;i++)box(i%2?cream:0xb96750,x+(i-3.5)*.243,2.18,z,.245,.073,.85,.23);
+  for(let i=0;i<8;i++){
+    const color=i%2?cream:0xb96750,px=x+(i-3.5)*.243;
+    box(color,px,2.18,z,.245,.073,.85,.23);
+    box(color,px,2.02,z+.41,.245,.16,.048);
+    oval(color,px,1.945,z+.41,.122,.076,.025);
+  }
 }
 
 function streetLamp(kit,x,z) {
   const {box,round}=kit;
   round(0x536052,x,.18,z,.17,.36,.17);
   round(iron,x,1.48,z,.059,2.81,.059);
+  round(iron,x,.51,z,.11,.32,.11);
+  for(const y of [.36,.67,2.78])round(0xd49840,x,y,z,.118,.047,.118);
   beam(box,iron,[x,2.82,z],[x+.13,3.13,z],.05);
   beam(box,iron,[x+.13,3.13,z],[x+.40,3.13,z],.05);
   lantern(kit,x+.38,2.61,z+.27);

@@ -3,7 +3,7 @@ import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
 import {buildTownFacility} from './town-architecture.js?v=160';
 import {townGrade} from './hillside-streets.js?v=156';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=160';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=162';
 
 const venues = {
  emporium: [3,0xf7c991,0x348b81],

@@ -21,7 +21,8 @@ const bounds=new T.Box3(new T.Vector3(-40,0,-40),new T.Vector3(40,9,40));
 for(const yaw of [-1.2,-.6,0,.6,1.2]){const look=new T.Vector3(0,1.4,0),pos=look.clone().add(new T.Vector3(Math.sin(yaw)*12,9,Math.cos(yaw)*12));constrainActivityGoal(camera,pos,look,bounds,{position:new T.Vector3()});assert(Math.abs(Math.atan2(pos.x-look.x,pos.z-look.z)-yaw)<.01,'safe manual heading retained');}
 const townOrbit={yaw:0,pitch:0,zoom:1,manual:false},heading=Math.PI;
 Object.assign(ctx,{townView:'town',townPanorama:false,TOWN_FOLLOW_HEADING:heading,townOrbit,
-  townWorld:{heightAt:townGrade},HOME,constrainActivityGoal});
+  townWorld:{heightAt:townGrade},HOME,constrainActivityGoal,
+  schoolWheel:null,wheelEye:new T.Vector3(),wheelTarget:new T.Vector3()});
 ctx.player.userData={};
 const forward=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
 for(const aspect of [.74,1.78]){
@@ -34,6 +35,18 @@ for(const aspect of [.74,1.78]){
   camera.updateMatrixWorld(true);
   const doorway=entrance.project(camera);
   assert(Math.abs(doorway.x)<.36&&Math.abs(doorway.x)>.08&&Math.abs(doorway.y)<.72,'house entrance fits the initial wide shot');
+  const original=camera.position.clone(),zoom=camera.zoom;
+  const position=new T.Vector3(23.5,townGrade(23.5,38.1),38.1);
+  ctx.schoolWheel={root:{visible:true,position},focus:1,cameraSide:-1};
+  vm.runInContext("aimTownCamera('town',false,1)",ctx);
+  camera.updateMatrixWorld(true);
+  for(const x of [-1.92,1.92])for(const y of [.5,4.4]){
+    const point=position.clone().add(new T.Vector3(x,y,.4)).project(camera);
+    assert(Math.abs(point.x)<1&&Math.abs(point.y)<1,'wheel fits during spin');
+  }
+  ctx.schoolWheel.focus=0;
+  vm.runInContext("aimTownCamera('town',false,1)",ctx);
+  assert(camera.position.distanceTo(original)<.001&&camera.zoom===zoom,'wheel restores town view');
   ctx.player.position.set(0,townGrade(0,0),0);
   for(const avatarHeading of [0,Math.PI/2,Math.PI,-Math.PI/2]){
     ctx.player.rotation={y:avatarHeading};

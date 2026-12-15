@@ -1,6 +1,6 @@
 import {SchoolTHREE as THREE,SCHOOL_RENDER} from './core.js?v=104';
 import {lightingProfile} from './light-profiles.js?v=152';
-import {createSchoolFX} from './post.js?v=161';
+import {createSchoolFX} from './post.js?v=162';
 // Values come from the Schoolbus v223 rig. r187 needs a photometric conversion.
 export class SchoolGraphics{
  constructor(scene,renderer,camera){this.scene=scene;this.renderer=renderer;this.camera=camera;this.sourceLights=[];this.shadowSpan=30;this.originalRender=renderer.render.bind(renderer);this.inPass=false;
@@ -17,18 +17,34 @@ export class SchoolGraphics{
   this.fill=new THREE.AmbientLight(0xf5fff1,.08*Math.PI);this.sourceLights.push(this.fill);scene.add(this.fill);this.fx=createSchoolFX(scene,renderer,camera);
   renderer.render=(s,c)=>{if(this.inPass||s!==this.scene||c!==this.camera||!this.fx.ok||!this.fx.on)return this.originalRender(s,c);this.inPass=true;try{this.fx.render();}finally{this.inPass=false;renderer.setRenderTarget(null);}};
  }
- prepare(){}
+ prepare(){
+  const limit=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
+  this.scene.traverseVisible(node=>{
+   if(!node.isMesh)return;
+   const material=node.material;
+   for(const map of [material.map,material.normalMap,material.roughnessMap]){
+    if(!map||map.isVideoTexture||map.anisotropy>=limit||map.wrapS!==THREE.RepeatWrapping)continue;
+    map.anisotropy=limit;
+    map.needsUpdate=true;
+   }
+  });
+ }
  update(mode,player,context){
   const profile=lightingProfile(mode,context);
   const indoor=profile?.inside??['house','wants','ball','cat','comparison'].includes(mode);
   const night=mode==='night',town=mode==='town',p=player.position;
   for(const light of this.scene.children)if(light.isLight&&!this.sourceLights.includes(light))light.visible=false;
 
-  this.rim.intensity=night?.05:indoor?.23:.36;
+  const location=context?.homeArea??context?.chapter;
+  if(this.lastMode!==mode||this.lastLocation!==location){
+   this.prepare();
+   this.lastMode=mode;this.lastLocation=location;
+  }
+  this.rim.intensity=night?.05:indoor?.54:.68;
   this.rim.color.setHex(indoor?0xffe0b5:0xc8ecff);
   this.hemi.color.setHex(profile?.fill??0xdcecff);
   this.hemi.groundColor.setHex(profile?.ground??0xcadbb8);
-  this.hemi.intensity=(profile?.ambient??(night?.23:indoor?.61:town?.36:.70))*Math.PI;
+  this.hemi.intensity=(profile?.ambient??(night?.23:indoor?.61:town?.36:.70))*Math.PI*(night?1:.91);
   this.key.color.setHex(profile?.color??0xfff0dc);
   this.key.intensity=(profile?(indoor?profile.key:.19):(night?.3:indoor?.66:town?.24:.62))*Math.PI;
   this.key.castShadow=indoor&&(Boolean(profile)||mode!=='house')&&!night;
@@ -52,11 +68,17 @@ export class SchoolGraphics{
   this.key.shadow.radius=profile?.inside?2:3;
 
   this.sun.visible=!indoor&&!night;
-  this.sun.intensity=(town?1.16:profile?.key??.85)*Math.PI;
+  this.sun.intensity=(town?1.24:profile?.key??.85)*Math.PI;
   this.sun.color.setHex(town?0xffdfad:profile?.color??0xfff1d6);
   this.sun.shadow.normalBias=(town||profile?.inside===false) ? .014 : .02;
   // Keep the shadow frustum steady through each walking stride.
-  const snap=68/this.sun.shadow.mapSize.x;
+  const extent=town?27:24;
+  const shadowCamera=this.sun.shadow.camera;
+  if(shadowCamera.right!==extent){
+    Object.assign(shadowCamera,{left:-extent,right:extent,top:extent,bottom:-extent});
+    shadowCamera.updateProjectionMatrix();
+  }
+  const snap=2*extent/this.sun.shadow.mapSize.x;
   const sx=Math.round(p.x/snap)*snap,sz=Math.round(p.z/snap)*snap;
   const sy=Math.round(p.y*.5)*2;
   this.sun.position.set(sx+(town?-46:profile?.side[0]??34),sy+(town?27:profile?25:50),sz+(profile?.side[1]??22));

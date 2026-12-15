@@ -1,7 +1,7 @@
 import {diningBlocks} from './home-dining.js?v=159';
 import {townGrade} from './hillside-streets.js?v=156';
 import {roomWalk} from './home-rooms.js?v=152';
-import {buildCompactTown} from './compact-town.js?v=160';
+import {buildCompactTown} from './compact-town.js?v=162';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
@@ -10,8 +10,8 @@ import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './s
 import {placedHouseBlocks} from './home-goods.js?v=160';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse,canPlaceRoomFurniture} from './town-house.js?v=160';
-export {ROOM} from './town-house.js?v=160';
+import {buildHouseInterior,canWalkInHouse,canPlaceRoomFurniture} from './town-house.js?v=162';
+export {ROOM} from './town-house.js?v=162';
 import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=160';
 import {findWorldRoute} from './town-navigation.js?v=104';
 

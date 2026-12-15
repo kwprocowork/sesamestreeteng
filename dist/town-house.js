@@ -554,6 +554,20 @@ export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait
     box(0x8585ab,x+Math.sign(-x)*.16,.68,mid,.08,1.36,depth,side);
   }
   const ceiling=wall('ceiling');
+  // Recessed crown rails and painted beadboard sit inside the existing wall trim.
+  for(const [drop,thickness,depthIn,color] of [[.23,.17,.33,PALE],[.37,.09,.28,0xe4af62],[.47,.07,.23,0xffefc6]]){
+    box(color,0,height-drop,back+.12,width,thickness,depthIn,backWall);
+    box(color,0,height-drop,front-.12,width,thickness,depthIn,frontWall);
+    for(const [x,side] of [[left,leftWall],[right,rightWall]]){
+      box(color,x-Math.sign(x)*.12,height-drop,mid,depthIn,thickness,depth,side);
+    }
+  }
+  for(const [x,side] of [[left,leftWall],[right,rightWall]]){
+    const edge=x-Math.sign(x)*.21;
+    for(let z=back+.4;z<front-.2;z+=.65)box(0xaaaacb,edge,.7,z,.035,1.16,.045,side);
+    box(PALE,edge,1.34,mid,.12,.1,depth,side);
+    box(0xffdfa3,edge,.13,mid,.13,.16,depth,side);
+  }
   box(0xeee9d9,0,height,mid,width+.25,.26,depth+.25,ceiling);
   const light=new THREE.PointLight(0xffedd2,48,25,2);
   light.position.set(-4.8,height-.66,1.2);house.add(light);
