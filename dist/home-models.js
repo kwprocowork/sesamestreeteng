@@ -1,13 +1,14 @@
 import * as THREE from './assets/three.module.js';
-import { HOME_ITEM } from './home-goods.js?v=123';
+import { HOME_ITEM } from './home-goods.js?v=160';
 
+import {buildProduct} from './collections.js';
 export function homeModel(id,{cube:box,cyl,orb}){
   const item=HOME_ITEM.get(id);
   const g=new THREE.Group();
   g.name=id;
   const c=new THREE.Color(item.color).getHex(),cream=0xffedcd,ink=0x35445f;
   const b=(color,x,y,z,w,h,d)=>box(color,x,y,z,w,h,d,g);
-  const o=(color,x,y,z,w,h,d)=>orb(color,x,y,z,w,h,d,g);
+  const o=(color,x,y,z,w,h=w,d=w)=>orb(color,x,y,z,w,h,d,g);
   const cy=(color,x,y,z,r,h)=>{
     const mesh=cyl(color,x,y,z,r,h,g);
     mesh.userData.homeDisposable=true;
@@ -16,7 +17,17 @@ export function homeModel(id,{cube:box,cyl,orb}){
   const feet=(w,d,h)=>{
     for(const x of [-w,w])for(const z of [-d,d])b(0xc99770,x,h/2,z,.14,h,.14);
   };
-  if(id==='cloud-chair'||id==='berry-sofa'){
+  if(item.design){
+    const part=(geometry,color,x,y,z)=>{
+      const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.52}));
+      mesh.userData.homeDisposable=mesh.userData.homeMaterial=true;
+      mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;g.add(mesh);
+      return mesh;
+    };
+    const cone=(color,x,y,z,top,bottom,h,n=24)=>part(new THREE.CylinderGeometry(top,bottom,h,n),color,x,y,z);
+    const ring=(color,x,y,z,r,t)=>part(new THREE.TorusGeometry(r,t,8,32),color,x,y,z);
+    buildProduct(item,{b,o,cy,cone,ring});
+  }else if(id==='cloud-chair'||id==='berry-sofa'){
     const width=item.size[0];
     feet(width*.36,.48,.22);
     b(c,0,.44,0,width-.18,.45,1.42);

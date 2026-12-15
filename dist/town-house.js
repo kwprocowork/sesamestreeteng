@@ -1,3 +1,4 @@
+import {plaque} from './wayfinding.js';
 import {buildHomeDining} from './home-dining.js?v=159';
 import {CAMP,CAMP_SOFA,furnishCampLivingRoom} from './camp-living-room.js?v=153';
 import {decorateMusicRoom} from './music-living-room.js?v=128';
@@ -5,8 +6,8 @@ import {makeRoomDoors,hallDoors} from './home-rooms.js?v=152';
 import {finishHomeDepth} from './schoolbus/scene-depth.js?v=152';
 import {HOME_ROUTINES,PLAYMAT_BLOCKS,ROUTINE_BLOCKS} from './schoolbus/layout.js?v=153';
 import {detailTexture} from './graphics.js?v=104';
-import {HOME_ITEM,slotById} from './home-goods.js?v=123';
-import {homeModel} from './home-models.js?v=123';
+import {HOME_ITEM,slotById} from './home-goods.js?v=160';
+import {homeModel} from './home-models.js?v=160';
 import {buildStarterFurniture} from './storage-furniture.js?v=129';
 import * as THREE from './assets/three.module.js';
 
@@ -458,13 +459,14 @@ function buildStorage({house,box,cyl,orb,board},rack){
   }
   return toyStock;
 }
+import {quiltPattern} from './collections.js';
 function homeInventoryViews(kit,toyStock,baseSheet,rooms,rack){
   const {house,box,cyl,orb}=kit;
   const dynamic=new THREE.Group();house.add(dynamic);
   const linens=new THREE.Group(),stock=new THREE.Group();rooms.bedroom.add(linens);rack.add(stock);
   let signature='';
   return state=>{
-    const next=JSON.stringify([state.ownedItems,state.houseLayout,state.houseSheets,state.housePlush,state.playmatToys,state.playmatPositions,state.carriedToy]);
+    const next=JSON.stringify([state.ownedItems,state.houseLayout,state.houseSheets,state.housePlush,state.playmatToys,state.playmatPositions,state.carriedToy,state.displayToy,state.displayFurniture]);
     if(next===signature)return;
     signature=next;
     for(const item of [...dynamic.children,...linens.children,...stock.children,...toyStock.children]){
@@ -481,15 +483,22 @@ function homeInventoryViews(kit,toyStock,baseSheet,rooms,rack){
       model.position.set(spot.x,0,spot.z);model.rotation.y=p.turn*Math.PI/2;dynamic.add(model);
     }
     const stored=(state.ownedItems||[]).filter(id=>['furniture','decoration'].includes(HOME_ITEM.get(id)?.kind)&&!state.houseLayout?.[id]&&!state.playmatToys?.includes(id)&&state.carriedToy!==id);
+    const shelfPage=(ids,selected,capacity)=>{
+      const index=ids.indexOf(selected);
+      return Math.max(0,Math.floor((index<0?ids.length-1:index)/capacity));
+    };
+    const storagePage=shelfPage(stored,state.displayFurniture,36);
     stored.forEach((id,i)=>{
       const model=homeModel(id,{cube:box,cyl,orb});model.scale.setScalar(.21);
       model.position.set(13.28+(i%12)*.70,[2.86,4.10,5.29][Math.floor(i/12)%3],14.13);
-      model.rotation.y=Math.PI;stock.add(model);
+      model.visible=Math.floor(i/36)===storagePage;model.rotation.y=Math.PI;stock.add(model);
     });
     const toys=(state.ownedItems||[]).filter(id=>HOME_ITEM.get(id)?.kind==='toy'&&!(state.playmatToys||[]).includes(id)&&state.carriedToy!==id);
+    const toyPage=shelfPage(toys,state.displayToy,6);
     toys.forEach((id,i)=>{
       const toy=homeModel(id,{cube:box,cyl,orb});toy.scale.setScalar(1.12);
-      toy.position.set((i%3-1)*1.56,i<3?1.59:2.92,.16);
+      toy.visible=Math.floor(i/6)===toyPage;
+      toy.position.set((i%3-1)*1.56,i%6<3?1.59:2.92,.16);
       toyStock.add(toy);
     });
     const sheet=state.carriedToy===state.houseSheets||state.playmatToys?.includes(state.houseSheets)?null:HOME_ITEM.get(state.houseSheets);
@@ -499,7 +508,10 @@ function homeInventoryViews(kit,toyStock,baseSheet,rooms,rack){
       const {x,z}=BED;
       const color=new THREE.Color(sheet.color).getHex();
       box(color,x,.87,z+.44,3.32,.19,2.92,group);
-      if(sheet.id==='sheets-berry'){
+      if(sheet.design){
+        const pattern=new THREE.Group();pattern.position.set(x,.978,z+.44);group.add(pattern);
+        quiltPattern(sheet,(...args)=>box(...args,pattern),(...args)=>orb(...args,pattern));
+      }else if(sheet.id==='sheets-berry'){
         for(let i=0;i<7;i++)box(0xffe6c9,x,.974,z-.72+i*.36,3.12,.014,.11,group);
       }else for(let i=0;i<16;i++){
         const color=sheet.id==='sheets-stars'?0xffdf87:0xc3eff0;
@@ -515,14 +527,7 @@ function homeInventoryViews(kit,toyStock,baseSheet,rooms,rack){
   };
 }
 export function buildHouseInterior({house,night,cube:box,cyl,orb,figure,portrait}){
-  const board=(name,x,y,z,w,g)=>{
-    const h=w<1.7?.32:.63;
-    box(0xffd68f,x,y,z,w+.13,h+.12,.12,g);
-    canvasPanel(g,{x,y,z:z+.067,w,h,paint(ctx,cw,ch){
-      ctx.fillStyle='#225878';ctx.fillRect(0,0,cw,ch);
-      textLine(ctx,name,cw/2,ch*.52,cw*.91,Math.floor(ch*.63),'#fff4d8');
-    }});
-  };
+  const board=(name,x,y,z,w,g)=>plaque(g,name,x,y,z+.02,w,w<1.7?.32:.65,true);
   const kit={house,night,box,cyl,orb,board,figure,portrait};
   const {back,front,left,right,ceiling:height}=SHELL;
   const mid=(front+back)/2,depth=front-back,width=right-left;

@@ -1,11 +1,12 @@
 import {buildVideoGalleryFacade} from './gallery-building.js?v=149';
 import * as T from './assets/three.module.js';
 import {LivingEnvironment} from './environment.js?v=104';
-import {buildTownFacility} from './town-architecture.js?v=149';
+import {buildTownFacility} from './town-architecture.js?v=160';
 import {townGrade} from './hillside-streets.js?v=156';
-import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=156';
+import {buildStreetHouse,buildStreetSetting,pavedSurface,buildTownCanal} from './town-streets.js?v=160';
 
 const venues = {
+ emporium: [3,0xf7c991,0x348b81],
  house: [2, 0xf2cc91, 0x508487],
  ball: [3, 0x86c7be, 0x417e84],
  letters: [2, 0xeccb70, 0x658f76],
@@ -47,6 +48,16 @@ function buildVenue(p,g,world,index) {
  buildStreetHouse(g,{x:p.x,z:p.z,width:p.width,depth:p.depth,floors,color,accent,label:p.name,elevation,
    shop:Boolean(p.action)||['wants','comparison'].includes(p.id),seed:21+index*13,
    style:{cafe:'courtyard',comparison:'duplex',library:'terrace',train:'shed'}[p.id]});
+ if(p.id==='emporium'){
+   venue.position.y=elevation;
+   g.add(venue);
+   for(let i=-8;i<=8;i++){
+     const x=p.x+i*.65,color=i%2?0xfff2d6:0xe56847;
+     world.cube(color,x,2.79,front+.68,.65,.12,1.04,venue).rotation.x=.17;
+     world.cube(color,x,2.61,front+1.18,.649,.21,.12,venue);
+   }
+   return;
+ }
  if(p.action){venue.position.y=elevation;g.add(venue);buildTownFacility(p,venue,world,world.cube,{withFacade:false});}
 }
 

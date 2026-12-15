@@ -9,9 +9,11 @@ import {HOME, ROOM, PLAY_LIMIT, TRAVEL_TIME, TownWorld, playBudget, playDay, rou
 
 const lessons={...LESSONS,[RABBIT_STORY.id]:RABBIT_STORY,'mac-example':{title:'A Family Story'}};
 const places=townDestinations(lessons);
-const facilities=places.filter(p=>p.action);
+const venues=places.filter(p=>['video-gallery','emporium'].includes(p.id));
+assert.equal(venues.length,2);
+const facilities=places.filter(p=>p.action&&!venues.includes(p));
 assert.equal(facilities.length,7);
-assert.equal(places.length,Object.keys(lessons).length+facilities.length+1);
+assert.equal(places.length,Object.keys(lessons).length+facilities.length+venues.length+1);
 assert.equal(places.find(p=>p.id===RABBIT_STORY.id).name,'Rabbit’s Farm');
 assert.equal(places.at(-1).name,'A Family Story');
 assert.equal(signLines('Discovery Playroom').join(' '),'Discovery Playroom');
@@ -32,9 +34,9 @@ const world=new TownWorld(scene,{
  labelBoard:()=>{},
 });
 const painted=[];
-globalThis.document={createElement:()=>({getContext:()=>({
+globalThis.document={createElement:()=>({getContext:()=>new Proxy({
   fillRect(){},strokeRect(){},measureText(line){return {width:line.length*35};},fillText(line){painted.push(line);},
-})})};
+},{get:(t,k)=>t[k]||(()=>({addColorStop(){}}))})})};
 world.buildStreet(places);
 delete globalThis.document;
 assert(painted.includes('Sesame Street Town'));
@@ -46,7 +48,7 @@ for(const place of facilities){
 world.tick(2.5,false);
 world.tick(8,true);
 assert(world.water.every(item=>item.dot.parent),'fountain droplets remain animated meshes');
-assert(world.street.children.some(group=>group.children.some(mesh=>mesh.isInstancedMesh)));
+assert(world.street.getObjectByProperty('isInstancedMesh',true));
 world.show('house');
 assert.equal(world.street.visible,false);
 assert.equal(world.house.visible,true);
@@ -114,7 +116,8 @@ console.log('PASS: expanded town, seven attractions, full signs, collision-free 
 const interactionStart=source.indexOf('function interactTown()');
 const interactionEnd=source.indexOf('function markTownDestination(',interactionStart);
 let entries=0,activations=0;
-const sceneryGate=vm.createContext({
+let visits=0;
+const sceneryGate=vm.createContext({schoolWorld:null,townCommunityMove:null,townCommunityPlay:null,openShop:()=>visits++,
  $:()=>({hidden:true}),HOME,LESSONS:lessons,townView:'town',clock:{elapsedTime:5},townWorld:{useFacility(){activations++;}},toast(){},
  travelToStory:()=>entries++,showTownView:()=>entries++,
 });
@@ -124,6 +127,9 @@ for(const place of facilities){
  vm.runInContext('interactTown()',sceneryGate);
 }
 assert.equal(entries,0,'facilities play in the world without entering a story');assert.equal(activations,7);
+sceneryGate.townNear=venues.find(p=>p.id==='emporium');
+vm.runInContext('interactTown()',sceneryGate);
+assert.equal(visits,1);
 sceneryGate.townNear=places.find(p=>p.id==='ball');
 vm.runInContext('interactTown()',sceneryGate);
 assert.equal(entries,1,'story entrances remain playable');

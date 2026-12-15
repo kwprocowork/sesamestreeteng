@@ -43,27 +43,10 @@ export function signLines(text,maxLength=24){
   }
   return lines;
 }
+import {plaque} from './wayfinding.js';
 function sign(text,x,y,z,w,g,box,{green=false,maxLength=24}={}){
-  const lines=signLines(text,maxLength),h=Math.max(1.16,.55+lines.length*.66);
-  box(green?GOLD:0xfbd889,x,y,z,w+.22,h+.19,.19,g);
-  // The supplied renderer has no canvas context in geometry-only checks.
-  if(typeof document==='undefined')return;
-  const c=document.createElement('canvas');
-  c.width=1536;c.height=Math.round(c.width*h/w);
-  const ctx=c.getContext('2d');
-  ctx.fillStyle=green?'#105236':'#183257';
-  ctx.fillRect(0,0,c.width,c.height);
-  ctx.strokeStyle=green?'#f8d460':'#a8edff';ctx.lineWidth=7;
-  ctx.strokeRect(12,12,c.width-24,c.height-24);
-  ctx.fillStyle='#fff8dd';ctx.textAlign='center';ctx.textBaseline='middle';
-  let size=Math.floor((c.height-32)/lines.length*.7);
-  do {ctx.font='900 '+size+'px "Trebuchet MS", Arial, sans-serif';size--;}
-  while(lines.some(line=>ctx.measureText(line).width>c.width-76)&&size>12);
-  lines.forEach((line,i)=>ctx.fillText(line,c.width/2,(i+.5)*c.height/lines.length));
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-  tex.generateMipmaps=true;tex.anisotropy=4;
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}));
-  plate.position.set(x,y,z+.102);g.add(plate);
+  const h=Math.max(.86,Math.min(1.36,w*.183));
+  plaque(g,text,x,y,z+.08,w,h,green);
 }
 function windowPane(x,y,z,g,box,color=0x83d7ed){
   box(CREAM,x,y,z,1.58,1.94,.22,g);box(color,x,y,z+.15,1.28,1.58,.12,g);

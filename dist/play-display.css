@@ -1,0 +1,146 @@
+/* Keep the scene and the controls in separate rows, including at phone widths. */
+body.in-town #app > header {
+  background: #fffdf6;
+  border-bottom: 1px solid #d3e6db;
+  padding-block: 4px;
+  min-height: 0;
+  height: auto;
+}
+body.in-town header .nav.active {
+  background: #dcf4e7;
+  color: #095744;
+  border-radius: 14px;
+}
+body.in-town header .nav.active::after { display: none; }
+body.in-town header .nav { padding-inline: 10px; }
+body.in-town #app #world { min-height: 160px; }
+#app #lifeHUD {
+  background: #f2faf6;
+  color: #24544c;
+  padding: 6px clamp(10px, 2vw, 32px);
+  gap: 12px;
+  border-bottom: 1px solid #c9e0d9;
+}
+#app #lifeHUD .life-bars {
+  width: min(67vw, 840px);
+  gap: clamp(6px, 1.4vw, 22px);
+}
+#lifeHUD .life-bars label {
+  --meter: #ed7954;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3px 5px;
+  line-height: 1.1;
+  min-width: 0;
+}
+#lifeHUD label:nth-child(2) { --meter: #8973d2; }
+#lifeHUD label:nth-child(3) { --meter: #3a9bcc; }
+#lifeHUD label:nth-child(4) { --meter: #13a597; }
+#lifeHUD label:nth-child(5) { --meter: #dd8c29; }
+#lifeHUD label:nth-child(6) { --meter: #d36399; }
+#lifeHUD label:nth-child(7) { --meter: #78ae38; }
+#lifeHUD .need-name { font-size: clamp(11px, .9vw, 14px); }
+#app #lifeHUD .life-bars progress {
+  grid-column: 1 / -1;
+  width: 100%; height: 8px;
+  background: #dae9e3;
+  border: 0;
+  accent-color: var(--meter);
+}
+#app #lifeHUD progress::-webkit-progress-bar { background: #dae9e3; }
+#app #lifeHUD progress::-webkit-progress-value { background: var(--meter); }
+#app #lifeHUD progress::-moz-progress-bar { background: var(--meter); }
+#app #houseControls {
+  padding: 6px clamp(10px, 2vw, 32px) 8px;
+  gap: 12px;
+  background: #124e51;
+  border: 0;
+  align-items: center;
+}
+#app #houseControls #townLocation {
+  color: white; background: transparent; border: 0; box-shadow: none;
+  padding: 0 10px 0 0;
+}
+#houseControls #townLocation small { color: #a8e4d4; }
+#houseControls #townLocation strong { font-size: 1.1rem; }
+#houseControls #townClock {
+  color: #fff1b7; background: transparent; border: 0; padding: 4px;
+  font-size: .92rem; box-shadow: none;
+}
+#houseControls #townClock.last-minute { color: #ffccaf; }
+#app #houseControls #townToolbar button, #app #houseControls #resetPlayTime {
+  background: #f6fffa; color: #164d48;
+  border: 1px solid #fff; box-shadow: 0 3px #94c9b9;
+  min-height: 37px; padding: 5px 12px; border-radius: 12px;
+  font-size: .88rem; font-weight: 800;
+}
+#app #houseControls #resetPlayTime {
+  background: transparent; color: #e4faf3; border-color: #80b3ac;
+  box-shadow: none; font-size: .8rem;
+}
+#app #houseControls #townToolbar :is(#townDoor,#townHome,#showcaseDone) {
+  background: #ffdc65; border-color: #ffe99e; color: #493218; box-shadow: 0 3px #e89b36;
+}
+#app #houseControls button:hover { filter: brightness(.94); }
+#app #houseControls button:active { transform: translateY(2px); box-shadow: none; }
+#app #houseControls button:focus-visible { outline: 3px solid #ffcc58; outline-offset: 3px; }
+#playControls #directionPad, #playControls #joystick {
+  background: #15474175; border: 2px solid #ffffffac;
+  box-shadow: 0 5px 14px #17352c24;
+}
+#playControls #directionPad button, #playControls #movementTricks button {
+  background: #fffdf1; color: #16524e; border: 1px solid white;
+  box-shadow: 0 3px #91bbb0, 0 5px 10px #17352c22;
+}
+#playControls #directionPad button:active, #playControls #directionPad button.pressed {
+  background: #ffdc65; transform: translateY(2px);
+}
+#playControls #actionButton:enabled {
+  background: linear-gradient(#ffe88d,#ffc349); color: #473011;
+  box-shadow: 0 5px #cd8029, 0 8px 18px #36211240;
+}
+@media(max-width:1050px), (max-height:550px) {
+  #app #lifeHUD .life-bars { width: 100%; gap: 8px; }
+  #app #lifeHUD { gap: 4px; padding-block: 5px; }
+  #app #houseControls { gap: 6px; padding-block: 5px 7px; }
+  #app #houseControls #townToolbar button, #app #houseControls #resetPlayTime {
+    padding: 4px 8px; font-size: .8rem; min-height: 34px;
+  }
+  #houseControls #townTimeControls { max-width: none; }
+  #app #lifeHUD #lifeHint { font-size: 12px; }
+}
+@media(max-width:760px), (max-height:550px) {
+  #app #lifeHUD .life-bars label { grid-template-columns: auto 1fr; gap: 3px; }
+  #app #lifeHUD .life-bars progress { grid-column: 2; }
+  #lifeHUD .need-name { display: none; }
+  #houseControls #townDistrict { display: none; }
+  #houseControls #townLocation strong { font-size: .94rem; }
+  #houseControls #townClock { font-size: .79rem; white-space: normal; }
+  #app #houseControls #townHud { white-space: normal; gap: 3px; }
+  #app #houseControls #townToolbar {
+    width: 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto;
+    padding: 2px 0 5px; pointer-events: auto; scrollbar-width: thin;
+  }
+  #app #houseControls #townToolbar button { flex: 0 0 auto; }
+  #app #houseControls #townToolbar button[data-short] { font-size: 0; min-width: 40px; }
+  #app #houseControls #townToolbar button[data-short]::before { content: attr(data-short); font-size: .8rem; }
+  #app #houseControls #townToolbar { scrollbar-width: none; }
+  #app #houseControls #townToolbar::-webkit-scrollbar { display: none; }
+  #app #houseControls { padding-bottom: 1px; gap: 2px; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  body.in-town #app > header { height: 44px; padding-block: 0; }
+  body.in-town #app header .nav { height: 36px; padding: 4px; }
+  body.in-town #app header .level { line-height: 1; }
+  #app #lifeHUD { flex-wrap: nowrap; padding-block: 3px; gap: 10px; }
+  #app #lifeHUD .life-bars { width: 59%; }
+  #app #houseControls { flex-wrap: nowrap; gap: 6px; }
+  #app #houseControls #townHud { width: auto; flex: none; gap: 6px; }
+  #app #houseControls #townToolbar { min-width: 0; width: auto; }
+  #app #houseControls #townTimeControls { flex-wrap: nowrap; }
+  #app #houseControls #townLocation { padding: 0; max-width: 22vw; }
+  #app #houseControls #townLocation strong { font-size: 13px; }
+  #app #playControls #directionPad { transform: scale(.82); transform-origin: bottom left; }
+  #app #movementTricks { bottom: 132px; }
+  #app #townRadar { top: 8px; transform: scale(.65); transform-origin: top right; }
+}

@@ -130,22 +130,11 @@ function lantern(kit,x,y,z) {
   for(const a of [-1,1])for(const b of [-1,1])box(iron,x+a*.105,y,z+.1+b*.099,.025,.33,.024);
 }
 
-function nameplate(name,group,x,y,z,w,modern=false) {
-  const map=canvasMap('sign '+w+' '+modern+' '+name,512,(ctx,n)=>{
-    ctx.scale(1,n/128);
-    ctx.fillStyle=modern?'#345a73':'#32584a';ctx.fillRect(0,0,n,128);
-    if(!modern){ctx.strokeStyle='#c8b68e';ctx.lineWidth=2;ctx.strokeRect(9,10,n-18,108);}
-    ctx.fillStyle='#fff1ce';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font=modern?'bold 57px system-ui, sans-serif':'bold 60px Georgia, serif';
-    ctx.fillText(name,n/2,64,n-41);
-  });
-  mesh(group,boxGeometry,modern?0x92b5c3:0x5d533d,x,y,z,w+.12,.61,.10);
-  if(!map)return;
-  const sign=new T.Mesh(new T.PlaneGeometry(w,.53),new T.MeshBasicMaterial({map}));
-  sign.position.set(x,y,z+.054);
-  sign.userData.privateGeometry=true;
-  sign.userData.townSharedMaterial=true;
-  group.add(sign);
+import {plaque} from './wayfinding.js';
+function nameplate(name,group,x,y,z,w,modern=false){
+  const home=name==='My House';
+  const width=home?3.02:w;
+  plaque(group,name,x,y+(home?.08:.025),z+.08,width,home?.63:modern?.73:.56);
 }
 
 const streets = [
@@ -380,7 +369,7 @@ export function buildStreetHouse(parent,{x,z,width:w,depth:d,color,accent,floors
     const screenX=-w*.42;
     for(let slat=0;slat<6;slat++)box(0xc59769,screenX+slat*.166,1.29,front+.21,.081,2.39,.12);
   }
-  if(label)nameplate(label,group,0,shop?3.40:3.11,front+.34,Math.min(w*.64,6.3),true);
+  if(label)nameplate(label,group,0,shop?3.40:3.11,front+.55,Math.min(w*.72,7.25),true);
   kit.finish();
   return group;
 }

@@ -1,3 +1,4 @@
+import {HomeRoutineEffects} from './dist/home-routine-effects.js';
 import {existsSync} from 'node:fs';
 import {CAMP} from './dist/camp-living-room.js';
 import {HOME_ROUTINES,MAT_WORLD,PLAYMAT_PLACEMENT} from './dist/schoolbus/layout.js';
@@ -260,7 +261,7 @@ const curtain=washroom.getObjectByName('Toilet privacy curtain');
 assert(washroom.getObjectByName('Toilet fixture').visible);
 assert(!washroom.getObjectByName('Opaque toilet stall'));
 assert(!curtain.visible);
-assert.equal(curtain.children.length,4);
+assert.equal(curtain.children.length,7); // four walls, roof and two rails
 curtain.visible=true;
 scene.updateMatrixWorld(true);
 for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -289,7 +290,7 @@ const source=fs.readFileSync('dist/game.js','utf8');
 const start=source.indexOf('function interactTown()');
 const calls=[];
 const state=vm.createContext({
-  townView:'house',startQuietRoutine:kind=>calls.push(kind),data:{carriedToy:null},toast(){},HOME:{id:'house'},$(){return {hidden:true};},
+  schoolWorld:null,townView:'house',startQuietRoutine:kind=>calls.push(kind),data:{carriedToy:null},toast(){},HOME:{id:'house'},$(){return {hidden:true};},
   exploreStreet:()=>calls.push('exit'),openTownActivities:()=>calls.push('stories'),
   openShowcase:()=>calls.push('showcase'),openShop:view=>calls.push(view),
   vocabularyBank:source=>calls.push(source),journal:()=>calls.push('notes'),
@@ -393,7 +394,7 @@ console.log('PASS: all viewport corners hit real house geometry across 45 interi
 
 const foam=washroom.getObjectByName('Bubble bath foam');
 const actor=new THREE.Group(),gains=[],classes=new Set();
-const routine=vm.createContext({townView:'house',phase:'town-free',townWorld:world,schoolWorld:{},schoolMove:null,
+const routine=vm.createContext({HomeRoutineEffects,camera:roomCamera,townView:'house',phase:'town-free',townWorld:world,schoolWorld:{poseRig:()=>new THREE.Group()},schoolMove:null,
  player:actor,THREE,stopInput(){},stopSpeech(){},toast(){},$:()=>({}),
  document:{body:{classList:{add:name=>classes.add(name),remove:name=>classes.delete(name)}}},
  dailyLife:{nap:()=>gains.push('nap'),toilet:()=>gains.push('toilet'),wash:()=>gains.push('bath')},
@@ -403,17 +404,17 @@ const routine=vm.createContext({townView:'house',phase:'town-free',townWorld:wor
 vm.runInContext(source.slice(source.indexOf('let quietRoutine='),source.indexOf('function insideHomeRoom')),routine);
 for(const [kind,room] of [['toilet','wash'],['nap','bedroom'],['bath','wash']]){
  world.homeArea=room;actor.position.set(-15.2,0,-5.58);
- vm.runInContext("startQuietRoutine('"+kind+"');tickQuietRoutine(1.6);",routine);
+ vm.runInContext("startQuietRoutine('"+kind+"');tickQuietRoutine(2.3);",routine);
  if(kind==='toilet'){
    assert(!actor.visible&&curtain.visible&&classes.has('private-toilet'));
  }else if(kind==='nap')assert.equal(actor.rotation.x,-Math.PI/2);
  else{
    assert(actor.visible&&foam.visible);
-   assert(Math.abs(actor.position.z+7.92)<.01,'player enters the tub');
+   assert(Math.abs(actor.position.z+7.87)<.01,'player enters the tub');
    foam.updateWorldMatrix(true,true);
    assert(new THREE.Box3().setFromObject(foam).max.y<2.1,'foam keeps the face clear');
  }
- vm.runInContext('tickQuietRoutine(4)',routine);
+ vm.runInContext('tickQuietRoutine(5.3)',routine);
  assert(actor.visible&&!curtain.visible&&!foam.visible&&!classes.has('private-toilet'));
  assert.deepEqual(actor.position.toArray(),[-15.2,0,-5.58]);
 }
@@ -440,8 +441,8 @@ for(const [key,x,y,z] of [
   assert.equal(started.at(-1),'camp-'+key);
 }
 assert(source.includes("['exit','cabinet'].includes(townNear?.id)||townNear?.id?.startsWith('school-camp-')"));
-assert(source.includes("atHomeFeature||townNear?.id==='school-bike'||!talkToNearbyFriend()"));
-assert(source.includes("if(end.playCamp)player.position.copy(end.to)"));
+assert(source.includes("atHomeFeature||townNear?.civic||townCommunityPlay||townCommunityMove||townNear?.id==='emporium'||townNear?.id==='school-bike'||!talkToNearbyFriend()"));
+assert(source.includes("if(end.playCamp||end.dining)player.position.copy(end.to)"));
 console.log('PASS: visible campground props can be tapped in the real room geometry, with clear and collision-checked activity approaches.');
 
 const {starterFurnitureState,STARTER_FURNITURE,starterBox,restoreStarterFurniture}=await import('./dist/storage-furniture.js');
@@ -477,10 +478,10 @@ furniturePlayer.position.set(ROOM.start[0],0,ROOM.start[1]);
 assert.equal(vm.runInContext('placeStarterFurniture(0,9.28)',furnitureUI),false,'door remains clear');
 assert.equal(vm.runInContext('placeStarterFurniture(4.7,3.9)',furnitureUI),false,'playmat stays available');
 furnitureNode('rotateFurniture').onclick();
-assert.equal(vm.runInContext('placeStarterFurniture(-10.85,6.85)',furnitureUI),true);
-assert.deepEqual(basics.starterFurniture.placed.table,{x:-10.85,z:6.85,turn:1});
+assert.equal(vm.runInContext('placeStarterFurniture(-11,8)',furnitureUI),true);
+assert.deepEqual(basics.starterFurniture.placed.table,{x:-11,z:8,turn:1});
 assert.equal(world.starter.models.get('table').parent,world.house);
-assert(!world.canWalk(-10.85,6.85,'house'));
+assert(!world.canWalk(-11,8,'house'));
 world.syncHomeItems(JSON.parse(JSON.stringify(basics)));
 assert.equal(world.starter.models.get('table').rotation.y,Math.PI/2);
 for(const door of HOUSE_STATIONS.filter(x=>x.id.startsWith('door-')))assertReachable(ROOM.start,door.point,world.houseObstacles);

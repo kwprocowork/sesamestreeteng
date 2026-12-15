@@ -1,8 +1,9 @@
+import {departments,departmentFor,productGroups,showroom} from './department-store.js?v=160';
 import {diningApproaches} from './home-dining.js?v=159';
 import {COMMUNITY_ACTIONS,CommunityPlay,communityPath,nearCommunity} from './community-play.js?v=154';
 import {BOOK_TITLE} from './sofa-picture-book.js?v=153';
 import {finishLearningObjects} from './schoolbus/play-object-details.js?v=158';
-import {CHARACTERS,createCharacterModel} from './character-models.js?v=127';
+import {CHARACTERS,createCharacterModel} from './character-models.js?v=160';
 import {MovementActions} from './movement-actions.js?v=129';
 import {STARTER_FURNITURE,starterBox,starterFurnitureState,restoreStarterFurniture} from './storage-furniture.js?v=129';
 import {LivePractice,isCompleteSpokenSentence,voiceMatches} from './live-practice.js?v=135';
@@ -23,7 +24,7 @@ import {CIRCLE_ID,SCHOOL_ITEMS,circleAnimate,circleReset} from './schoolbus/stat
 import {MUSEUM_ID,MUSEUM_WELCOME,MuseumSounds} from './schoolbus/transport-museum.js?v=104';
 import {constrainActivityGoal} from './schoolbus/activity-bounds.js?v=104';
 import {VISIT_LINES,taskDirection} from './schoolbus/activity-visit.js?v=104';
-import {tidyHomeToys} from './toy-play.js?v=123';
+import {tidyHomeToys} from './toy-play.js?v=160';
 import {createDestinationMarker} from './schoolbus/destination-marker.js?v=104';
 import {ForegroundGuard} from './schoolbus/foreground-guard.js?v=104';
 import {HappyFeedback} from './schoolbus/happy-feedback.js?v=104';
@@ -44,7 +45,7 @@ import {JOBS,SOCIAL_LINES,GREETINGS,neighbourAppearance,pickNeighbourChat} from 
 import {StoryFestival} from './schoolbus/story-festival.js?v=158';
 import {HOME_SECONDS,StepClock,ACTION_SECONDS,StoryClock,ADVENTURE_LINES,TASK_GUIDANCE} from './story-pace.js?v=132';
 import {schoolBox,SCHOOL_RENDER} from './schoolbus/core.js?v=104';
-import {SchoolGraphics} from './schoolbus/graphics.js?v=152';
+import {SchoolGraphics} from './schoolbus/graphics.js?v=161';
 import {SchoolWorld,SCHOOL_HOME_START,SCHOOL_VENUES} from './schoolbus/world.js?v=159';
 import {DailyLife,LIFE_LINES,easySubset,randomPick,HEALTHY,lifeDay} from './daily-life.js?v=146';
 import {TaskCamera} from './task-camera.js?v=148';
@@ -52,17 +53,17 @@ import {StoryNarrator} from './narrator.js?v=104';
 import {AutoCamera,STORY_DISTANCE,DETAIL_DISTANCE} from './camera-rig.js?v=104';
 import {atlasSVG,atlasProject} from './town-atlas.js?v=156';
 import {ChapterIntro,CHAPTER_INTROS} from './chapter-intros.js?v=148';
-import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=123';
+import {ToyPlayWorld,ITEM_LINES,itemFootprint,canPlaceMatItem,pickUpMatItem,MAT_SLOTS,normalizeToyPlay,takeShelfToy,placeMatToy,putAwayToy} from './toy-play.js?v=160';
 import {DiscoveryRoom,EXTRA_PLACES} from './discovery-room.js?v=104';
 import {AdventureWorkshop,WORKSHOPS} from './adventure-workshop.js?v=104';
 import {SceneGraphics} from './graphics.js?v=104';
-import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=123';
-import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=159';
+import {HOME_GOODS, HOUSE_SLOTS, HOME_ITEM, canPlaceOnFloor, placeHouseItem, chooseBedItem} from './home-goods.js?v=160';
+import {HOUSE_STATIONS, HOUSE_CAMERA_ZOOM, SHOWCASE, showcaseCameraGoal, entranceCameraGoal, canPlaceRoomFurniture, clampHouseCamera, houseRoute, shelfPageCount, shelfPageWords} from './town-house.js?v=160';
 import {StoryWheel,WHEEL_LINES} from './story-wheel.js?v=150';
 import {findWorldRoute} from './town-navigation.js?v=104';
 import {HomeRoutineEffects} from './home-routine-effects.js?v=141';
 import {FamilyPark,PARK_LINES,PARK_PLAY_SECONDS,chooseParkDay,parkTimeLeft} from './family-park.js?v=144';
-import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=159';
+import {TownWorld, HOME, ROOM, TOWN_SPINE, TOWN_LOOP, TOWN_NAME, PLAY_LIMIT, TRAVEL_TIME, playBudget, townDestinations, townBounds, routeTo, routePoint} from './town.js?v=160';
 import {loadFamilyStories,pairMac,syncFamilyStories,readFamilyStory} from './family-stories.js?v=104';
 import {KITE_KING,KITE_TELL} from './kite-and-king.js?v=148';
 import {WEATHER,WEATHER_TELL} from './weather.js?v=145';
@@ -85,7 +86,7 @@ import {ART,artPath,loadArt} from './character-art.js?v=104';
 import {LESSONS,ALPHABET_STEPS,letterMatches,shuffled,grantExperience,mysteryCandidates,claimMystery} from './learning.js?v=104';
 import {VOCABULARY,wordPicture,reviewChoices,rememberWord,saveWordSet} from './vocabulary.js?v=104';
 import {GardenMusic} from './music.js?v=143';
-import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=123';
+import {SHOP_ITEMS,isWearable,normalizeShop,awardStickers,buyItem,equipItem,stickerSVG,itemSVG,attachAccessory,clearAccessory,updateAccessoryPose} from './shop.js?v=160';
 import {GardenOpening,OPENING_REVEAL_SECONDS} from './garden-opening.js?v=127';
 import {createVocabularyRound} from './learning.js?v=104';
 import {WANT_ITEMS,wantQuestion,wantOptions,wantAnswer,createWantRound,WantWorld} from './wants.js?v=104';
@@ -141,7 +142,7 @@ function speakingPhase(){return phase==='campus-say'||phase==='easy-show'||phase
 function speakingTarget(){if(typeof schoolOralModel==='function')return schoolOralModel();if(phase==='workshop-say')return workshopSpeaking;if(phase==='family-say'&&lesson===TRANSPORTATION.id&&transportationWorld.picked)return transportationWorld.picked.description;if(phase==='family-say')return familyStory.beats[familyIndex].sentence;if(phase==='parade-say')return paradeSaid;if(phase==='cat-say')return CAT_TURNS[catIndex].sentence;if(phase==='phonics-say')return phonicsSpeakingTarget(currentPhonicsTask());if(phase==='body-say')return missionSentence(currentBodyMission());if(phase==='want-say')return wantSpeakingTarget();return phase==='alpha-say'?`This is ${['apple','ant'].includes(alphaSteps[alphaIndex].word)?'an':'a'} ${alphaSteps[alphaIndex].word}.`:phase==='ask'?'Where is the ball?':targetSentence()}
 function updateProgress(){$('levelLabel').textContent=`Level ${data.level}`;$('xpLabel').textContent=`${data.xp} / ${need()} XP`;$('xpFill').style.width=`${Math.min(data.xp/need()*100,100)}%`;$('friendCount').textContent=data.unlocked.length;$('bankCount').textContent=Object.keys(data.vocabulary||{}).length;$('frontBankCount').textContent=Object.keys(data.vocabulary||{}).length;$('musicButton').textContent=data.musicEnabled!==false?'♫ Music on':'♫ Music off';$('frontMusic').textContent=data.musicEnabled===false?'♫ Music off':audioUnlocked?'♫ Music on':'♫ Play music';$('frontMusic').setAttribute('aria-pressed',String(data.musicEnabled!==false&&audioUnlocked));$('frontStickerCount').textContent=data.stickers;$('navStickerCount').textContent=data.stickers;}
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3300)}
-function showModal(kind,html,wide=false){if(typeof livePractice!=='undefined'){livePractice.cancel();livePractice.stopPlayback();}if(['plan','parent','body-plan','reward'].includes(kind))html=storyText(html);modalKind=kind;$('modal').className='modal'+(wide?' wide':'');$('modal').innerHTML=html;$('modalShade').hidden=false;stopInput();if(['rating','reward'].includes(kind)&&typeof mountVoiceReplay==='function')mountVoiceReplay();requestAnimationFrame(()=>{$('modal').querySelector('button')?.focus()})}
+function showModal(kind,html,wide=false){if(typeof livePractice!=='undefined'){livePractice.cancel();livePractice.stopPlayback();}if(['plan','parent','body-plan','reward'].includes(kind))html=storyText(html);modalKind=kind;$('modal').className='modal'+(wide?' wide':'');$('modal').innerHTML=html;$('modalShade').hidden=false;stopInput();if(['rating','reward'].includes(kind)&&typeof mountVoiceReplay==='function')mountVoiceReplay();requestAnimationFrame(()=>{$('modal').querySelector('button')?.focus({preventScroll:true})})}
 function closeModal(){if(typeof livePractice!=='undefined')livePractice.stopPlayback();if(townView==='town'&&phase==='home')cancelTownStoryPreview();$('modalShade').hidden=true;modalKind='';$('parentButton').focus();}
 const closeHTML='<button class="close" id="closeModal" aria-label="Close panel">×</button>';
 function wireClose(){$('closeModal')?.addEventListener('click',closeModal)}
@@ -201,7 +202,40 @@ function fur(parent,color,center,scale,count){
 }
 function puppet(spec,detail=true){return createCharacterModel(spec,{orb,cube,rod,mesh,fur},detail);}
 function setCharacterPose(actor,pose){actor.userData.pose=pose;return Promise.resolve()}
-function updateCharacter(actor,time,moving=false){const info=actor.userData,joy=info.pose==='joy',catching=phase==='intro';info.arms.forEach((arm,i)=>{arm.rotation.x=catching?-.8+Math.sin(time*4+i)*.3:moving?Math.sin(walkT+i*Math.PI)*.5:Math.sin(time*2+i)*.04;arm.rotation.z=joy?(i===0?-1.25:1.25):(i===0?-.22:.22);});info.legs.forEach((leg,i)=>leg.rotation.x=info.pose==='sit'?-1.3:moving?Math.sin(walkT+i*Math.PI)*.28:0);if(info.pose==='sit')info.arms.forEach(a=>a.rotation.x=-.45);info.mouth.scale.y=speechActive&&actor===rosita?.75+Math.abs(Math.sin(time*11))*.45:1;}
+function updateCharacter(actor,time,moving=false){
+ const info=actor.userData,joy=info.pose==='joy',sitting=info.pose==='sit';
+ const calm=reducedTownMotion.matches;
+ const motion=info.motion??={last:time,weight:0,stride:0,voice:0};
+ const dt=Math.min(.06,Math.max(0,time-motion.last));
+ motion.last=time;
+ const blend=1-Math.exp(-dt*15);
+ motion.weight+=((moving&&!sitting?1:0)-motion.weight)*blend;
+ const running=actor===player&&movementActions.multiplier>1;
+ motion.stride+=dt*(running?15:10.4);
+ const stride=motion.stride,weight=motion.weight*(calm?.45:1);
+ const breath=calm?0:Math.sin(time*2.35+actor.id*.19);
+ info.arms.forEach((arm,i)=>{
+  const side=i===0?-1:1;
+  const swing=Math.sin(stride+i*Math.PI+.16);
+  arm.rotation.x=sitting?-.45:phase==='intro'?-.8+Math.sin(time*4+i)*.3:
+   swing*weight*(running?.79:.54)+breath*.045*(1-weight);
+  arm.rotation.z=side*(joy?1.25+breath*.13:.21+.07*weight+.025*breath);
+ });
+ info.legs.forEach((leg,i)=>{
+  const phaseOffset=info.legs.length===4?[0,Math.PI,Math.PI,0][i]:i*Math.PI;
+  const step=Math.sin(stride+phaseOffset);
+  leg.rotation.x=sitting?-1.3:-step*weight*(running?.58:.39);
+  leg.rotation.z=sitting?0:Math.sin(stride*2)*.032*weight;
+ });
+ const talk=speechActive&&actor===rosita;
+ motion.voice+=((talk?1:0)-motion.voice)*blend;
+ info.mouth.scale.y=1+motion.voice*(.29*Math.sin(time*19)+.15*Math.sin(time*11));
+ if(info.eyes){
+  const beat=(time+actor.id*.37)%4.15;
+  const open=calm?1:1-.92*Math.max(0,1-Math.abs(beat-.095)/.092);
+  for(const eye of info.eyes)eye.scale.y=open;
+ }
+}
 function refreshGuide(){const previousName=guideName;guideName=lesson==='comparison'?(selected==='Abby Cadabby'?'Grover':'Abby Cadabby'):chooseGuideName(selected,guideName);if(scene&&rosita){const old=rosita,position=old.position.clone(),rotation=old.rotation.clone();scene.remove(old);for(const material of old.userData.npcMaterials||[])material.dispose();rosita=puppet(CHARACTERS.find(c=>c.name===guideName));rosita.position.copy(position);rosita.rotation.copy(rotation);prepareNPCMaterials(rosita);scene.add(rosita);rosita.visible=old.visible&&lesson!==RABBIT_STORY.id;}for(const id of ['speakerName','dialogue','instruction']){const node=$(id);if(node)node.textContent=node.textContent.split(previousName).join(guideName).split(previousName.toUpperCase()).join(guideName.toUpperCase());}if(lesson==='phonics'&&phonicsWorld)phonicsWorld.bindGuide(rosita);const portrait=$('guidePortrait');if(portrait){portrait.src=portraits[guideName];portrait.alt=guideName+' — story guide';}}
 function availableCharacters(){return CHARACTERS.filter(c=>data.unlocked.includes(c.name))}
 function toyboxStar(){const shape=new THREE.Shape();for(let i=0;i<10;i++){const angle=Math.PI/2+i*Math.PI/5,r=i%2?.11:.24;const x=Math.cos(angle)*r,y=Math.sin(angle)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y)}shape.closePath();const star=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0xf5d57e,roughness:.85,side:THREE.DoubleSide}));star.position.set(-4,.75,-.445);scene.add(star)}
@@ -273,11 +307,17 @@ function renderMovementTricks(dt){
  if(!mayUseMovementTrick()||document.hidden)return;
  const effect=movementActions.tick(dt,reducedTownMotion.matches);
  player.position.y+=effect.jump;
+ if(effect.jump>0){
+  const lift=effect.jump/.82;
+  for(const [i,leg] of player.userData.legs.entries())leg.rotation.x-=lift*(i%2?.43:.7);
+  player.userData.arms.forEach((arm,i)=>arm.rotation.z+=(i?1:-1)*lift*1.05);
+ }
  if(!effect.waveWeight)return;
  const arm=player.userData.arms?.[1];
  if(arm){
   arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,-.61+effect.wave*.38,effect.waveWeight);
-  arm.rotation.z=THREE.MathUtils.lerp(arm.rotation.z,2.27+effect.wave,effect.waveWeight);
+  arm.rotation.z=THREE.MathUtils.lerp(arm.rotation.z,2.39+effect.wave,effect.waveWeight);
+  arm.rotation.x-=effect.waveWeight*.19;
  }else{
   const frontLeg=player.userData.legs?.[3];
   if(frontLeg)frontLeg.rotation.x=THREE.MathUtils.lerp(frontLeg.rotation.x,-.83+effect.wave*.80,effect.waveWeight);
@@ -288,7 +328,7 @@ function stopInput(){cameraDrag=null;if(renderer)renderer.domElement.style.curso
 window.addEventListener('keydown',e=>{
  if(!$('modalShade').hidden){
   if(e.key==='Escape'){
-   if(['shop','wardrobe'].includes(modalKind)){closeShop();return;}
+   if(['shop','wardrobe'].includes(modalKind)){if(productId)$('browseAgain').click();else closeShop();return;}
    if(modalKind==='house-collection'){$('collectionsDone').click();return;}
    if(['memory','memory-complete'].includes(modalKind)){home();return;}
    if(modalKind==='vocabulary-bank'&&phase==='memory-complete'){memoryComplete();return;}
@@ -302,7 +342,7 @@ window.addEventListener('keydown',e=>{
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
  if(e.key===' '&&['explore','town-free'].includes(phase)){
   const atHomeFeature=townView==='house'&&(['exit','cabinet'].includes(townNear?.id)||townNear?.id?.startsWith('school-camp-'));
-  if(!e.repeat&&!npcTalk&&(atHomeFeature||townNear?.civic||townCommunityPlay||townCommunityMove||townNear?.id==='school-bike'||!talkToNearbyFriend()))interact();
+  if(!e.repeat&&!npcTalk&&(atHomeFeature||townNear?.civic||townCommunityPlay||townCommunityMove||townNear?.id==='emporium'||townNear?.id==='school-bike'||!talkToNearbyFriend()))interact();
   return;
  }
  const key=e.key.toLowerCase();
@@ -358,7 +398,9 @@ function animate(){
  if(typeof syncSpeakingBanner==='function')syncSpeakingBanner();
  if(lesson!=='phonics'||!['explore','phonics-detail'].includes(phase))$('soundLetterBanner').hidden=true;
  if(['landing','chapter'].includes(phase)){clock.getDelta();return}const elapsed=clock.getDelta(),dt=Math.min(elapsed,.05),t=clock.elapsedTime,portrait=innerWidth<741;
+ if(modalKind==='shop'||modalKind==='wardrobe')return;
  if(typeof tickStoryLimit==='function'&&tickStoryLimit(elapsed))return;
+ if(!document.hidden&&$('modalShade').hidden&&elapsed<.16)graphics?.fx?.tick(elapsed);
  if(safariSession){tickSafari(dt,t);return;}
  if(videoGallerySession){tickVideoGallery(dt,t);return;}
  if(typeof happyFeedback!=='undefined')happyFeedback?.tick(dt,{paused:document.hidden||!$('modalShade').hidden,reduced:reducedTownMotion.matches});if(typeof schoolStoryTick==='function')schoolStoryTick(dt);if(typeof taskCamera!=='undefined'&&townView)taskCamera.active=false;
@@ -903,53 +945,87 @@ $('musicButton').onclick=toggleBackgroundMusic;
 $('vocabularyNav').onclick=vocabularyBank;$('frontVocabulary').onclick=vocabularyBank;
 
 // One shared wallet and wardrobe, independent of XP or the chosen character.
-function openShop(view='shop'){if(!['shop','wardrobe'].includes(modalKind))shopReturn=modalKind==='reward'?'reward':modalKind==='memory-complete'?'memory-complete':'';shopView=view;renderShop();}
+function openShop(view='shop'){if(!['shop','wardrobe'].includes(modalKind))shopReturn=modalKind==='reward'?'reward':modalKind==='memory-complete'?'memory-complete':'';shopView=view;storeScroll=0;productId='';storeFilter='all';shopCategory='all';renderShop();}
 function closeShop(){const destination=shopReturn;shopReturn='';if(destination==='reward')rewardPanel();else if(destination==='memory-complete')memoryComplete();else closeModal();}
-const SHOP_DEPARTMENTS=[
- ['all','All items'],['accessories','Accessories'],['clothes','Clothes'],['furniture','Furniture'],
- ['toys','Toys'],['decoration','Decorations'],['bedding','Bedding & teddies']
-];
+let storeFilter='all',productId='',storeScroll=0;
+const productImage=item=>`<img src="assets/products/${item.id}.webp" loading="lazy" decoding="async" width="320" height="320" alt="">`;
 function ownedHomeDestination(item){
  return item.kind==='toy'?'Toy Cupboard':isWearable(item)?'Wardrobe':'Store Room';
 }
 function renderShop(message=''){
  normalizeShop(data);
  const wardrobe=shopView==='wardrobe';
- const equipped=SHOP_ITEMS.find(item=>item.id===data.equippedItem);
- const ownedWearables=SHOP_ITEMS.filter(item=>isWearable(item)&&data.ownedItems.includes(item.id));
- const inventory=wardrobe?ownedWearables:SHOP_ITEMS;
- const items=wardrobe||shopCategory==='all'?inventory:inventory.filter(item=>item.category===shopCategory);
- const outfit=`<div class="outfit-status"><span>${equipped?`${itemSVG(equipped.id)} <strong>${equipped.name}</strong> is ready for your adventure.`:'Choose an item to wear or carry.'}</span>${equipped?'<button id="takeOff" class="small-button">Take off</button>':''}</div>`;
- const filters=wardrobe?'':`<div class="shop-tabs shop-categories" role="group" aria-label="Shop departments">${SHOP_DEPARTMENTS.map(([value,label])=>`<button data-shop-category="${value}" aria-pressed="${value===shopCategory}" class="${value===shopCategory?'active':''}">${label}</button>`).join('')}</div>`;
- const cards=items.map(item=>{
-  const owned=data.ownedItems.includes(item.id),wearing=data.equippedItem===item.id,afford=data.stickers>=item.price;
-  const department=SHOP_DEPARTMENTS.find(([key])=>item.category===key)[1];
-  const kindLabel=isWearable(item)&&item.category==='accessories'?(item.kind==='wear'?'Wear':'Carry'):department;
-  const cost=`<div class="item-price">${stickerSVG()}<span>${item.price} ${item.price===1?'sticker':'stickers'}</span></div>`;
-  const action=owned?isWearable(item)
-    ?`<button data-equip="${item.id}" class="${wearing?'secondary':'primary'}" ${wearing?'disabled':''}>${wearing?'Equipped':item.kind==='wear'?'Wear this':'Carry this'}</button>`
-    :`<button class="secondary" data-home-collection="${item.kind==='toy'?'toys':'storage'}">Open ${ownedHomeDestination(item)}</button>`
-    :`<button data-buy="${item.id}" class="primary" aria-label="Buy ${item.name} for ${item.price} stickers" ${afford?'':'disabled'}>Buy · ${item.price}</button>`;
-  return `<article class="shop-item ${wearing?'equipped':''}"><div class="shop-item-picture">${itemSVG(item.id)}<span class="item-kind">${kindLabel}</span></div><h3>${item.name}</h3><p>${item.description}</p>${cost}${action}<small class="owned-mark">${owned?'In your '+ownedHomeDestination(item):afford?'':'Earn '+(item.price-data.stickers)+' more to buy'}</small></article>`;
+ const owned=item=>data.ownedItems.includes(item.id);
+ const clothes=SHOP_ITEMS.filter(item=>isWearable(item)&&owned(item));
+ const inventory=wardrobe?clothes:SHOP_ITEMS;
+ const groups=productGroups(inventory,wardrobe?'all':shopCategory,wardrobe?'all':storeFilter,data);
+ const current=SHOP_ITEMS.find(item=>item.id===productId);
+ const pill=(key,value,label,active)=>`<button type="button" data-${key}="${value}" aria-pressed="${active}">${label}</button>`;
+ const sections=departments.map(([key,label])=>pill('shop-category',key,label,shopCategory===key)).join('');
+ const filters=[['all','All prices'],['available','I can buy'],['owned','I own']].map(([key,label])=>pill('filter',key,label,storeFilter===key)).join('');
+ const header=`<header class="store-head"><div><small>Sunny Day</small><h2 id="modalTitle">${wardrobe?'My wardrobe':'Department Store'}</h2></div>
+  <div class="wallet" aria-label="${data.stickers} golden stickers">${stickerSVG()} ${data.stickers}</div>
+  <button id="switchStore">${wardrobe?'Shop':'Wardrobe'}</button>${closeHTML}</header>`;
+ const navigation=wardrobe?'':`<nav class="departments" aria-label="Departments">${sections}</nav>
+ <div class="price-row">${filters}<span>${groups.length} designs</span></div>`;
+ const cards=groups.map(group=>{
+  const item=group.find(i=>i.id===data.equippedItem)||group.find(owned)||group[0];
+  const swatches=group.map(i=>`<i style="background:${i.color}"></i>`).join('');
+  return `<button class="product" data-preview="${item.id}">
+    <span class="product-art" style="--tint:${item.color}">${productImage(item)}</span>
+    <strong>${item.name}</strong><span class="product-meta">${owned(item)?item.id===data.equippedItem?'Wearing':'Owned':stickerSVG()+' '+item.price}
+    <span class="swatches">${group.length>1?swatches:''}</span></span></button>`;
  }).join('');
- showModal(wardrobe?'wardrobe':'shop',`${closeHTML}<h2 id="modalTitle">${wardrobe?'My wardrobe':'Sticker Shop'}</h2><div class="shop-wallet">${stickerSVG()}<div><strong>${data.stickers} <span>golden ${data.stickers===1?'sticker':'stickers'}</span></strong><small>Finish any adventure to earn 3 more.</small></div></div><div class="shop-tabs" role="group" aria-label="Shop or wardrobe"><button id="shopTab" class="${wardrobe?'':'active'}" aria-pressed="${!wardrobe}">Shop</button><button id="wardrobeTab" class="${wardrobe?'active':''}" aria-pressed="${wardrobe}">Wardrobe · ${ownedWearables.length}</button></div>${wardrobe?outfit:filters}<p id="shopStatus" class="shop-status" role="status">${escapeHTML(message)}</p>${cards?`<div class="shop-grid">${cards}</div>`:'<p>Collect stickers by finishing an adventure, then visit the shop.</p>'}<button id="shopDone" class="secondary">${shopReturn?'Back to your celebration':'Done'}</button>`,true);
- $('closeModal').onclick=closeShop;$('shopDone').onclick=closeShop;
- $('shopTab').onclick=()=>openShop('shop');$('wardrobeTab').onclick=()=>openShop('wardrobe');
- $('modal').querySelectorAll('[data-shop-category]').forEach(button=>button.onclick=()=>{
-  shopCategory=button.dataset.shopCategory;renderShop();
- });
- $('modal').querySelectorAll('[data-home-collection]').forEach(button=>button.onclick=()=>openHouseCollection(button.dataset.homeCollection,true));
- $('modal').querySelectorAll('[data-buy]').forEach(button=>button.onclick=()=>{
-  const result=buyItem(data,button.dataset.buy);
+ let content=navigation+`<div class="product-grid">${cards}</div>`;
+ if(!groups.length)content+=`<p class="store-empty">${wardrobe?'Choose something to wear in the shop.':storeFilter==='owned'?'Nothing collected here yet.':'Earn stickers by finishing a story, or try another department.'}</p>`;
+ if(current){
+  const item=current,wearing=data.equippedItem===item.id;
+  const finishes=inventory.filter(i=>item.design&&i.design===item.design);
+  const options=finishes.map(i=>`<button data-finish="${i.id}" style="--tint:${i.color}" aria-label="${i.name}" aria-pressed="${i.id===item.id}"></button>`).join('');
+  const cost=item.price-data.stickers;
+  const action=owned(item)?isWearable(item)?
+   `<button class="primary" data-equip="${wearing?'':item.id}">${wearing?'Take off':item.kind==='wear'?'Wear this':'Carry this'}</button>`:
+   `<button class="primary" data-home-collection="${item.kind==='toy'?'toys':'storage'}">Open ${ownedHomeDestination(item)}</button>`:
+   `<button class="primary" data-buy="${item.id}" ${cost>0?'disabled':''}>Buy for ${item.price} stickers</button>`;
+  content=`<button id="browseAgain">‹ Back to ${wardrobe?'wardrobe':departments.find(d=>d[0]===shopCategory)[1].toLowerCase()}</button>
+   <div class="product-detail"><div id="showroom" style="--tint:${item.color}">${productImage(item)}</div>
+   <section><small>${departments.find(d=>d[0]===departmentFor(item))[1]}</small>
+   <h3>${item.name}</h3><p>${item.description}</p><div class="finishes">${options}</div>
+   ${action}<p role="status">${escapeHTML(message||(owned(item)?'In your '+ownedHomeDestination(item):cost>0?'Earn '+cost+' more '+(cost===1?'sticker':'stickers'):''))}</p></section></div>`;
+ }
+ showModal(wardrobe?'wardrobe':'shop',header+content,true);
+ const modal=$('modal');
+ modal.classList.add('department-store');
+ modal.scrollTop=current?0:storeScroll;
+ $('closeModal').onclick=closeShop;
+ $('switchStore').onclick=()=>openShop(wardrobe?'shop':'wardrobe');
+ if(current){
+  $('browseAgain').onclick=()=>{productId='';renderShop();};
+  try{
+   showroom($('showroom'),{cube,orb,cyl,actor:spec=>puppet(spec,false),
+    shared:resource=>resource===sphereGeo||resource.type==='BoxGeometry'&&resource.attributes.position.count>24||resource.isMaterial&&mats.get(resource.color?.getHex())===resource},
+    current,CHARACTERS.find(c=>c.name===selected)||availableCharacters()[0],reducedTownMotion.matches);
+  }catch(error){$('showroom').innerHTML=productImage(current);console.warn('3D product preview unavailable',error);}
+ }
+ const bind=(name,handler)=>modal.querySelectorAll('[data-'+name+']').forEach(button=>button.onclick=()=>handler(button.getAttribute('data-'+name)));
+ bind('shop-category',key=>{shopCategory=key;storeScroll=0;renderShop();});
+ bind('filter',key=>{storeFilter=key;storeScroll=0;renderShop();});
+ bind('preview',id=>{storeScroll=modal.scrollTop;productId=id;renderShop();});
+ bind('finish',id=>{productId=id;renderShop();});
+ bind('home-collection',key=>openHouseCollection(key,true));
+ bind('buy',id=>{
+  const result=buyItem(data,id);
   if(!result.ok){renderShop(result.reason==='insufficient'?'Earn more stickers to buy this item.':'You already own this item.');return;}
+  if(result.item.kind==='toy')data.displayToy=id;
+  if(canPlaceOnFloor(result.item))data.displayFurniture=id;
   refillNeed('happiness',15);save();updateProgress();townWorld?.syncHomeItems(data);
   renderShop(`${result.item.name} was added to your ${ownedHomeDestination(result.item)}.`);
  });
- $('modal').querySelectorAll('[data-equip]').forEach(button=>button.onclick=()=>{
-  if(!equipItem(data,button.dataset.equip))return;
-  attachAccessory(player,data.equippedItem);save();updateProgress();renderShop('Ready for your next adventure!');
+ bind('equip',id=>{
+  if(!equipItem(data,id||null))return;
+  if(player)attachAccessory(player,data.equippedItem);
+  save();updateProgress();renderShop(id?'Ready for your next adventure!':'Item returned to your wardrobe.');
  });
- $('takeOff')?.addEventListener('click',()=>{equipItem(data,null);clearAccessory(player);save();renderShop('Item returned to your wardrobe.');});
 }
 
 function openHouseCollection(view='storage',fromShop=false,message=''){
@@ -973,9 +1049,16 @@ function openHouseCollection(view='storage',fromShop=false,message=''){
   const action=toys?`<button data-take-toy="${item.id}" class="primary" ${!atHome||townNear?.id!=='toy-cupboard'||data.starterFurniture?.held||data.carriedToy||data.playmatToys.includes(item.id)?'disabled':''}>Carry to playmat</button>${data.playmatToys.includes(item.id)||data.carriedToy===item.id?`<button data-put-toy="${item.id}" class="secondary">Return to shelf</button>`:''}`:canPlaceOnFloor(item)
     ?`<button class="secondary" data-arrange-item="${item.id}" aria-pressed="${active?.id===item.id}">Arrange</button>`
     :`<button class="${used?'secondary':'primary'}" data-bed-item="${item.id}">${used?'Put away':item.kind==='sheet'?'Change bedsheets':'Put on the bed'}</button>`;
-  return `<article class="shop-item"><div class="shop-item-picture">${itemSVG(item.id)}</div><h3>${item.name}</h3><p>${toys?(data.carriedToy===item.id?'Carrying to the mat':data.playmatToys.includes(item.id)?'On the playmat':'On the toy shelf'):used?'On the bed':where?HOUSE_SLOTS.find(spot=>spot.id===where.slot)?.name:'In storage'}</p>${action}</article>`;
+  const shelved=(toys||canPlaceOnFloor(item))&&!where&&!data.playmatToys?.includes(item.id)&&data.carriedToy!==item.id;
+  const display=shelved&&owned.length>(toys?6:36)?`<button class="secondary" data-display-shelf="${item.id}">Show on shelf</button>`:'';
+  return `<article class="shop-item"><div class="shop-item-picture">${itemSVG(item.id)}</div><h3>${item.name}</h3><p>${toys?(data.carriedToy===item.id?'Carrying to the mat':data.playmatToys.includes(item.id)?'On the playmat':'On the toy shelf'):used?'On the bed':where?HOUSE_SLOTS.find(spot=>spot.id===where.slot)?.name:'In storage'}</p>${action}${display}</article>`;
  }).join('');
- showModal('house-collection',`${closeHTML}<h2 id="modalTitle">${toys?'Toy Cupboard':'Store Room'}</h2><p>${toys?'Take an owned toy from this cupboard, return to the living room, then walk to the playmat and use the hand to place it. Tap a toy on the mat to play. Visit the cupboard to take one out.':'Pick an owned item, choose a spot along a wall. It will face the open floor.'}</p><p role="status">${escapeHTML(message)}</p>${cards?`<div class="shop-grid">${cards}</div>`:`<p>${toys?'Buy a toy in the Sticker Shop to fill your cupboard.':'Buy furniture, decorations or bedding in the Sticker Shop to fill your storeroom.'}</p><button id="collectionsShop" class="primary">Sticker Shop</button>`}${toys?'':placement}<button id="collectionsDone" class="secondary">${fromShop?'Back to shop':'Done'}</button>`,true);
+ showModal('house-collection',`${closeHTML}<h2 id="modalTitle">${toys?'Toy Cupboard':'Store Room'}</h2><p>${toys?'Take an owned toy from this cupboard, return to the living room, then walk to the playmat and use the hand to place it. Tap a toy on the mat to play. Visit the cupboard to take one out.':'Pick an owned item, choose a spot along a wall. It will face the open floor.'}</p><p role="status">${escapeHTML(message)}</p>${cards?`<div class="shop-grid">${cards}</div>`:`<p>${toys?'Buy a toy in the Sunny Day Store to fill your cupboard.':'Buy furniture, decorations or bedding in the Sunny Day Store to fill your storeroom.'}</p><button id="collectionsShop" class="primary">Sunny Day Store</button>`}${toys?'':placement}<button id="collectionsDone" class="secondary">${fromShop?'Back to shop':'Done'}</button>`,true);
+ $('modal').querySelectorAll('[data-display-shelf]').forEach(button=>button.onclick=()=>{
+  data[toys?'displayToy':'displayFurniture']=button.dataset.displayShelf;
+  save();townWorld?.syncHomeItems(data);
+  if(atHome)closeModal();else openHouseCollection(view,fromShop,'Your shelf is updated.');
+ });
  $('modal').querySelectorAll('[data-take-toy]').forEach(button=>button.onclick=()=>{if(townView!=='house'||phase!=='town-free'||townNear?.id!=='toy-cupboard'||data.starterFurniture?.held||!takeShelfToy(data,button.dataset.takeToy))return;save();syncToyPlay();closeModal();const pad=MAT_SLOTS[Math.min(data.playmatToys.length,MAT_SLOTS.length-1)];beacon.position.set(pad[0],0,pad[1]);beacon.visible=false;matArrangeMode=true;updateArrangeUI();speak(ITEM_LINES.carry);});
  $('modal').querySelectorAll('[data-put-toy]').forEach(button=>button.onclick=()=>{if(putAwayToy(data,button.dataset.putToy)){save();syncToyPlay();openHouseCollection(view,fromShop,'Toy returned to its shelf.');}});
  const redraw=text=>openHouseCollection(view,fromShop,text);
@@ -2098,6 +2181,7 @@ function finishFamilyPark(){
  if(townView!=='park'||!parkSession)return;
  if(parkSession.preview){showLanding();return;}
  dailyLife.refill('social',12);dailyLife.refill('happiness',22);
+ dailyLife.state.parkVisited=true;
  dailyLife.state.stage='home';
  dailyLife.state.homeInvited=true;dailyLife.state.homeWarned=true;dailyLife.state.homeCharged=true;
  saveSchoolDay();showTownView('house',ROOM.start);speak(PARK_LINES.home);
@@ -2525,7 +2609,7 @@ function aimTownCamera(view,cinematic,blend){
   }else{
    const distanceFromEntry=z-ROOM.start[1];
    cameraGoal.set(x*.77-.42,portrait?5.62:5.12,9.62+distanceFromEntry*.56);
-   lookGoal.set(x*.82+.03,portrait?1.82:.70,-5.0+distanceFromEntry*.64);
+   lookGoal.set(x*.82+.03,portrait?-.65:.70,-5.0+distanceFromEntry*.64);
   }
  }else if(typeof townPanorama!=='undefined'&&townPanorama){
   cameraGoal.set(x+19,42,z+39);lookGoal.set(x,0,z-8);
@@ -2640,10 +2724,10 @@ function animateTown(dt,elapsed,t){
   moving=!calm&&townSleepElapsed<1.9;
  }
  if(moving||schoolMove)walkT+=dt*13*movementActions.multiplier;
- if(!quietRoutine&&phase!=='town-night'&&!schoolWorld?.activity)player.position.y=moving?Math.abs(Math.sin(walkT))*.07:0;
+ if(!quietRoutine&&phase!=='town-night'&&!schoolWorld?.activity)player.position.y=moving&&!calm?Math.sin(player.userData.motion?.stride||0)**2*(movementActions.multiplier>1?.103:.056):0;
  updateCharacter(player,t,moving||!!schoolMove);
  if(quietRoutine&&active)tickQuietRoutine(dt);if(active)renderMovementTricks(dt);updateAccessoryPose(player,t,moving||!!schoolMove);
- if(active&&townView==='town')townWorld.tick(t,calm);graphics?.fx?.tick(dt);if(typeof updateTownRadar==='function')updateTownRadar(t);if(townView==='house')toyPlayWorld?.tick(dt,player,{paused:!active,reduced:calm});townWorld.starter?.tick(player,townView==='house');
+ if(active&&townView==='town')townWorld.tick(t,calm);if(typeof updateTownRadar==='function')updateTownRadar(t);if(townView==='house')toyPlayWorld?.tick(dt,player,{paused:!active,reduced:calm});townWorld.starter?.tick(player,townView==='house');
  if(beacon.visible){
   beacon.position.y=.1+(townView==='town'?townWorld.heightAt(beacon.position.x,beacon.position.z):0);
   beacon.userData.tick(dt,t,calm);
@@ -2788,7 +2872,7 @@ function walkInTown(dt,walk=(x,z)=>townWorld.canWalk(x,z,townView)){
  if(walk(p.x,p.z+motion.z))p.z+=motion.z;
  if(p.x===oldX&&p.z===oldZ)return false;
  const angle=Math.atan2(motion.x,motion.z),difference=angle-player.rotation.y;
- player.rotation.y+=Math.atan2(Math.sin(difference),Math.cos(difference))*Math.min(1,dt*14);
+ player.rotation.y+=Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*16));
  return true;
 }
 function interactTown(){
@@ -2804,6 +2888,7 @@ function interactTown(){
  if(townNear.id.startsWith('starter-')){takeStarterFurniture(townNear.id.slice(8));return;}
  if(townNear.id==='playmat'){if(data.carriedToy){commitMatPlacement({id:data.carriedToy,x:player.position.x,z:player.position.z});}else toast('Bring a toy from the cupboard, or tap a toy on the mat.');return;}
  if(townNear.id==='playmat-toy'){playHouseToy(townNear.toy);return;}
+ if(townNear.id==='emporium'){openShop();return;}
  if(townNear.id==='video-gallery'&&townView==='town'){openVideoGallery();return;}
  if(townNear.action&&townView==='town'){townWorld.useFacility(townNear.id,clock.elapsedTime);townFacilityMessage=townNear.name+' · '+townNear.action+'!';townFacilityUntil=clock.elapsedTime+5;toast(townNear.action+'!');return;}
  if(townNear.id==='exit'){exploreStreet();return;}
@@ -2853,6 +2938,7 @@ function travelToStory(place){if(!place)return;if(typeof schoolTravelAllowed==='
  $('townTravel').hidden=false;
 }
 function arriveAtTownStory(place){
+ if(place.id==='emporium'){townTrip=null;$('townTravel').hidden=true;showTownView('town',[place.x,place.doorZ+.7]);openShop();return;}
  if(place.id==='video-gallery'){townTrip=null;$('townTravel').hidden=true;showTownView('town',[place.x,place.doorZ+.7]);openVideoGallery();return;}
  if(place.action||place.id===HOME.id){townTrip=null;$('townTravel').hidden=true;if(place.id===HOME.id)showTownView('house',ROOM.start);else{showTownView('town',[place.x,place.doorZ+.7]);toast(place.action+' · Walk closer and use the hand.');}return;}
  townTrip=null;townWorld.clearGroup(townWorld.route);
@@ -3264,6 +3350,13 @@ function schoolTickBudget(){if(!townSession)return;if(dailyLife.state.day!==life
  $('townClock').textContent=dailyLife.state.stage==='home'?dailyLife.state.homeCharged?'Story time':Math.max(0,HOME_SECONDS-Math.floor(dailyLife.state.homeSeconds))+'s before sticker':dailyLife.state.completed.length+' / 2 stories';
 }
 const needIcons={energy:['🍎','Food'],rest:['☾','Sleep'],comfort:['🚽','Toilet'],hygiene:['✦','Cleanliness'],social:['🤝','Social'],intelligence:['🧠','Intelligence'],happiness:['😊','Happiness']};
+for(const meter of document.querySelectorAll('.life-bars progress')){
+ const label=document.createElement('span');
+ label.className='need-name';
+ label.textContent=meter.getAttribute('aria-label');
+ meter.parentElement.title=label.textContent;
+ meter.before(label);
+}
 function refillNeed(key,amount){
  dailyLife.refill(key,amount);saveSchoolDay();
 }
@@ -3297,6 +3390,8 @@ function updateDiningControl(){
  button.hidden=townView!=='house'||insideHomeRoom()||!townWorld?.dining.root.visible||!!npcTalk||phase!=='town-free';
  button.disabled=!!schoolMove||!!schoolWorld?.activity&&!schoolWorld.diningRest;
  button.textContent=schoolWorld?.diningRest?'Stand up':'Sit at the dining table';
+ button.dataset.short=schoolWorld?.diningRest?'Stand up':'Sit';
+ button.setAttribute('aria-label',button.textContent);
 }
 function schoolHomeMenu(){
  if(townView!=='house'||insideHomeRoom()||schoolWorld.activity)return;
@@ -3353,20 +3448,32 @@ function schoolOpenFridge(){if(!schoolWorld||townView!=='house'||phase!=='town-f
 function schoolStartWash(){if(!schoolWorld||townView!=='house'||phase!=='town-free')return;if(townWorld.homeArea!=='wash'){toast('Open the turquoise Washroom door to wash.');return;}stopInput();schoolMove=null;schoolWorld.cancel(player);schoolWorld.start('wash',player);speak(LIFE_LINES.wash);}
 function schoolRoutineMenu(){if(townView!=='house')return;showModal('school-routine',`${closeHTML}<h2 id="modalTitle">${dailyLife.state.stage==='night'?'Ready for bed?':'Ready for our adventure?'}</h2><p>Choose a real home routine. Your character will go there and do the action.</p><button id="schoolEat" class="primary">Open the fridge and eat</button><button id="schoolWash" class="secondary">Brush teeth and wash face</button><button id="schoolResume" class="secondary">${schoolRoutineResume?'Continue our story':dailyLife.state.stage==='night'?'Ready to sleep':'Go to the main door'}</button>`);wireClose();$('schoolEat').onclick=()=>{closeModal();schoolOpenFridge();};$('schoolWash').onclick=()=>{closeModal();schoolStartWash();};$('schoolResume').onclick=()=>{closeModal();if(!dailyLife.healthy){speak(LIFE_LINES.wash);toast('Food and washing help us get ready.');return;}if(schoolRoutineResume){schoolResumeStory();return;}if(dailyLife.state.stage==='night'){schoolSleep();return;}schoolMove={kind:'home',to:schoolWorld.homeDoor.clone(),depart:true};};}
 function schoolDepart(){
- if(!dailyLife.healthy){schoolRoutineMenu();return;}
- if(dailyLife.state.stage==='home'&&!dailyLife.leaveHome())return;
- if(!['journey','continue'].includes(dailyLife.state.stage))return;
- if(!dailyLife.state.completed.length&&!dailyLife.state.journeyDestination&&shouldVisitFamilyPark()){
+ const state=dailyLife.state;
+ const freeTown=['night','done'].includes(state.stage);
+ if(!freeTown&&!dailyLife.healthy){schoolRoutineMenu();return;}
+ if(!freeTown&&state.stage==='story'){
+  if(schoolRoutineResume)schoolRoutineMenu();
+  else toast('Return to your current story first.');
+  return;
+ }
+ if(state.stage==='home'&&!dailyLife.leaveHome())return;
+ if(state.stage==='continue')dailyLife.continue(true);
+ if(!freeTown&&state.stage!=='journey')return;
+ schoolMove=null;
+ if(!freeTown&&!state.completed.length&&!state.journeyDestination&&shouldVisitFamilyPark()){
+  state.parkVisited=true;
+  saveSchoolDay();
   enterFamilyPark(false);return;
  }
  schoolRiding=false;
  showTownView('town',[HOME.x+TOWN_ARRIVAL_OFFSET,HOME.doorZ+2]);
- schoolWorld.attachTown();
  if(schoolWheel)schoolWheel.root.visible=false;
- applySchoolJourney();
+ if(!freeTown)applySchoolJourney();
+ else if(audioUnlocked)music.start('game');
+ saveSchoolDay();
 }
 function shouldVisitFamilyPark(){
- return !normalizeStoryPlan(data.storyPlan,LESSONS).some(Boolean)&&parkChoice();
+ return !dailyLife.state.parkVisited&&!normalizeStoryPlan(data.storyPlan,LESSONS).some(Boolean)&&parkChoice();
 }
 function applySchoolJourney(){
  const state=dailyLife.state,plan=normalizeStoryPlan(data.storyPlan,LESSONS);
@@ -3519,13 +3626,27 @@ function canChooseStoryDestination(place,{notify=true}={}){
  }
  return true;
 }
-function schoolTravelAllowed(place){if(!townSession)return true;if(townView==='town'&&schoolWheel?.stage==='ready'&&!schoolMission){toast('Spin the Story Wheel with Ms Rachel first.');return false;}if(townView==='town'&&schoolWheel?.stage==='spinning')return false;if(dailyLife.state.stage==='home'){schoolDepart();return false;}if(!dailyLife.healthy){showTownView('house',SCHOOL_HOME_START);schoolRoutineMenu();return false;}if(dailyLife.state.completed.length>=2){schoolNight();return false;}return canChooseStoryDestination(place);}
+function schoolTravelAllowed(place){
+ if(!townSession||place.id===HOME.id)return true;
+ const state=dailyLife.state;
+ if(['night','done'].includes(state.stage)||state.completed.length>=2){
+  if(townView==='town')toast('Story time is finished for today. You can still explore town.');
+  return false;
+ }
+ if(townView==='town'&&schoolWheel?.root.visible&&!schoolMission){
+  if(schoolWheel.stage==='ready')toast('Spin the Story Wheel with Ms Rachel first.');
+  if(['ready','spinning'].includes(schoolWheel.stage))return false;
+ }
+ if(state.stage==='home'){schoolDepart();return false;}
+ if(!dailyLife.healthy){showTownView('house',SCHOOL_HOME_START);schoolRoutineMenu();return false;}
+ return canChooseStoryDestination(place);
+}
 function schoolStartStory(){schoolRiding=false;return dailyLife.startStory(lesson);}
 function schoolCompletedStory(){schoolRiding=false;if(townWorld?.bounds)schoolWorld?.parkBicycle();if(dailyLife.completeStory(lesson))saveSchoolDay();}
 function schoolAfterReward(){schoolRiding=false;if(typeof schoolWorld!=='undefined')schoolWorld?.parkBicycle();if(dailyLife.state.stage==='continue'){showModal('school-continue',`<h2 id="modalTitle">Do you want to continue your adventure?</h2><p>One more story is waiting at another place in town.</p><button id="schoolContinueYes" class="primary">Yes, one more adventure</button><button id="schoolContinueNo" class="secondary">Go home</button>`);speak(LIFE_LINES.continue);$('schoolContinueYes').onclick=()=>{dailyLife.continue(true);closeModal();schoolDepart();};$('schoolContinueNo').onclick=()=>{dailyLife.continue(false);closeModal();schoolNight();};return;}if(['night','done'].includes(dailyLife.state.stage)){schoolNight();return;}dailyLife.state.stage='home';Object.assign(dailyLife.state,{homeSeconds:0,homeInvited:false,homeWarned:false,homeCharged:false});dailyLife.state.activeStory=null;schoolEnterHome();}
 function schoolNight(){if(dailyLife.state.stage==='done'){schoolSummary();return;}schoolRiding=false;townStoryActive=false;dailyLife.state.stage=dailyLife.state.stage==='done'?'done':'night';showTownView('house',SCHOOL_HOME_START);speak(LIFE_LINES.night);schoolRoutineMenu();saveSchoolDay();}
 function schoolSleep(){if(!dailyLife.sleep()){schoolRoutineMenu();return;}saveSchoolDay();$('activityFade').hidden=true;bedtimeStart=[ROOM.sleepStart,ROOM.bed];townSleepElapsed=0;showTownView('house',ROOM.sleepStart,{night:true});bedtimeStart=[ROOM.sleepStart,ROOM.bed];speak(LIFE_LINES.sleep);schoolSummary();}
-function schoolSummary(){showModal('school-summary',`<div class="eyebrow">A LOVELY DAY OF PLAY</div><h2 id="modalTitle">Good night, ${escapeHTML(selected||'friend')}!</h2><p>${dailyLife.state.completed.length} stories completed · ${dailyLife.state.neighbours.length} neighbours helped.</p><div class="learning-card"><strong>${dailyLife.state.earned} stickers earned today</strong><span>${dailyLife.state.spent} sticker used for delays · ${data.stickers} available in your shop.</span></div><button id="schoolNightShop" class="primary">See my shop rewards</button><button id="schoolNightClose" class="secondary">Ready to sleep</button>`);$('schoolNightShop').onclick=()=>openShop('shop');$('schoolNightClose').onclick=closeModal;}
+function schoolSummary(){showModal('school-summary',`<div class="eyebrow">A LOVELY DAY OF PLAY</div><h2 id="modalTitle">Good night, ${escapeHTML(selected||'friend')}!</h2><p>${dailyLife.state.completed.length} stories completed · ${dailyLife.state.neighbours.length} neighbours helped.</p><div class="learning-card"><strong>${dailyLife.state.earned} stickers earned today</strong><span>${dailyLife.state.spent} sticker used for delays · ${data.stickers} available in your shop.</span></div><button id="schoolNightShop" class="primary">See my shop rewards</button><button id="schoolNightTown" class="secondary">Explore town</button><button id="schoolNightClose" class="secondary">Ready to sleep</button>`);$('schoolNightShop').onclick=()=>openShop('shop');$('schoolNightTown').onclick=schoolDepart;$('schoolNightClose').onclick=closeModal;}
 function stageHomeAnimation(view,blend){
  if(view!=='house')return false;
  const action=schoolWorld?.activity;

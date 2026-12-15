@@ -1,3 +1,4 @@
+import {collection} from './collections.js';
 const collections={
   furniture:[
     ['cloud-chair','Cloud armchair',4,'🪑','#a9ccf4','Cloud-shaped seat for a cosy corner.',[2.2,1.65]],
@@ -36,7 +37,7 @@ export const HOME_GOODS=Object.entries(collections).flatMap(([kind,rows])=>
   rows.map(([id,name,price,icon,color,description,size])=>({
     id,name,price,icon,color,description,size,kind,
     category:kind==='plush'||kind==='sheet'?'bedding':kind==='toy'?'toys':kind,
-  })));
+  }))).concat(collection.filter(item=>!['wear','carry'].includes(item.kind)));
 export const HOME_ITEM=new Map(HOME_GOODS.map(item=>[item.id,item]));
 export const canPlaceOnFloor=item=>item?.kind==='furniture'||item?.kind==='decoration';
 export const HOUSE_SLOTS=[

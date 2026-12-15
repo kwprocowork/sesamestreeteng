@@ -1,5 +1,6 @@
-import {HOME_GOODS,normalizeHouseInventory} from './home-goods.js?v=123';
+import {HOME_GOODS,normalizeHouseInventory} from './home-goods.js?v=160';
 import * as THREE from './assets/three.module.js';
+import {collection} from './collections.js';
 const wearableItems=[
  {id:'bow',name:'Sunshine bow',price:2,kind:'wear',color:'#ef858d',description:'A cheerful bow beside your friend’s head.'},
  {id:'glasses',name:'Super shades',price:2,kind:'wear',color:'#527eae',description:'Round blue sunglasses for sunny adventures.'},
@@ -28,7 +29,7 @@ const wearableItems=[
  {id:'striped-shirt',name:'Berry stripe shirt',price:4,kind:'wear',category:'clothes',color:'#ea8ca9',icon:'👕',description:'A pink top with bright horizontal stripes.'},
  {id:'mint-cape',name:'Mint superhero cape',price:4,kind:'wear',category:'clothes',color:'#87cbb4',icon:'🦸',description:'A mint cape with a golden clasp.'}
 ];
-export const SHOP_ITEMS=[...wearableItems.map(item=>({category:item.id==='scarf'?'clothes':'accessories',...item})),...HOME_GOODS];
+export const SHOP_ITEMS=[...wearableItems.map(item=>({category:item.id==='scarf'?'clothes':'accessories',...item})),...HOME_GOODS,...collection.filter(item=>['wear','carry'].includes(item.kind))];
 export const isWearable=item=>item?.kind==='wear'||item?.kind==='carry';
 export function normalizeShop(state){
  state.stickers=Number.isSafeInteger(state.stickers)&&state.stickers>=0?state.stickers:0;
@@ -40,15 +41,10 @@ export function awardStickers(state){normalizeShop(state);state.stickers+=3;retu
 export function buyItem(state,id){normalizeShop(state);const item=SHOP_ITEMS.find(item=>item.id===id);if(!item)return {ok:false,reason:'unknown'};if(state.ownedItems.includes(id))return {ok:false,reason:'owned'};if(state.stickers<item.price)return {ok:false,reason:'insufficient'};state.stickers-=item.price;state.ownedItems.push(id);return {ok:true,item};}
 export function equipItem(state,id){normalizeShop(state);if(id!==null&&(!state.ownedItems.includes(id)||!isWearable(SHOP_ITEMS.find(item=>item.id===id))))return false;state.equippedItem=id;return true;}
 export function stickerSVG(){return '<svg class="elmo-sticker" viewBox="0 0 100 100" role="img" aria-label="Elmo golden sticker"><circle cx="50" cy="50" r="46" fill="#efd06b" stroke="#bc8734" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="#ffe697" stroke="#fff4c4" stroke-dasharray="3 3" stroke-width="2"/><path d="M23 46l4-5-1-5 6-1 2-6 6 2 4-5 6 3 5-3 5 5 6-1 3 6 6 1-1 6 4 4-3 6 1 5-5 3-1 6-6 1-4 4-5-2-5 3-5-3-6 2-3-5-6-1-1-6-5-3 2-6z" fill="#d72d38"/><ellipse cx="42" cy="38" rx="9" ry="11" fill="white"/><ellipse cx="59" cy="38" rx="9" ry="11" fill="white"/><ellipse cx="44" cy="39" rx="3" ry="4" fill="#202a2c"/><ellipse cx="57" cy="39" rx="3" ry="4" fill="#202a2c"/><path d="M32 52q18 4 36 0Q63 73 50 73T32 52" fill="#382a2c"/><ellipse cx="51" cy="49" rx="9" ry="12" fill="#f7a12e"/><path d="m16 24 2-5 2 5 5 2-5 2-2 5-2-5-5-2zm64 50 2-4 2 4 4 2-4 2-2 4-2-4-4-2z" fill="#fff9d8"/></svg>';}
-export function itemSVG(id){const item=SHOP_ITEMS.find(x=>x.id===id);if(item?.icon)return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="73" text-anchor="middle" font-size="66">${item.icon}</text></svg>`;const shapes={
- bow:'<path d="M48 42Q15 13 17 40Q14 68 48 49M52 42Q85 13 83 40Q86 68 52 49" fill="#ef858d" stroke="#d56d7c" stroke-width="3"/><circle cx="50" cy="45" r="9" fill="#f8c65c"/>',
- glasses:'<path d="M13 40h15m44 0h15M44 47q6-8 12 0" fill="none" stroke="#355577" stroke-width="5"/><circle cx="29" cy="48" r="17" fill="#6d9fb3" stroke="#355577" stroke-width="5"/><circle cx="71" cy="48" r="17" fill="#6d9fb3" stroke="#355577" stroke-width="5"/><path d="m19 43 13-8m29 8 13-8" stroke="#c9edf0" stroke-width="4"/>',
- flower:'<path d="M50 80V40M50 68q-25-20-23-3q6 13 23 5" fill="#8bb37e" stroke="#608c68" stroke-width="3"/><g fill="#ed9abb" stroke="#d77eaa" stroke-width="2"><ellipse cx="50" cy="24" rx="10" ry="14"/><ellipse cx="66" cy="36" rx="14" ry="10"/><ellipse cx="60" cy="53" rx="10" ry="14"/><ellipse cx="40" cy="53" rx="10" ry="14"/><ellipse cx="34" cy="36" rx="14" ry="10"/></g><circle cx="50" cy="39" r="12" fill="#f6d667"/>',
- hat:'<ellipse cx="50" cy="61" rx="39" ry="13" fill="#bb935c"/><path d="M24 60V40Q24 18 50 19Q76 18 76 40v20z" fill="#d8ba7f"/><path d="M24 49q26 9 52 0v10q-26 10-52 0" fill="#7b9e7b"/>',
- wand:'<path d="m34 83 24-48" stroke="#a58bb7" stroke-width="7" stroke-linecap="round"/><path d="m61 12 6 13 14 2-10 11 2 14-12-7-13 7 3-14-11-11 15-2z" fill="#f1cc5f" stroke="#d1a03c" stroke-width="2"/><path d="m24 24 3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#e5b5c9"/>',
- balloon:'<path d="M50 59q18 12 0 26" fill="none" stroke="#a58d67" stroke-width="2"/><ellipse cx="50" cy="34" rx="24" ry="29" fill="#83b9c7"/><path d="M42 7q-7 27 0 55M56 7q16 27 0 55" stroke="#f3b2bb" stroke-width="8" fill="none"/><path d="m50 61-5 7h10z" fill="#e8c46a"/><ellipse cx="39" cy="23" rx="4" ry="9" fill="#ffffff90"/>',
- crown:'<path d="m18 30 17 16L50 20l15 26 17-16-7 43H25z" fill="#f0ce64" stroke="#ca9d3e" stroke-width="3"/><path d="M25 62h50" stroke="#ffe9a3" stroke-width="5"/><circle cx="50" cy="53" r="5" fill="#dc8d9e"/><circle cx="31" cy="51" r="3" fill="#8eb6ba"/><circle cx="69" cy="51" r="3" fill="#8eb6ba"/>',
- backpack:'<path d="M38 25V18q12-12 24 0v7" fill="none" stroke="#4e7d6c" stroke-width="6"/><rect x="23" y="23" width="54" height="60" rx="16" fill="#7eb29c" stroke="#548773" stroke-width="3"/><path d="M24 36q26 24 52 0" fill="#9cc6ab" stroke="#548773" stroke-width="3"/><rect x="32" y="56" width="36" height="18" rx="6" fill="#b5d3ad"/><circle cx="50" cy="45" r="5" fill="#efcd75"/>'};return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true">${shapes[id]||''}</svg>`;}
+export function itemSVG(id){
+ const item=SHOP_ITEMS.find(candidate=>candidate.id===id);
+ return item?`<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true"><image href="assets/products/${id}.webp" width="100" height="100"/></svg>`:'';
+}
 export function clearAccessory(actor){const root=actor?.userData.accessory;if(!root)return;root.parent?.remove(root);root.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.dispose()});delete actor.userData.accessory;delete actor.userData.accessoryId;}
 export function attachAccessory(actor,id){clearAccessory(actor);if(!actor||!SHOP_ITEMS.some(item=>item.id===id&&isWearable(item)))return null;
  const selectedItem=SHOP_ITEMS.find(item=>item.id===id);
@@ -63,6 +59,45 @@ export function attachAccessory(actor,id){clearAccessory(actor);if(!actor||!SHOP
  if(SHOP_ITEMS.find(item=>item.id===id).kind==='carry'){
   const arm=actor.userData.arms[1];if(arm){arm.add(root);root.position.set(.21,-.55,.2)}else{actor.add(root);root.position.set(.55,.65,1.7)}
  }else actor.add(root);
+ if(selectedItem.design){
+  const {design,tint,trim,dark}=selectedItem;
+  const ivory=0xfff5d8,gold=0xf5ba48;
+  if(selectedItem.category==='clothes'){
+   root.position.set(0,1.04,snuffy?.52:0);
+   orb(tint,0,0,0,.564,.595,.46);
+   for(const side of [-1,1]){
+    if(design==='overalls')cube(trim,side*.24,.265,.367,.106,.43,.074).rotation.z=-side*.16;
+    else orb(trim,side*.144,.346,.357,.17,.079,.053).rotation.z=side*.48;
+    if(design==='jumper')orb(ivory,side*.07,0,.456,.092,.155,.034).rotation.z=-side*.63;
+   }
+   if(design==='vest')for(const y of [-.23,-.044,.15])orb(gold,0,y,.46-y*y*.6,.046);
+   if(design==='overalls')cube(dark,0,-.096,.448,.37,.245,.048);
+   if(design==='sailor'){orb(ivory,0,.223,.433,.08);cube(dark,0,.033,.462,.1,.303,.039);}
+  }else if(selectedItem.kind==='wear'){
+   root.position.set(0,snuffy?2.14:head,snuffy?.9:0);
+   cylinder(dark,0,.018,0,.414,.098);
+   if(design==='tiara'){
+    for(let i=-2;i<=2;i++)orb(i%2?trim:tint,i*.14,.122,.397-i*i*.024,.081,.195-Math.abs(i)*.04,.061);
+   }else{
+    const beret=design==='beret';
+    orb(tint,beret?.07:0,.148,0,beret?.54:.423,beret?.17:.32,.437).rotation.z=beret?.18:0;
+    orb(trim,0,beret?.323:.484,0,beret?.048:.132);
+    orb(gold,.124,.12,.407,.062,.062,.026);
+   }
+  }else if(design==='purse'){
+   ring(dark,0,0,0,.138,.023);cube(tint,0,-.239,0,.49,.352,.185);
+   cube(trim,0,-.153,.096,.483,.146,.028);orb(gold,0,-.22,.127,.042);
+  }else if(design==='kite'){
+   cylinder(dark,0,.279,0,.012,.74);
+   cube(tint,0,.956,0,.462,.462,.035).rotation.z=.785;
+   for(const s of [-1,1])cube(trim,0,.956,.024,.031,.636,.023).rotation.z=s>0?1.571:0;
+   for(let i=0;i<3;i++)orb(trim,0,.524-i*.121,0,.064,.032,.032);
+  }else{
+   cylinder(0xc28752,0,.135,0,.031,.438);
+   if(design==='lolly'){cube(tint,0,.433,0,.29,.427,.129);orb(ivory,0,.64,0,.145,.109,.065);}
+   else{orb(tint,0,.47,0,.18,.235,.18);cylinder(trim,0,.469,0,.183,.067);}
+  }
+ }
  if(id==='bow'){root.position.set(snuffy?.5:.49,snuffy?2:head-.2,snuffy?1.2:.27);for(const side of[-1,1]){const loop=orb(0xe88999,side*.12,0,0,.16,.13,.07);loop.rotation.z=side*.4}orb(0xf3cf68,0,0,.04,.07);}
  if(id==='glasses'){root.position.set(0,snuffy?1.84:2.3,snuffy?1.54:.64);for(const side of[-1,1]){ring(0x456786,side*.21,0,.02,.195);orb(0x679aaf,side*.21,0,0,.17,.17,.025);cube(0x456786,side*.41,0,-.14,.045,.04,.28)}cube(0x456786,0,0,.02,.08,.035,.035);}
  if(id==='hat'){root.position.set(0,snuffy?2.1:head,snuffy?.9:0);cylinder(0xc3a06d,0,0,0,.58,.07);orb(0xd9bd88,0,.14,0,.37,.27,.36);cylinder(0x759d82,0,.075,0,.375,.085);}

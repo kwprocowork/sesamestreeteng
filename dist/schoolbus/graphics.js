@@ -1,6 +1,6 @@
 import {SchoolTHREE as THREE,SCHOOL_RENDER} from './core.js?v=104';
 import {lightingProfile} from './light-profiles.js?v=152';
-import {createSchoolFX} from './post.js?v=104';
+import {createSchoolFX} from './post.js?v=161';
 // Values come from the Schoolbus v223 rig. r187 needs a photometric conversion.
 export class SchoolGraphics{
  constructor(scene,renderer,camera){this.scene=scene;this.renderer=renderer;this.camera=camera;this.sourceLights=[];this.shadowSpan=30;this.originalRender=renderer.render.bind(renderer);this.inPass=false;
@@ -9,6 +9,11 @@ export class SchoolGraphics{
   key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.035;key.shadow.bias=-.0004;Object.assign(key.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.1,far:130});this.hemi=hemi;this.key=key;this.sun=sun;this.sourceLights=[hemi,key,sun];scene.add(hemi,key,key.target,sun,sun.target);
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=SCHOOL_RENDER.exposureOutdoor;
   try{const pm=new THREE.PMREMGenerator(renderer),env=new THREE.Scene(),geo=new THREE.SphereGeometry(10,32,16),colors=[],c=new THREE.Color(),top=new THREE.Color(0x9cc4ec),horizon=new THREE.Color(0xfff6ea),ground=new THREE.Color(0xb8a68e);for(let i=0;i<geo.attributes.position.count;i++){const y=geo.attributes.position.getY(i)/10;if(y>0)c.copy(horizon).lerp(top,Math.pow(y,.6));else c.copy(horizon).lerp(ground,Math.min(1,-y*3));colors.push(c.r*.43,c.g*.43,c.b*.43);}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));env.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));const sd=new THREE.Mesh(new THREE.SphereGeometry(.9,16,8),new THREE.MeshBasicMaterial());sd.material.color.setRGB(2.6,2.4,2);sd.position.set(34,50,22).normalize().multiplyScalar(8);env.add(sd);this.environment=pm.fromScene(env,.03);scene.environment=this.environment.texture;pm.dispose();}catch(error){console.warn('Schoolbus environment unavailable',error.message);}
+  // A broad rim from behind separates fur and clothing from the scenery.
+  this.rim=new THREE.DirectionalLight(0xffefcd,.27);
+  this.rim.position.set(6,8,-9);
+  this.sourceLights.push(this.rim);
+  scene.add(this.rim);
   this.fill=new THREE.AmbientLight(0xf5fff1,.08*Math.PI);this.sourceLights.push(this.fill);scene.add(this.fill);this.fx=createSchoolFX(scene,renderer,camera);
   renderer.render=(s,c)=>{if(this.inPass||s!==this.scene||c!==this.camera||!this.fx.ok||!this.fx.on)return this.originalRender(s,c);this.inPass=true;try{this.fx.render();}finally{this.inPass=false;renderer.setRenderTarget(null);}};
  }
@@ -19,6 +24,8 @@ export class SchoolGraphics{
   const night=mode==='night',town=mode==='town',p=player.position;
   for(const light of this.scene.children)if(light.isLight&&!this.sourceLights.includes(light))light.visible=false;
 
+  this.rim.intensity=night?.05:indoor?.23:.36;
+  this.rim.color.setHex(indoor?0xffe0b5:0xc8ecff);
   this.hemi.color.setHex(profile?.fill??0xdcecff);
   this.hemi.groundColor.setHex(profile?.ground??0xcadbb8);
   this.hemi.intensity=(profile?.ambient??(night?.23:indoor?.61:town?.36:.70))*Math.PI;
@@ -48,8 +55,12 @@ export class SchoolGraphics{
   this.sun.intensity=(town?1.16:profile?.key??.85)*Math.PI;
   this.sun.color.setHex(town?0xffdfad:profile?.color??0xfff1d6);
   this.sun.shadow.normalBias=(town||profile?.inside===false) ? .014 : .02;
-  this.sun.position.set(p.x+(town?-46:profile?.side[0]??34),p.y+(town?27:profile?25:50),p.z+(profile?.side[1]??22));
-  this.sun.target.position.copy(p).add(new THREE.Vector3(0,0,-8));
+  // Keep the shadow frustum steady through each walking stride.
+  const snap=68/this.sun.shadow.mapSize.x;
+  const sx=Math.round(p.x/snap)*snap,sz=Math.round(p.z/snap)*snap;
+  const sy=Math.round(p.y*.5)*2;
+  this.sun.position.set(sx+(town?-46:profile?.side[0]??34),sy+(town?27:profile?25:50),sz+(profile?.side[1]??22));
+  this.sun.target.position.set(sx,sy,sz-8);
   this.sun.target.updateMatrixWorld();
   this.renderer.toneMappingExposure=profile?.exposure??(night?.72:indoor?SCHOOL_RENDER.exposureIndoor:town?.79:SCHOOL_RENDER.exposureOutdoor);
   this.fx.setScene(indoor?'E':'A');

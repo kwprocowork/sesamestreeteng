@@ -1,18 +1,18 @@
 import {diningBlocks} from './home-dining.js?v=159';
 import {townGrade} from './hillside-streets.js?v=156';
 import {roomWalk} from './home-rooms.js?v=152';
-import {buildCompactTown} from './compact-town.js?v=156';
+import {buildCompactTown} from './compact-town.js?v=160';
 import {KITE_KING} from './kite-and-king.js?v=148';
 import {WEATHER} from './weather.js?v=145';
 import {CHAPTER_INTROS} from './chapter-intros.js?v=148';
 import {mainRoadRoute,onMainRoad} from './main-roads.js?v=156';
 import {starterFurnitureBlocks,starterFurnitureState,livingRoomChairs} from './storage-furniture.js?v=129';
-import {placedHouseBlocks} from './home-goods.js?v=123';
+import {placedHouseBlocks} from './home-goods.js?v=160';
 import * as THREE from './assets/three.module.js';
 
-import {buildHouseInterior,canWalkInHouse,canPlaceRoomFurniture} from './town-house.js?v=159';
-export {ROOM} from './town-house.js?v=159';
-import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=107';
+import {buildHouseInterior,canWalkInHouse,canPlaceRoomFurniture} from './town-house.js?v=160';
+export {ROOM} from './town-house.js?v=160';
+import {buildFantasyTown,townWaterBlocked} from './fantasy-town.js?v=160';
 import {findWorldRoute} from './town-navigation.js?v=104';
 
 export const TOWN_NAME = 'Sesame Street Town';
@@ -30,6 +30,7 @@ const districts = [
   ['mac-c9e229cf29d0c0d0','Rabbit’s Farm','🥕','#fdd26d',88,-123,0xe18a45,'barn','Adventure Heights'],
 ];
 const facilities = [
+  ['emporium','Sunny Day Store','🛍️','#e29a64',-27,68,0xdc8052,'store','Friendship Harbour','Shop for treats'],
   ['video-gallery','Video Gallery','🎬','#b5dcd9',-64,68,0x599ca7,'cinema','Friendship Harbour','Enter Video Gallery'],
   ['carousel','Rainbow Carousel','🎠','#ffc667',-62,38,0xe56e71,'carousel','Friendship Harbour','Spin the carousel'],
   ['cafe','Cookie Café','🍪','#ffb266',-29,38,0x427fc2,'cafe','Friendship Harbour','Ring the café bell'],
